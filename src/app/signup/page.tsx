@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -44,6 +45,7 @@ export default function SignupPage() {
   const onSubmit = async (data: SignupFormValues) => {
     setIsLoading(true);
     try {
+      if (!auth) throw new Error('Firebase Auth not available');
       await createUserWithEmailAndPassword(auth, data.email, data.password);
       toast({
         title: 'Account Created!',
@@ -62,6 +64,7 @@ export default function SignupPage() {
   };
 
   const handleGoogleSignUp = async () => {
+    if (!auth) return;
     setIsGoogleLoading(true);
     const provider = new GoogleAuthProvider();
     try {
@@ -148,7 +151,7 @@ export default function SignupPage() {
               <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
             </div>
           </div>
-          <Button variant="outline" className="w-full" onClick={handleGoogleSignUp} disabled={isGoogleLoading}>
+          <Button variant="outline" type="button" className="w-full" onClick={handleGoogleSignUp} disabled={isGoogleLoading}>
             {isGoogleLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
             Sign Up with Google
           </Button>
@@ -163,3 +166,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
+    

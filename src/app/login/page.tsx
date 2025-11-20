@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -67,6 +68,7 @@ export default function LoginPage() {
     }
     setIsLoading(true);
     try {
+      if (!auth) throw new Error('Firebase Auth not available');
       await signInWithEmailAndPassword(auth, data.emailOrPhone, data.password);
       toast({
         title: 'Signed In!',
@@ -85,6 +87,7 @@ export default function LoginPage() {
   };
   
   const handlePhoneSignIn = async () => {
+    if (!auth) return;
     setIsPhoneLoading(true);
     const phoneNumber = form.getValues('emailOrPhone');
     const appVerifier = window.recaptchaVerifier;
@@ -109,7 +112,7 @@ export default function LoginPage() {
   };
 
   const handleOtpSubmit = async () => {
-    if (!otp) return;
+    if (!otp || !confirmationResult) return;
     setIsLoading(true);
     try {
       await confirmationResult.confirm(otp);
@@ -130,6 +133,7 @@ export default function LoginPage() {
   };
 
   const handleGoogleSignIn = async () => {
+    if (!auth) return;
     setIsGoogleLoading(true);
     const provider = new GoogleAuthProvider();
     try {
@@ -221,11 +225,11 @@ export default function LoginPage() {
                       <span className="bg-background px-2 text-muted-foreground">Or</span>
                     </div>
                   </div>
-                  <Button variant="outline" className="w-full" onClick={handlePhoneSignIn} disabled={isPhoneLoading}>
+                  <Button variant="outline" type="button" className="w-full" onClick={handlePhoneSignIn} disabled={isPhoneLoading}>
                     {isPhoneLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Sign In with Phone Number
                   </Button>
-                  <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={isGoogleLoading}>
+                  <Button variant="outline" type="button" className="w-full" onClick={handleGoogleSignIn} disabled={isGoogleLoading}>
                     {isGoogleLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
                     Sign In with Google
                   </Button>
@@ -252,3 +256,5 @@ declare global {
         recaptchaVerifier: any;
     }
 }
+
+    
