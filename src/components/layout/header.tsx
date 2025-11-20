@@ -4,6 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/logo';
 import { Menu, UserCircle, MapPin } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 const navLinks = [
   { href: '/#buy', label: 'Buy' },
@@ -13,6 +16,17 @@ const navLinks = [
 ];
 
 export function Header() {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    if (auth) {
+      await signOut(auth);
+      router.push('/');
+    }
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
@@ -72,12 +86,18 @@ export function Header() {
             <Link href="/properties/new">List a Property</Link>
           </Button>
           <div className="hidden sm:flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/login">Sign In</Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link href="/signup">Sign Up</Link>
-            </Button>
+            {!isUserLoading && user ? (
+              <Button onClick={handleSignOut} size="sm">Sign Out</Button>
+            ) : !isUserLoading ? (
+              <>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href="/login">Sign In</Link>
+                </Button>
+                <Button size="sm" asChild>
+                  <Link href="/signup">Sign Up</Link>
+                </Button>
+              </>
+            ) : null}
           </div>
           <Button variant="ghost" size="icon" className="sm:hidden">
               <UserCircle className="h-6 w-6" />
@@ -85,7 +105,7 @@ export function Header() {
           </Button>
         </div>
       </div>
-      <Button variant="outline" size="sm" className="hidden sm:flex absolute top-2 right-4 bg-white text-black hover:bg-gray-200 hover:text-black">
+      <Button variant="outline" size="sm" className="absolute top-2 right-4 bg-white text-black hover:bg-gray-200 hover:text-black">
         <MapPin className="mr-2 h-4 w-4" />
         New York, NY
       </Button>
