@@ -68,10 +68,6 @@ export function Header() {
         </nav>
 
         <div className="flex flex-1 items-center justify-end gap-2">
-          <Button variant="outline" size="sm" className="hidden sm:flex bg-white text-black hover:bg-gray-200 hover:text-black">
-            <MapPin className="mr-2 h-4 w-4" />
-            New York, NY
-          </Button>
           <Button variant="ghost" size="sm" asChild>
             <Link href="/properties/new">List a Property</Link>
           </Button>
@@ -83,6 +79,10 @@ export function Header() {
               <Link href="/signup">Sign Up</Link>
             </Button>
           </div>
+          <Button variant="outline" size="sm" className="hidden sm:flex bg-white text-black hover:bg-gray-200 hover:text-black">
+            <MapPin className="mr-2 h-4 w-4" />
+            New York, NY
+          </Button>
           <Button variant="ghost" size="icon" className="sm:hidden">
               <UserCircle className="h-6 w-6" />
               <span className="sr-only">User Profile</span>
