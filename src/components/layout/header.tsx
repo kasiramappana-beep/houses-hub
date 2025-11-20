@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/logo';
-import { Menu, UserCircle, Building2 } from 'lucide-react';
+import { Menu, UserCircle, Building2, MapPin } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 
 const navLinks = [
@@ -68,6 +68,10 @@ export function Header() {
         </nav>
 
         <div className="flex flex-1 items-center justify-end gap-2">
+          <Button variant="outline" size="sm" className="hidden sm:flex bg-white text-black hover:bg-gray-200 hover:text-black">
+            <MapPin className="mr-2 h-4 w-4" />
+            New York, NY
+          </Button>
           <Button variant="ghost" size="sm" asChild>
             <Link href="/properties/new">List a Property</Link>
           </Button>
