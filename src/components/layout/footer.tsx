@@ -1,10 +1,19 @@
+'use client';
+
 import { Logo } from '@/components/logo';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Twitter, Facebook, Instagram, Linkedin } from 'lucide-react';
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
 
 export function Footer() {
+  const [year, setYear] = useState(new Date().getFullYear());
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
   return (
     <footer className="border-t bg-card text-card-foreground">
       <div className="container mx-auto grid grid-cols-1 gap-8 px-4 py-12 md:grid-cols-4 lg:grid-cols-5">
@@ -54,7 +63,7 @@ export function Footer() {
       </div>
       <div className="border-t">
         <div className="container mx-auto flex flex-col items-center justify-between px-4 py-4 text-sm text-muted-foreground sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} RealEstateHub. All rights reserved.</p>
+          <p>&copy; {year} RealEstateHub. All rights reserved.</p>
           <div className="mt-2 flex space-x-4 sm:mt-0">
             <Link href="#" className="hover:text-foreground">Privacy Policy</Link>
             <Link href="#" className="hover:text-foreground">Terms of Service</Link>
