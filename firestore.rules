@@ -1,0 +1,201 @@
+/**
+ * This ruleset enforces a security model for a Real Estate application.
+ *
+ * Core Philosophy:
+ * The security model is built on a foundation of user ownership and clear data segregation.
+ * User-specific data is strictly controlled, while public-facing data like property listings
+ * is openly readable but has tightly controlled write access. Access decisions are made
+ * using denormalized data on the documents themselves to ensure rules are fast and efficient.
+ *
+ * Data Structure:
+ * The data is organized into several top-level collections:
+ * - /users/{userId}: Stores private user profile data.
+ * - /rental_properties/{id}: Publicly viewable rental listings.
+ * - /sale_properties/{id}: Publicly viewable sale listings.
+ * - /chats/{id}: Private conversations between two users.
+ * - /reviews/{id}: Publicly viewable reviews written by users.
+ * - /maintenance_requests/{id}: Private requests between a tenant and landlord.
+ * This flat structure simplifies rule logic and avoids complex hierarchical security checks.
+ *
+ * Key Security Decisions:
+ * - User Isolation: A user can only access their own document within the /users collection. Listing users is explicitly disallowed to protect user privacy.
+ * - Public Listings, Private Control: Property listings are public for anyone to read, but only the user designated as the 'ownerId' on the document can create, modify, or delete it.
+ * - Shared Access for Communication: Chats and maintenance requests are accessible only to the declared participants (e.g., `user1Id`/`user2Id` for chats, `tenantId`/`landlordId` for requests), ensuring privacy.
+ * - Denormalization for Authorization: To avoid slow and costly 'get()' calls in rules, all necessary authorization data (like `ownerId`, `tenantId`, `reviewerUserId`) is denormalized directly onto the documents being secured.
+ * - Default Deny: Access is denied by default. Rules are written to explicitly grant permissions based on verified identity and ownership criteria.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the requesting user's UID matches the provided userId.
+     * This is the foundation of the user-ownership model.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies that a document exists before an update or delete operation.
+     * This prevents operations on non-existent documents.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Combines ownership check with an existence check for state-changing operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * Checks if the requesting user is one of the two participants in a chat.
+     */
+    function isChatParticipant(chatData) {
+      return isSignedIn() && (request.auth.uid == chatData.user1Id || request.auth.uid == chatData.user2Id);
+    }
+    
+    /**
+     * Checks if the requesting user is the tenant or landlord for a maintenance request.
+     */
+    function isMaintenanceRequestParticipant(requestData) {
+      return isSignedIn() && (request.auth.uid == requestData.tenantId || request.auth.uid == requestData.landlordId);
+    }
+
+    // ------------------------------------------------------------------------
+    // User Profiles (/users)
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (create) A new user signing up: `create /users/abc` if auth.uid is 'abc'.
+     * @allow (get) An authenticated user reading their own profile: `get /users/abc` if auth.uid is 'abc'.
+     * @deny (get) A user trying to read another user's profile: `get /users/xyz` if auth.uid is 'abc'.
+     * @deny (list) Any user trying to list all users: `list /users`.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    // ------------------------------------------------------------------------
+    // Rental Properties (/rental_properties)
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to rental property listings.
+     * @path /rental_properties/{rentalPropertyId}
+     * @allow (get) Any user, signed in or not, can view a listing: `get /rental_properties/prop123`.
+     * @allow (create) An authenticated user creating a new listing for themself: `create /rental_properties/prop123` with `{ ownerId: 'abc' }` if auth.uid is 'abc'.
+     * @deny (update) A user trying to update a listing they do not own: `update /rental_properties/prop123` if ownerId is 'xyz' and auth.uid is 'abc'.
+     * @principle Implements a "Public Read with Owner-Only Writes" pattern using a denormalized `ownerId` field.
+     */
+    match /rental_properties/{rentalPropertyId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.ownerId) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isExistingOwner(resource.data.ownerId);
+    }
+
+    // ------------------------------------------------------------------------
+    // Sale Properties (/sale_properties)
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to sale property listings.
+     * @path /sale_properties/{salePropertyId}
+     * @allow (get) Any user, signed in or not, can view a listing: `get /sale_properties/prop456`.
+     * @allow (create) An authenticated user creating a new listing for themself: `create /sale_properties/prop456` with `{ ownerId: 'abc' }` if auth.uid is 'abc'.
+     * @deny (delete) A user trying to delete a listing they do not own: `delete /sale_properties/prop456` if ownerId is 'xyz' and auth.uid is 'abc'.
+     * @principle Implements a "Public Read with Owner-Only Writes" pattern using a denormalized `ownerId` field.
+     */
+    match /sale_properties/{salePropertyId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.ownerId) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isExistingOwner(resource.data.ownerId);
+    }
+
+    // ------------------------------------------------------------------------
+    // Chats (/chats)
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Secures chat conversations between two specific users.
+     * @path /chats/{chatId}
+     * @allow (get) A user reading a chat they are part of: `get /chats/chat123` if chat document has `user1Id: 'abc'` and auth.uid is 'abc'.
+     * @deny (get) A user trying to read a chat they are not part of: `get /chats/chat123` if auth.uid is 'xyz'.
+     * @deny (list) Any user trying to list all chats: `list /chats`.
+     * @principle Enforces "Shared Access (Closed Collaborators)" where access is limited to participants listed in the document.
+     */
+    match /chats/{chatId} {
+      allow get: if isChatParticipant(resource.data) && isExistingDoc();
+      allow list: if false;
+      allow create: if isChatParticipant(request.resource.data);
+      allow update: if isChatParticipant(resource.data) && isExistingDoc();
+      allow delete: if isChatParticipant(resource.data) && isExistingDoc();
+    }
+
+    // ------------------------------------------------------------------------
+    // Reviews (/reviews)
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to user reviews.
+     * @path /reviews/{reviewId}
+     * @allow (get) Any user can read any review: `get /reviews/review123`.
+     * @allow (create) An authenticated user creating a review: `create /reviews/review123` with `{ reviewerUserId: 'abc' }` if auth.uid is 'abc'.
+     * @deny (update) A user trying to modify a review written by someone else: `update /reviews/review123` if reviewerUserId is 'xyz' and auth.uid is 'abc'.
+     * @principle Implements a "Public Read with Owner-Only Writes" pattern where the "owner" is the author of the review.
+     */
+    match /reviews/{reviewId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && request.resource.data.reviewerUserId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.reviewerUserId) && request.resource.data.reviewerUserId == resource.data.reviewerUserId;
+      allow delete: if isExistingOwner(resource.data.reviewerUserId);
+    }
+
+    // ------------------------------------------------------------------------
+    // Maintenance Requests (/maintenance_requests)
+    // ------------------------------------------------------------------------
+
+    /**
+     * @description Secures maintenance requests between a tenant and a landlord.
+     * @path /maintenance_requests/{maintenanceRequestId}
+     * @allow (create) A tenant submitting a new request: `create /maintenance_requests/req123` with `{ tenantId: 'abc' }` if auth.uid is 'abc'.
+     * @allow (get) The landlord viewing that request: `get /maintenance_requests/req123` if document has `{ landlordId: 'xyz' }` and auth.uid is 'xyz'.
+     * @deny (get) A third party trying to view the request: `get /maintenance_requests/req123` if auth.uid is 'def'.
+     * @deny (list) Any user trying to list all maintenance requests: `list /maintenance_requests`.
+     * @principle Enforces "Shared Access (Closed Collaborators)" where access is limited to the tenant and landlord.
+     */
+    match /maintenance_requests/{maintenanceRequestId} {
+      allow get: if isMaintenanceRequestParticipant(resource.data) && isExistingDoc();
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.tenantId == request.auth.uid;
+      allow update: if isMaintenanceRequestParticipant(resource.data) && isExistingDoc();
+      allow delete: if isMaintenanceRequestParticipant(resource.data) && isExistingDoc();
+    }
+  }
+}
