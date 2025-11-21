@@ -47,3 +47,10 @@ export type User = {
   phoneNumber?: string;
   avatarId: string;
 };
+
+export type RentCategory = {
+  id: string;
+  title: string;
+  imageId: string;
+  price: number;
+};

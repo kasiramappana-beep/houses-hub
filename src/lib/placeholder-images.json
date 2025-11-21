@@ -89,6 +89,48 @@
       "description": "Studio apartment in the city center.",
       "imageUrl": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzdHVkaW8lMjBhcGFydG1lbnR8ZW58MHx8fHwxNzYzNjI0MDIyfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "studio apartment"
+    },
+    {
+      "id": "rent-basic-house",
+      "description": "A simple and affordable basic house.",
+      "imageUrl": "https://images.unsplash.com/photo-1550978322-6a7449c96b93?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxiYXNpYyUyMGhvdXNlfGVufDB8fHx8MTc2Mzc0Mzk0NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "basic house"
+    },
+    {
+      "id": "rent-single-stair",
+      "description": "A house with a single staircase.",
+      "imageUrl": "https://images.unsplash.com/photo-1713148313051-d41781d2de53?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxob3VzZSUyMHN0YWlyc3xlbnwwfHx8fDE3NjM3NDM5NDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "house stairs"
+    },
+    {
+      "id": "rent-double-stair",
+      "description": "A grand house with double stairs.",
+      "imageUrl": "https://images.unsplash.com/photo-1670896420241-bd9d12a0c89a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxncmFuZCUyMHN0YWlyY2FzZXxlbnwwfHx8fDE3NjM3NDM5NDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "grand staircase"
+    },
+    {
+      "id": "rent-2bhk",
+      "description": "A 2 bedroom apartment.",
+      "imageUrl": "https://images.unsplash.com/photo-1665249934445-1de680641f50?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhcGFydG1lbnQlMjBpbnRlcmlvcnxlbnwwfHx8fDE3NjM2MjM5ODZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "apartment interior"
+    },
+    {
+      "id": "rent-3bhk",
+      "description": "A 3 bedroom apartment.",
+      "imageUrl": "https://images.unsplash.com/photo-1737480830377-c89acab4d3f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzcGFjaW91cyUyMGFwYXJ0bWVudHxlbnwwfHx8fDE3NjM3NDM5NDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "spacious apartment"
+    },
+    {
+      "id": "rent-villas",
+      "description": "A luxurious villa.",
+      "imageUrl": "https://images.unsplash.com/photo-1591474200742-8e512e6f98f8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxsdXh1cnklMjB2aWxsYXxlbnwwfHx8fDE3NjM2Njc0NTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "luxury villa"
+    },
+    {
+      "id": "rent-duplex",
+      "description": "A modern duplex house.",
+      "imageUrl": "https://images.unsplash.com/photo-1745564827840-21e7899c5988?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxkdXBsZXglMjBob3VzZXxlbnwwfHx8fDE3NjM3NDM5NDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "duplex house"
     }
   ]
 }

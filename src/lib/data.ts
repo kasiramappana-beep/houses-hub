@@ -1,4 +1,4 @@
-import type { Property, User } from './types';
+import type { Property, User, RentCategory } from './types';
 
 export const users: User[] = [
   {
@@ -114,5 +114,50 @@ export const properties: Property[] = [
     salePrice: 550000,
     propertyType: 'flat',
     builtUpArea: 500,
+  },
+];
+
+export const rentCategories: RentCategory[] = [
+  {
+    id: 'rent-cat-1',
+    title: 'Basic House',
+    imageId: 'rent-basic-house',
+    price: 1200,
+  },
+  {
+    id: 'rent-cat-2',
+    title: 'Single Stair',
+    imageId: 'rent-single-stair',
+    price: 1500,
+  },
+  {
+    id: 'rent-cat-3',
+    title: 'Double Stair',
+    imageId: 'rent-double-stair',
+    price: 2200,
+  },
+  {
+    id: 'rent-cat-4',
+    title: '2BHK',
+    imageId: 'rent-2bhk',
+    price: 1800,
+  },
+  {
+    id: 'rent-cat-5',
+    title: '3BHK',
+    imageId: 'rent-3bhk',
+    price: 2500,
+  },
+  {
+    id: 'rent-cat-6',
+    title: 'Villas',
+    imageId: 'rent-villas',
+    price: 4500,
+  },
+  {
+    id: 'rent-cat-7',
+    title: 'Duplex',
+    imageId: 'rent-duplex',
+    price: 3200,
   },
 ];

@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 
 const navLinks = [
   { href: '/#buy', label: 'Buy' },
-  { href: '/#rent', label: 'Rent' },
+  { href: '/rent', label: 'Rent' },
   { href: '/properties/new', label: 'Sell' },
 ];
 
@@ -72,7 +72,7 @@ export function Header() {
                 <Link href="/#buy">Buy</Link>
             </Button>
             <Button variant="ghost" asChild size="sm">
-                <Link href="/#rent">Rent</Link>
+                <Link href="/rent">Rent</Link>
             </Button>
             <Button variant="ghost" size="sm" asChild>
               <Link href="/properties/new">Sell</Link>
