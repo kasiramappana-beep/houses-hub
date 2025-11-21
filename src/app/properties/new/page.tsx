@@ -18,45 +18,21 @@ import { useRouter } from 'next/navigation';
 import { Loader, Plus, Trash } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { amenities, bhkTypes, propertyTypes } from '@/lib/data-options';
+import { useState } from 'react';
+import { propertyFormSchema } from '@/lib/validations/property';
 
-const baseSchema = {
-  title: z.string().min(5, 'Title must be at least 5 characters'),
-  description: z.string().min(20, 'Description must be at least 20 characters'),
-  location: z.string().min(3, 'Location is required'),
-  amenities: z.array(z.string()).min(1, 'Select at least one amenity'),
-  imageUrls: z.array(z.object({ value: z.string().url('Must be a valid URL') })).min(1, 'At least one image URL is required'),
-};
 
-const rentalSchema = z.object({
-  ...baseSchema,
-  listingType: z.literal('rental'),
-  monthlyRent: z.coerce.number().min(1, 'Monthly rent is required'),
-  deposit: z.coerce.number().min(1, 'Deposit is required'),
-  bhkType: z.string({ required_error: 'BHK type is required.' }),
-  leaseDuration: z.coerce.number().min(1, 'Lease duration is required'),
-});
-
-const saleSchema = z.object({
-  ...baseSchema,
-  listingType: z.literal('sale'),
-  salePrice: z.coerce.number().min(1, 'Sale price is required'),
-  propertyType: z.string({ required_error: 'Property type is required.' }),
-  builtUpArea: z.coerce.number().min(100, 'Built-up area must be at least 100 sqft'),
-});
-
-const formSchema = z.discriminatedUnion('listingType', [rentalSchema, saleSchema]);
-
-type PropertyFormValues = z.infer<typeof formSchema>;
+type PropertyFormValues = z.infer<typeof propertyFormSchema>;
 
 export default function ListPropertyPage() {
   const { user, isUserLoading } = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
-  const [activeTab, setActiveTab] = React.useState<'rental' | 'sale'>('rental');
+  const [activeTab, setActiveTab] = useState<'rental' | 'sale'>('rental');
 
   const form = useForm<PropertyFormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(propertyFormSchema),
     defaultValues: {
       listingType: 'rental',
       title: '',
@@ -88,19 +64,15 @@ export default function ListPropertyPage() {
 
     try {
       const collectionName = data.listingType === 'rental' ? 'rental_properties' : 'sale_properties';
-      const docData = {
+      const docData: any = {
         ...data,
         ownerId: user.uid,
         createdAt: serverTimestamp(),
-        // A real app would get this from a geocoding API
         geoPoint: { latitude: 0, longitude: 0 }, 
         status: 'available',
-        imageIds: data.imageUrls.map(url => url.value) // In a real app, you'd upload files and store IDs
+        imageIds: data.imageUrls.map(url => url.value)
       };
       
-      // We are not using imageIds from the data.ts anymore, so we remove it and just use the urls
-      // This is a temporary solution until file uploads are implemented
-      // @ts-ignore
       delete docData.imageUrls;
 
       await addDoc(collection(firestore, collectionName), docData);
@@ -138,7 +110,7 @@ export default function ListPropertyPage() {
             </CardHeader>
             <CardContent>
                 <Button asChild>
-                    <a href="/login">Log In</a>
+                    <Link href="/login">Log In</Link>
                 </Button>
             </CardContent>
         </Card>
@@ -149,18 +121,24 @@ export default function ListPropertyPage() {
   const handleTabChange = (value: string) => {
     const newTab = value as 'rental' | 'sale';
     setActiveTab(newTab);
-    form.reset(); // Reset form state on tab change
-    form.setValue('listingType', newTab);
-    if (newTab === 'sale') {
-        form.setValue('salePrice', 0);
-        form.setValue('propertyType', undefined);
-        form.setValue('builtUpArea', 0);
-    } else {
-        form.setValue('monthlyRent', 0);
-        form.setValue('deposit', 0);
-        form.setValue('bhkType', undefined);
-        form.setValue('leaseDuration', 12);
-    }
+    form.reset({
+        listingType: newTab,
+        title: '',
+        description: '',
+        location: '',
+        amenities: [],
+        imageUrls: [{ value: '' }],
+        ...(newTab === 'rental' ? {
+            monthlyRent: 0,
+            deposit: 0,
+            bhkType: undefined,
+            leaseDuration: 12,
+        } : {
+            salePrice: 0,
+            propertyType: undefined,
+            builtUpArea: 0,
+        })
+    });
   }
 
   return (
@@ -335,9 +313,9 @@ export default function ListPropertyPage() {
                                     checked={field.value?.includes(item.id)}
                                     onCheckedChange={(checked) => {
                                       return checked
-                                        ? field.onChange([...field.value, item.id])
+                                        ? field.onChange([...(field.value || []), item.id])
                                         : field.onChange(
-                                            field.value?.filter(
+                                            (field.value || [])?.filter(
                                               (value) => value !== item.id
                                             )
                                           )
