@@ -3,9 +3,11 @@ import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { Property } from '@/lib/types';
+import type { Property, User } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { MapPin, BedDouble, Bath, Car, Scaling } from 'lucide-react';
+import { users } from '@/lib/data';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { MapPin, BedDouble, Car, Scaling } from 'lucide-react';
 
 type PropertyCardProps = {
   property: Property;
@@ -13,6 +15,9 @@ type PropertyCardProps = {
 
 export function PropertyCard({ property }: PropertyCardProps) {
   const mainImage = PlaceHolderImages.find(p => p.id === property.imageIds[0]);
+  const owner = users.find((u) => u.userId === property.ownerId);
+  const ownerAvatar = owner ? PlaceHolderImages.find(p => p.id === owner.avatarId) : null;
+  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${property.geoPoint.latitude},${property.geoPoint.longitude}`;
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -39,6 +44,14 @@ export function PropertyCard({ property }: PropertyCardProps) {
             For {property.listingType}
           </Badge>
         </div>
+        {owner && ownerAvatar && (
+            <div className="absolute bottom-2 left-2">
+                 <Avatar className="h-12 w-12 border-2 border-white">
+                    <AvatarImage src={ownerAvatar.imageUrl} alt={owner.name} />
+                    <AvatarFallback>{owner.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+            </div>
+        )}
       </CardHeader>
       <CardContent className="flex-grow p-4">
         <h3 className="font-headline text-lg font-bold truncate">
@@ -46,10 +59,12 @@ export function PropertyCard({ property }: PropertyCardProps) {
             {property.title}
           </Link>
         </h3>
-        <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground mt-1 line-clamp-2 h-[2.5em]">{property.description}</p>
+        
+        <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center gap-1 text-sm text-muted-foreground hover:text-primary hover:underline">
           <MapPin size={14} />
           {property.location}
-        </p>
+        </a>
 
         <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
           {property.listingType === 'rental' && (
