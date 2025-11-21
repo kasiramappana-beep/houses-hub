@@ -8,8 +8,8 @@ body {
 
 @layer base {
   :root {
-    --background: 210 29% 96%; /* #F0F4F8 */
-    --foreground: 215 28% 17%;
+    --background: 25 25% 95%; /* Light Brown */
+    --foreground: 25 15% 20%;
     --card: 0 0% 100%;
     --card-foreground: 215 28% 17%;
     --popover: 0 0% 100%;
@@ -43,24 +43,24 @@ body {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 215 28% 17%;
+    --background: 25 15% 15%; /* Dark Brown */
     --foreground: 210 40% 98%;
-    --card: 215 28% 17%;
+    --card: 25 15% 10%;
     --card-foreground: 210 40% 98%;
-    --popover: 215 28% 17%;
+    --popover: 25 15% 10%;
     --popover-foreground: 210 40% 98%;
     --primary: 217 91% 60%;
     --primary-foreground: 210 40% 98%;
-    --secondary: 215 28% 22%;
+    --secondary: 25 15% 20%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 215 28% 22%;
+    --muted: 25 15% 20%;
     --muted-foreground: 215 25% 65%;
     --accent: 34 100% 63%;
     --accent-foreground: 24 9.8% 10%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 215 28% 22%;
-    --input: 215 28% 22%;
+    --border: 25 15% 25%;
+    --input: 25 15% 25%;
     --ring: 217 91% 60%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
