@@ -20,7 +20,7 @@ export function Footer() {
         <div className="lg:col-span-2">
           <Logo />
           <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-            Find your next dream home with RealEstateHub. We make buying and renting easy and enjoyable.
+            Find your next dream home with Houses Hub. We make buying and renting easy and enjoyable.
           </p>
           <div className="mt-6">
             <h4 className="font-headline font-semibold">Subscribe to our newsletter</h4>
@@ -63,7 +63,7 @@ export function Footer() {
       </div>
       <div className="border-t">
         <div className="container mx-auto flex flex-col items-center justify-between px-4 py-4 text-sm text-muted-foreground sm:flex-row">
-          <p>&copy; {year} RealEstateHub. All rights reserved.</p>
+          <p>&copy; {year} Houses Hub. All rights reserved.</p>
           <div className="mt-2 flex space-x-4 sm:mt-0">
             <Link href="#" className="hover:text-foreground">Privacy Policy</Link>
             <Link href="#" className="hover:text-foreground">Terms of Service</Link>

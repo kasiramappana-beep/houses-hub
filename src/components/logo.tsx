@@ -6,7 +6,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn("flex items-center gap-2", className)}>
       <Building2 className="h-6 w-6 text-primary" />
-      <span className="font-headline text-xl font-bold">RealEstateHub</span>
+      <span className="font-headline text-xl font-bold">Houses Hub</span>
     </Link>
   );
 }

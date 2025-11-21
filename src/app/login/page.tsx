@@ -72,7 +72,7 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, data.emailOrPhone, data.password);
       toast({
         title: 'Signed In!',
-        description: 'Welcome back to RealEstateHub.',
+        description: 'Welcome back to Houses Hub.',
       });
       router.push('/');
     } catch (error: any) {
@@ -118,7 +118,7 @@ export default function LoginPage() {
       await confirmationResult.confirm(otp);
       toast({
         title: 'Signed In!',
-        description: 'Welcome back to RealEstateHub.',
+        description: 'Welcome back to Houses Hub.',
       });
       router.push('/');
     } catch (error: any) {
@@ -140,7 +140,7 @@ export default function LoginPage() {
       await signInWithPopup(auth, provider);
       toast({
         title: 'Signed in with Google!',
-        description: 'Welcome back to RealEstateHub.',
+        description: 'Welcome back to Houses Hub.',
       });
       router.push('/');
     } catch (error: any) {

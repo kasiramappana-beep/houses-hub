@@ -49,7 +49,7 @@ export default function SignupPage() {
       await createUserWithEmailAndPassword(auth, data.email, data.password);
       toast({
         title: 'Account Created!',
-        description: 'Welcome to RealEstateHub.',
+        description: 'Welcome to Houses Hub.',
       });
       router.push('/');
     } catch (error: any) {
@@ -71,7 +71,7 @@ export default function SignupPage() {
       await signInWithPopup(auth, provider);
       toast({
         title: 'Signed in with Google!',
-        description: 'Welcome to RealEstateHub.',
+        description: 'Welcome to Houses Hub.',
       });
       router.push('/');
     } catch (error: any) {
@@ -93,7 +93,7 @@ export default function SignupPage() {
             <Logo />
           </div>
           <CardTitle className="font-headline text-2xl">Create an Account</CardTitle>
-          <CardDescription>Join RealEstateHub to find your perfect property.</CardDescription>
+          <CardDescription>Join Houses Hub to find your perfect property.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>

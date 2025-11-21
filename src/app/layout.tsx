@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'RealEstateHub',
+  title: 'Houses Hub',
   description: 'Your one-stop platform for property rentals and sales.',
 };
 
