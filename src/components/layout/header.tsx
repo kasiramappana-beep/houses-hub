@@ -11,8 +11,7 @@ import { useRouter } from 'next/navigation';
 const navLinks = [
   { href: '/#buy', label: 'Buy' },
   { href: '/#rent', label: 'Rent' },
-  { href: '/#sell', label: 'Sell' },
-  { href: '/#agents', label: 'Agents' },
+  { href: '/properties/new', label: 'Sell' },
 ];
 
 export function Header() {
@@ -68,23 +67,18 @@ export function Header() {
             <Logo />
         </div>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-6 text-sm md:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
         <div className="flex flex-1 items-center justify-end gap-2">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/properties/new">List a Property</Link>
-          </Button>
+            <nav className="hidden items-center gap-2 text-sm md:flex">
+              <Button variant="ghost" asChild size="sm">
+                  <Link href="/#buy">Buy</Link>
+              </Button>
+              <Button variant="ghost" asChild size="sm">
+                  <Link href="/#rent">Rent</Link>
+              </Button>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/properties/new">Sell</Link>
+              </Button>
+            </nav>
           <div className="hidden sm:flex items-center gap-2">
             {!isUserLoading && user ? (
               <Button onClick={handleSignOut} size="sm">Sign Out</Button>
@@ -103,7 +97,7 @@ export function Header() {
               <UserCircle className="h-6 w-6" />
               <span className="sr-only">User Profile</span>
           </Button>
-           <Button variant="outline" size="sm" className="bg-white text-black hover:bg-gray-200 hover:text-black">
+           <Button variant="outline" size="sm" className="absolute top-2 right-2 bg-white text-black hover:bg-gray-200 hover:text-black">
                 <MapPin className="mr-2 h-4 w-4" />
                 New York, NY
            </Button>
