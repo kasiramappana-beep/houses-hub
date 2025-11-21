@@ -66,19 +66,20 @@ export function Header() {
         <div className="flex-1 justify-center text-center md:hidden">
             <Logo />
         </div>
-
+        
+        <nav className="hidden items-center gap-2 text-sm md:flex">
+            <Button variant="ghost" asChild size="sm">
+                <Link href="/#buy">Buy</Link>
+            </Button>
+            <Button variant="ghost" asChild size="sm">
+                <Link href="/#rent">Rent</Link>
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/properties/new">Sell</Link>
+            </Button>
+        </nav>
+        
         <div className="flex flex-1 items-center justify-end gap-2">
-            <nav className="hidden items-center gap-2 text-sm md:flex">
-              <Button variant="ghost" asChild size="sm">
-                  <Link href="/#buy">Buy</Link>
-              </Button>
-              <Button variant="ghost" asChild size="sm">
-                  <Link href="/#rent">Rent</Link>
-              </Button>
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="/properties/new">Sell</Link>
-              </Button>
-            </nav>
           <div className="hidden sm:flex items-center gap-2">
             {!isUserLoading && user ? (
               <Button onClick={handleSignOut} size="sm">Sign Out</Button>
