@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Input } from '@/components/ui/input';
@@ -10,11 +11,16 @@ import {
   DropdownMenuTrigger,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuCheckboxItem,
 } from '@/components/ui/dropdown-menu';
 import { Slider } from '@/components/ui/slider';
 import { Label } from './ui/label';
+import { propertyTypes } from '@/lib/data-options';
+import React from 'react';
 
 export function SearchFilters() {
+  const [selectedTypes, setSelectedTypes] = React.useState<string[]>([]);
+
   return (
     <div className="w-full rounded-lg bg-background p-3 shadow-lg">
       <div className="flex flex-col gap-4">
@@ -42,7 +48,7 @@ export function SearchFilters() {
                   More Filters
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-64 p-4">
+              <DropdownMenuContent className="w-64 p-4" align="end">
                 <DropdownMenuLabel className="px-0">Price Range</DropdownMenuLabel>
                 <div className="flex items-center gap-2">
                   <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -52,10 +58,25 @@ export function SearchFilters() {
                 <DropdownMenuSeparator />
 
                 <DropdownMenuLabel className="px-0">Property Type</DropdownMenuLabel>
-                 <div className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-muted-foreground" />
-                  <Label>All Types</Label>
-                 </div>
+                <div className="flex flex-col space-y-2">
+                   {propertyTypes.map((type) => (
+                    <DropdownMenuCheckboxItem
+                      key={type}
+                      checked={selectedTypes.includes(type)}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          setSelectedTypes([...selectedTypes, type]);
+                        } else {
+                          setSelectedTypes(selectedTypes.filter((t) => t !== type));
+                        }
+                      }}
+                      className="capitalize"
+                    >
+                       <Building2 className="mr-2 h-4 w-4 text-muted-foreground" />
+                      {type}
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                </div>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button className="w-full md:w-auto bg-accent hover:bg-accent/90 text-accent-foreground">
