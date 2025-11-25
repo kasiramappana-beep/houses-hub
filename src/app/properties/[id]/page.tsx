@@ -9,7 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { CommuteCalculator } from '@/components/commute-calculator';
-import { MapPin, BedDouble, Bath, Car, Scaling, Building, DollarSign, MessageSquare, Phone, CheckCircle, Wifi, Dumbbell, Rows } from 'lucide-react';
+import { MapPin, BedDouble, Bath, Car, Scaling, Building, MessageSquare, Phone, CheckCircle, Wifi, Dumbbell, Rows, IndianRupee } from 'lucide-react';
 import type { Amenity } from '@/lib/types';
 
 const amenityIcons: Record<Amenity, React.ReactNode> = {
@@ -33,7 +33,7 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
   const ownerAvatar = owner ? PlaceHolderImages.find(p => p.id === owner.avatarId) : null;
   const propertyImages = property.imageIds.map(id => PlaceHolderImages.find(p => p.id === id)).filter(Boolean);
   
-  const formatPrice = (price: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(price);
+  const formatPrice = (price: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(price);
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8">
@@ -82,7 +82,7 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
                   </>
                 )}
                 <div className="flex flex-col items-center gap-1"><Car className="text-primary" /><span>{property.amenities.includes('parking') ? 'Parking' : 'No Parking'}</span></div>
-                 <div className="flex flex-col items-center gap-1"><DollarSign className="text-primary" />
+                 <div className="flex flex-col items-center gap-1"><IndianRupee className="text-primary" />
                     <span>{property.listingType === 'sale' ? formatPrice(property.salePrice) : `${formatPrice(property.monthlyRent)}/mo`}</span>
                  </div>
               </div>

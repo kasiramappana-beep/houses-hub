@@ -164,8 +164,8 @@ export default function ListPropertyPage() {
                       name="monthlyRent"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Monthly Rent (USD)</FormLabel>
-                          <FormControl><Input type="number" placeholder="e.g., 2500" {...field} /></FormControl>
+                          <FormLabel>Monthly Rent (INR)</FormLabel>
+                          <FormControl><Input type="number" placeholder="e.g., 25000" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -175,8 +175,8 @@ export default function ListPropertyPage() {
                       name="deposit"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Security Deposit (USD)</FormLabel>
-                          <FormControl><Input type="number" placeholder="e.g., 5000" {...field} /></FormControl>
+                          <FormLabel>Security Deposit (INR)</FormLabel>
+                          <FormControl><Input type="number" placeholder="e.g., 50000" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -217,8 +217,8 @@ export default function ListPropertyPage() {
                       name="salePrice"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Sale Price (USD)</FormLabel>
-                          <FormControl><Input type="number" placeholder="e.g., 500000" {...field} /></FormControl>
+                          <FormLabel>Sale Price (INR)</FormLabel>
+                          <FormControl><Input type="number" placeholder="e.g., 5000000" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )}

@@ -3,7 +3,7 @@
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, SlidersHorizontal, MapPin, DollarSign, Building2 } from 'lucide-react';
+import { Search, SlidersHorizontal, MapPin, IndianRupee, Building2 } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   DropdownMenu,
@@ -51,8 +51,8 @@ export function SearchFilters() {
               <DropdownMenuContent className="w-64 p-4" align="end">
                 <DropdownMenuLabel className="px-0">Price Range</DropdownMenuLabel>
                 <div className="flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-muted-foreground" />
-                  <Slider defaultValue={[250000]} max={2000000} step={10000} />
+                  <IndianRupee className="h-4 w-4 text-muted-foreground" />
+                  <Slider defaultValue={[2500000]} max={20000000} step={100000} />
                 </div>
 
                 <DropdownMenuSeparator />
