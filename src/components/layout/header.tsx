@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/logo';
-import { Menu, UserCircle, MapPin } from 'lucide-react';
+import { Menu, UserCircle } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -98,10 +98,6 @@ export function Header() {
               <UserCircle className="h-6 w-6" />
               <span className="sr-only">User Profile</span>
           </Button>
-           <Button variant="outline" size="sm" className="absolute top-2 right-2 bg-white text-black hover:bg-gray-200 hover:text-black">
-                <MapPin className="mr-2 h-4 w-4" />
-                New York, NY
-           </Button>
         </div>
       </div>
     </header>

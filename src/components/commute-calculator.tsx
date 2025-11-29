@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { calculateCommuteTime } from '@/ai/flows/calculate-commute-time';
+import { getGeocode } from '@/ai/flows/geocode-address';
 import type { GeoPoint } from '@/lib/types';
 import { Clock, Loader, Car } from 'lucide-react';
 
@@ -20,14 +21,6 @@ export function CommuteCalculator({ propertyGeoPoint }: CommuteCalculatorProps) 
   const [commuteTime, setCommuteTime] = useState<string | null>(null);
   const { toast } = useToast();
 
-  // This is a mock function to get lat/lng from a string address.
-  // In a real app, this would use a geocoding API.
-  const getGeoPointForDestination = async (address: string): Promise<GeoPoint> => {
-    // Mock coordinates for "1600 Amphitheatre Parkway, Mountain View, CA"
-    console.log(`Geocoding destination: "${address}"`);
-    return { latitude: 37.422, longitude: -122.084 };
-  };
-
   const handleCalculate = async () => {
     if (!destination) {
       toast({
@@ -40,7 +33,8 @@ export function CommuteCalculator({ propertyGeoPoint }: CommuteCalculatorProps) 
     setIsLoading(true);
     setCommuteTime(null);
     try {
-      const userDestination = await getGeoPointForDestination(destination);
+      // Use the new geocoding flow
+      const userDestination = await getGeocode({ address: destination });
       const result = await calculateCommuteTime({
         propertyGeoPoint,
         userDestination,
@@ -50,7 +44,7 @@ export function CommuteCalculator({ propertyGeoPoint }: CommuteCalculatorProps) 
       console.error(error);
       toast({
         title: 'Calculation Failed',
-        description: 'Could not calculate commute time. Please try again.',
+        description: 'Could not calculate commute time. Please check the address and try again.',
         variant: 'destructive',
       });
     } finally {
