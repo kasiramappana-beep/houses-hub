@@ -4,7 +4,6 @@
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, SlidersHorizontal, MapPin, IndianRupee, Building2 } from 'lucide-react';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,13 +23,6 @@ export function SearchFilters() {
   return (
     <div className="w-full rounded-lg bg-background p-3 shadow-lg">
       <div className="flex flex-col gap-4">
-        <Tabs defaultValue="buy" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="buy">Buy</TabsTrigger>
-            <TabsTrigger value="rent">Rent</TabsTrigger>
-          </TabsList>
-        </Tabs>
-
         <div className="flex flex-col items-center gap-2 md:flex-row">
           <div className="relative w-full md:flex-1">
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
