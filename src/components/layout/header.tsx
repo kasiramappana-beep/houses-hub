@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/s
 import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { CurrentLocation } from '@/components/current-location';
 
 const navLinks = [
   { href: '/#buy', label: 'Buy' },
@@ -80,6 +81,7 @@ export function Header() {
         </nav>
         
         <div className="flex flex-1 items-center justify-end gap-2">
+          <CurrentLocation />
           <div className="hidden sm:flex items-center gap-2">
             {!isUserLoading && user ? (
               <Button onClick={handleSignOut} size="sm">Sign Out</Button>
