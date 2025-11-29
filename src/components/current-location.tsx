@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -54,29 +55,31 @@ export function CurrentLocation() {
       setIsLoading(false);
     }
   }, [toast]);
+  
+  const baseClasses = 'flex items-center gap-2 text-sm rounded-md px-3 py-1.5';
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-        <Loader className="h-4 w-4 animate-spin" />
-        <span>Loading...</span>
+      <div className={`${baseClasses} bg-muted`}>
+        <Loader className="h-4 w-4 animate-spin text-muted-foreground" />
+        <span className="text-muted-foreground">Loading...</span>
       </div>
     );
   }
   
   if (!location || location === 'Permission denied' || location === 'Location unavailable' || location === 'Geolocation not supported' ) {
      return (
-       <div className="flex items-center gap-1 text-sm text-muted-foreground">
-         <MapPin className="h-4 w-4" />
-         <span>{location || "Unknown Location"}</span>
+       <div className={`${baseClasses} bg-muted`}>
+         <MapPin className="h-4 w-4 text-muted-foreground" />
+         <span className="text-muted-foreground">{location || "Unknown Location"}</span>
        </div>
      );
   }
 
   return (
-    <div className="flex items-center gap-1 text-sm font-medium text-foreground">
+    <div className={`${baseClasses} bg-white dark:bg-zinc-800`}>
       <MapPin className="h-4 w-4 text-primary" />
-      <span>{location}</span>
+      <span className="font-semibold text-foreground">{location}</span>
     </div>
   );
 }
