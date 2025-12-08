@@ -30,7 +30,7 @@ const loginSchema = z.object({
 });
 
 const phoneSchema = z.object({
-  phone: z.string().min(10, 'Please enter a valid phone number.'),
+  phone: z.string().regex(/^\+91[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian phone number with country code +91.'),
 });
 
 const codeSchema = z.object({
