@@ -71,7 +71,7 @@ export default function SignupPage() {
   
   const phoneForm = useForm<PhoneFormValues>({
     resolver: zodResolver(phoneSchema),
-    defaultValues: { phone: '' },
+    defaultValues: { phone: '+91' },
   });
 
   const codeForm = useForm<CodeFormValues>({
@@ -166,7 +166,7 @@ export default function SignupPage() {
                 <FormItem>
                   <FormLabel>Phone Number</FormLabel>
                   <FormControl>
-                    <Input type="tel" placeholder="+1 123 456 7890" {...field} />
+                    <Input type="tel" placeholder="+91 98765 43210" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -305,5 +305,3 @@ export default function SignupPage() {
     </div>
   );
 }
-
-    
