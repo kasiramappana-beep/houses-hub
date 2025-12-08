@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -81,7 +82,7 @@ export function Header() {
               </Button>
           </nav>
           
-          <div className="flex flex-1 items-center justify-end gap-2">
+          <div className="flex flex-1 items-center justify-end gap-2 sm:mr-[260px]">
             <div className="hidden sm:flex items-center gap-2">
               {!isUserLoading && user ? (
                 <Button onClick={handleSignOut} size="sm">Sign Out</Button>
