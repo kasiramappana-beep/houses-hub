@@ -24,8 +24,9 @@ export function CurrentLocation() {
               throw new Error('Failed to fetch location details.');
             }
             const data = await response.json();
-            const { city, country } = data.address;
-            setLocation(city && country ? `${city}, ${country}` : 'Location found');
+            const { city, state, country } = data.address;
+            const displayLocation = city || state || country;
+            setLocation(displayLocation ? `${displayLocation}` : 'Location found');
           } catch (error) {
             console.error('Reverse geocoding error:', error);
             setLocation('Location unavailable');
@@ -56,28 +57,28 @@ export function CurrentLocation() {
     }
   }, [toast]);
   
-  const baseClasses = 'flex items-center gap-2 text-sm rounded-md px-3 py-1.5';
+  const baseClasses = 'flex items-center gap-2 text-sm rounded-md px-3 py-1.5 transition-colors';
 
   if (isLoading) {
     return (
       <div className={`${baseClasses} bg-muted`}>
         <Loader className="h-4 w-4 animate-spin text-muted-foreground" />
-        <span className="text-muted-foreground">Loading...</span>
+        <span className="text-muted-foreground">Fetching Location...</span>
       </div>
     );
   }
   
   if (!location || location === 'Permission denied' || location === 'Location unavailable' || location === 'Geolocation not supported' ) {
      return (
-       <div className={`${baseClasses} bg-muted`}>
-         <MapPin className="h-4 w-4 text-muted-foreground" />
-         <span className="text-muted-foreground">{location || "Unknown Location"}</span>
+       <div className={`${baseClasses} bg-destructive/10 text-destructive`}>
+         <MapPin className="h-4 w-4" />
+         <span>{location || "Unknown Location"}</span>
        </div>
      );
   }
 
   return (
-    <div className={`${baseClasses} bg-white dark:bg-zinc-800`}>
+    <div className={`${baseClasses} bg-white dark:bg-zinc-800 border border-border`}>
       <MapPin className="h-4 w-4 text-primary" />
       <span className="font-semibold text-foreground">{location}</span>
     </div>
