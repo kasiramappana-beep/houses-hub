@@ -46,7 +46,7 @@ export default function SignupPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isPhoneLoading, setIsPhoneLoading] = useState(false);
-  const [authMethod, setAuthMethod] = useState<'email' | 'phone' | 'google' | 'entercode'>('email');
+  const [authMethod, setAuthMethod] = useState<'email' | 'phone' | 'entercode'>('email');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
   const auth = useAuth();
