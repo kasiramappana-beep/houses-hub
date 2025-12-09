@@ -52,17 +52,6 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (!auth) return;
-
-    if (authMethod === 'phone' && !(window as any).recaptchaVerifier) {
-      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        size: 'invisible',
-        callback: () => {},
-      });
-    }
-  }, [auth, authMethod]);
-
   const emailForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -119,18 +108,33 @@ export default function LoginPage() {
     if (!auth) return;
     setIsPhoneLoading(true);
     try {
+      if (!(window as any).recaptchaVerifier) {
+        (window as any).recaptchaVerifier = new RecaptchaVerifier(
+          auth,
+          "recaptcha-container",
+          { size: "invisible" }
+        );
+      }
       const verifier = (window as any).recaptchaVerifier;
       const result = await signInWithPhoneNumber(auth, data.phone, verifier);
       setConfirmationResult(result);
       setAuthMethod('entercode');
       toast({ title: 'Verification Code Sent', description: `A code has been sent to ${data.phone}.` });
     } catch (error: any) {
-      console.error('Phone sign-in error:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Phone Sign-In Failed',
-        description: error.message || 'Could not send verification code. Please try again.',
-      });
+      console.error('Phone Auth Error:', error);
+      if (error.code === "auth/operation-not-allowed") {
+        toast({
+          title: "Enable Phone Auth in Firebase",
+          description: "Go to Firebase → Authentication → Sign-in method → Enable Phone.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Phone Sign-In Failed',
+          description: error.message || 'Could not send verification code. Please try again.',
+        });
+      }
     } finally {
       setIsPhoneLoading(false);
     }
@@ -276,5 +280,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    
