@@ -19,7 +19,7 @@ import {
   signInWithPopup,
   RecaptchaVerifier,
   signInWithPhoneNumber,
-  ConfirmationResult
+  ConfirmationResult,
 } from 'firebase/auth';
 import { useState, useEffect } from 'react';
 import { Loader } from 'lucide-react';
@@ -31,7 +31,7 @@ const signupSchema = z.object({
 });
 
 const phoneSchema = z.object({
-    phone: z.string().regex(/^\+91[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian phone number with country code +91.'),
+  phone: z.string().regex(/^\+91[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian phone number with country code +91.'),
 });
 
 const codeSchema = z.object({
@@ -54,9 +54,10 @@ export default function SignupPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (!auth || authMethod !== 'phone') return;
+    if (!auth) return;
 
-    if (!(window as any).recaptchaVerifier) {
+    // Initialize reCAPTCHA only when the phone auth method is selected
+    if (authMethod === 'phone' && !(window as any).recaptchaVerifier) {
       (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
         size: 'invisible',
         callback: () => {},
@@ -64,11 +65,11 @@ export default function SignupPage() {
     }
   }, [auth, authMethod]);
 
-  const form = useForm<SignupFormValues>({
+  const emailForm = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
     defaultValues: { fullName: '', email: '', password: '' },
   });
-  
+
   const phoneForm = useForm<PhoneFormValues>({
     resolver: zodResolver(phoneSchema),
     defaultValues: { phone: '+91' },
@@ -154,7 +155,7 @@ export default function SignupPage() {
     }
   };
 
-  const renderContent = () => {
+  const renderAuthMethod = () => {
     if (authMethod === 'phone') {
       return (
         <Form {...phoneForm}>
@@ -180,7 +181,7 @@ export default function SignupPage() {
         </Form>
       );
     }
-    
+
     if (authMethod === 'entercode') {
       return (
         <Form {...codeForm}>
@@ -207,57 +208,58 @@ export default function SignupPage() {
       );
     }
 
+    // Default to email signup
     return (
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onEmailSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="fullName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="John Doe" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input type="email" placeholder="m@example.com" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
-              Create Account
-            </Button>
-          </form>
-        </Form>
+      <Form {...emailForm}>
+        <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="space-y-4">
+          <FormField
+            control={emailForm.control}
+            name="fullName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Full Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="John Doe" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={emailForm.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input type="email" placeholder="m@example.com" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={emailForm.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <Input type="password" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
+            Create Account
+          </Button>
+        </form>
+      </Form>
     );
   };
-  
+
   return (
     <div className="flex min-h-[calc(100vh-theme(spacing.14))] items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md shadow-lg">
@@ -267,11 +269,15 @@ export default function SignupPage() {
           </div>
           <CardTitle className="font-headline text-2xl">Create an Account</CardTitle>
           <CardDescription>
-            {authMethod === 'phone' ? 'Sign up with your phone number.' : authMethod === 'entercode' ? 'Enter the verification code.' : 'Join Houses Hub to find your perfect property.'}
+            {authMethod === 'phone'
+              ? 'Sign up with your phone number.'
+              : authMethod === 'entercode'
+              ? 'Enter the verification code.'
+              : 'Join Houses Hub to find your perfect property.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {renderContent()}
+          {renderAuthMethod()}
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t" />
@@ -285,12 +291,13 @@ export default function SignupPage() {
               {isGoogleLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
               Sign Up with Google
             </Button>
-            <Button 
-                variant="outline" 
-                type="button" 
-                className="w-full" 
-                onClick={() => setAuthMethod(authMethod === 'phone' || authMethod === 'entercode' ? 'email' : 'phone')}>
-                {authMethod === 'phone' || authMethod === 'entercode' ? 'Sign Up with Email' : 'Sign Up with Phone'}
+            <Button
+              variant="outline"
+              type="button"
+              className="w-full"
+              onClick={() => setAuthMethod(authMethod === 'phone' || authMethod === 'entercode' ? 'email' : 'phone')}
+            >
+              {authMethod === 'phone' || authMethod === 'entercode' ? 'Sign Up with Email' : 'Sign Up with Phone'}
             </Button>
           </div>
           <div className="mt-4 text-center text-sm">
