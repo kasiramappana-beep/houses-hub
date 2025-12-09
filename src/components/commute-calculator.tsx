@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { calculateCommuteTime } from '@/ai/flows/calculate-commute-time';
-import { getGeocode } from '@/ai/flows/geocode-address';
+import { geocodeAddress } from '@/app/actions/geocode';
 import type { GeoPoint } from '@/lib/types';
 import { Clock, Loader, Car } from 'lucide-react';
 
@@ -33,8 +33,8 @@ export function CommuteCalculator({ propertyGeoPoint }: CommuteCalculatorProps) 
     setIsLoading(true);
     setCommuteTime(null);
     try {
-      // Use the new geocoding flow
-      const userDestination = await getGeocode({ address: destination });
+      // Use the new geocoding server action
+      const userDestination = await geocodeAddress({ address: destination });
       const result = await calculateCommuteTime({
         propertyGeoPoint,
         userDestination,
