@@ -121,7 +121,6 @@ export default function LoginPage() {
       setAuthMethod('entercode');
       toast({ title: 'Verification Code Sent', description: `A code has been sent to ${data.phone}.` });
     } catch (error: any) {
-      console.error('Phone Auth Error:', error);
       if (error.code === "auth/operation-not-allowed") {
         toast({
           title: "Enable Phone Auth in Firebase",
