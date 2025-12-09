@@ -56,7 +56,6 @@ export default function SignupPage() {
   useEffect(() => {
     if (!auth) return;
 
-    // Initialize reCAPTCHA only when the phone auth method is selected
     if (authMethod === 'phone' && !(window as any).recaptchaVerifier) {
       (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
         size: 'invisible',
@@ -155,111 +154,6 @@ export default function SignupPage() {
     }
   };
 
-  const renderAuthMethod = () => {
-    if (authMethod === 'phone') {
-      return (
-        <Form {...phoneForm}>
-          <form onSubmit={phoneForm.handleSubmit(onPhoneSubmit)} className="space-y-4">
-            <FormField
-              control={phoneForm.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
-                  <FormControl>
-                    <Input type="tel" placeholder="+91 98765 43210" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full" disabled={isPhoneLoading}>
-              {isPhoneLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
-              Send Code
-            </Button>
-          </form>
-        </Form>
-      );
-    }
-
-    if (authMethod === 'entercode') {
-      return (
-        <Form {...codeForm}>
-          <form onSubmit={codeForm.handleSubmit(onCodeSubmit)} className="space-y-4">
-            <FormField
-              control={codeForm.control}
-              name="code"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Verification Code</FormLabel>
-                  <FormControl>
-                    <Input placeholder="123456" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full" disabled={isPhoneLoading}>
-              {isPhoneLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
-              Verify and Create Account
-            </Button>
-          </form>
-        </Form>
-      );
-    }
-
-    // Default to email signup
-    return (
-      <Form {...emailForm}>
-        <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="space-y-4">
-          <FormField
-            control={emailForm.control}
-            name="fullName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Full Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="John Doe" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={emailForm.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                  <Input type="email" placeholder="m@example.com" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={emailForm.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Password</FormLabel>
-                <FormControl>
-                  <Input type="password" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
-            Create Account
-          </Button>
-        </form>
-      </Form>
-    );
-  };
-
   return (
     <div className="flex min-h-[calc(100vh-theme(spacing.14))] items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md shadow-lg">
@@ -277,13 +171,110 @@ export default function SignupPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {renderAuthMethod()}
+          {authMethod === 'email' && (
+            <Form {...emailForm}>
+              <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="space-y-4">
+                <FormField
+                  control={emailForm.control}
+                  name="fullName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="John Doe" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={emailForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input type="email" placeholder="m@example.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={emailForm.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
+                  Create Account
+                </Button>
+              </form>
+            </Form>
+          )}
+
+          {authMethod === 'phone' && (
+            <Form {...phoneForm}>
+              <form onSubmit={phoneForm.handleSubmit(onPhoneSubmit)} className="space-y-4">
+                <FormField
+                  control={phoneForm.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number</FormLabel>
+                      <FormControl>
+                        <Input type="tel" placeholder="+91 98765 43210" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" className="w-full" disabled={isPhoneLoading}>
+                  {isPhoneLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
+                  Send Code
+                </Button>
+              </form>
+            </Form>
+          )}
+
+          {authMethod === 'entercode' && (
+            <Form {...codeForm}>
+              <form onSubmit={codeForm.handleSubmit(onCodeSubmit)} className="space-y-4">
+                <FormField
+                  control={codeForm.control}
+                  name="code"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Verification Code</FormLabel>
+                      <FormControl>
+                        <Input placeholder="123456" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" className="w-full" disabled={isPhoneLoading}>
+                  {isPhoneLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
+                  Verify and Create Account
+                </Button>
+              </form>
+            </Form>
+          )}
+
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+              <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-2">
@@ -312,3 +303,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
+    
