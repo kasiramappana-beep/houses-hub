@@ -45,34 +45,23 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isPhoneLoading, setIsPhoneLoading] = useState(false);
-  const [phoneAuthStep, setPhoneAuthStep] = useState<'idle' | 'enter-phone' | 'enter-code'>('idle');
+  const [authMethod, setAuthMethod] = useState<'email' | 'phone' | 'entercode'>('email');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
   const auth = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
-  // Setup reCAPTCHA
   useEffect(() => {
-    if (!auth || phoneAuthStep !== 'enter-phone') return;
+    if (!auth || authMethod !== 'phone') return;
 
     if (!(window as any).recaptchaVerifier) {
       (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
         size: 'invisible',
-        callback: (response: any) => {
-          // reCAPTCHA solved, allow signInWithPhoneNumber.
-        },
-        'expired-callback': () => {
-          // Response expired. Ask user to solve reCAPTCHA again.
-          toast({
-            variant: 'destructive',
-            title: 'reCAPTCHA Expired',
-            description: 'Please try sending the code again.',
-          });
-        },
+        callback: () => {},
       });
     }
-  }, [auth, phoneAuthStep, toast]);
+  }, [auth, authMethod]);
 
   const emailForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -133,7 +122,7 @@ export default function LoginPage() {
       const verifier = (window as any).recaptchaVerifier;
       const result = await signInWithPhoneNumber(auth, data.phone, verifier);
       setConfirmationResult(result);
-      setPhoneAuthStep('enter-code');
+      setAuthMethod('entercode');
       toast({ title: 'Verification Code Sent', description: `A code has been sent to ${data.phone}.` });
     } catch (error: any) {
       console.error('Phone sign-in error:', error);
@@ -166,9 +155,8 @@ export default function LoginPage() {
   };
 
   const renderContent = () => {
-    switch (phoneAuthStep) {
-      case 'enter-phone':
-        return (
+    if (authMethod === 'phone') {
+      return (
           <>
             <CardDescription>Enter your phone number to receive a verification code.</CardDescription>
             <Form {...phoneForm}>
@@ -188,14 +176,12 @@ export default function LoginPage() {
                   {isPhoneLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
                   Send Code
                 </Button>
-                <Button variant="link" className="w-full" onClick={() => setPhoneAuthStep('idle')}>
-                  Back to other sign-in methods
-                </Button>
               </form>
             </Form>
           </>
         );
-      case 'enter-code':
+    }
+    if (authMethod === 'entercode') {
         return (
           <>
             <CardDescription>Enter the 6-digit code sent to your phone.</CardDescription>
@@ -216,74 +202,59 @@ export default function LoginPage() {
                   {isPhoneLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
                   Verify & Sign In
                 </Button>
-                <Button variant="link" className="w-full" onClick={() => setPhoneAuthStep('enter-phone')}>
-                  Back to phone number entry
-                </Button>
               </form>
             </Form>
-          </>
-        );
-      default:
-        return (
-          <>
-            <CardDescription>Sign in to continue to your account.</CardDescription>
-            <Form {...emailForm}>
-              <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="space-y-4">
-                <FormField
-                  control={emailForm.control} name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl><Input placeholder="m@example.com" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={emailForm.control} name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <div className="flex items-center justify-between">
-                        <FormLabel>Password</FormLabel>
-                        <Link href="#" className="text-sm text-primary hover:underline">
-                          Forgot password?
-                        </Link>
-                      </div>
-                      <FormControl><Input type="password" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
-                  Sign In
-                </Button>
-              </form>
-            </Form>
-            <div className="relative my-4">
-              <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-              <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-2 text-muted-foreground">Or</span></div>
-            </div>
-            <div className="grid grid-cols-1 gap-2">
-                <Button variant="outline" type="button" className="w-full" onClick={handleGoogleSignIn} disabled={isGoogleLoading}>
-                    {isGoogleLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    Sign In with Google
-                </Button>
-                <Button variant="outline" type="button" className="w-full" onClick={() => setPhoneAuthStep('enter-phone')} >
-                    Sign In with Phone
-                </Button>
-            </div>
-            <div className="mt-4 text-center text-sm">
-              Don&apos;t have an account?{' '}
-              <Link href="/signup" className="font-semibold text-primary hover:underline">
-                Sign up
-              </Link>
-            </div>
           </>
         );
     }
+    return (
+        <>
+            <CardDescription>Sign in to continue to your account.</CardDescription>
+            <Form {...emailForm}>
+            <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="space-y-4">
+                <FormField
+                control={emailForm.control} name="email"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl><Input placeholder="m@example.com" {...field} /></FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={emailForm.control} name="password"
+                render={({ field }) => (
+                    <FormItem>
+                    <div className="flex items-center justify-between">
+                        <FormLabel>Password</FormLabel>
+                        <Link href="#" className="text-sm text-primary hover:underline">
+                        Forgot password?
+                        </Link>
+                    </div>
+                    <FormControl><Input type="password" {...field} /></FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
+                Sign In
+                </Button>
+            </form>
+            </Form>
+        </>
+    );
   };
+
+  const handleAuthMethodToggle = () => {
+    if (authMethod === 'email') {
+        setAuthMethod('phone');
+    } else {
+        setAuthMethod('email');
+    }
+  }
 
   return (
     <div className="flex min-h-[calc(100vh-theme(spacing.14))] items-center justify-center bg-background p-4">
@@ -294,6 +265,25 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           {renderContent()}
+          <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
+              <div className="relative flex justify-center text-xs uppercase"><span className="bg-background px-2 text-muted-foreground">Or</span></div>
+          </div>
+          <div className="grid grid-cols-1 gap-2">
+              <Button variant="outline" type="button" className="w-full" onClick={handleGoogleSignIn} disabled={isGoogleLoading}>
+                  {isGoogleLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  Sign In with Google
+              </Button>
+              <Button variant="outline" type="button" className="w-full" onClick={handleAuthMethodToggle} >
+                  {authMethod === 'email' ? 'Sign In with Phone' : 'Sign In with Email'}
+              </Button>
+          </div>
+          <div className="mt-4 text-center text-sm">
+            Don&apos;t have an account?{' '}
+            <Link href="/signup" className="font-semibold text-primary hover:underline">
+              Sign up
+            </Link>
+          </div>
         </CardContent>
       </Card>
       <div id="recaptcha-container"></div>
