@@ -43,7 +43,6 @@ export function CurrentLocation() {
               throw new Error('Location name not found');
             }
           } catch (error) {
-            console.error('Reverse geocoding error:', error);
             setLocation('Location Unavailable');
             setStatus('error');
             toast({
@@ -54,7 +53,6 @@ export function CurrentLocation() {
           }
         },
         (error) => {
-          console.error('Geolocation error:', error);
           if (error.code === error.PERMISSION_DENIED) {
             setLocation('Permission Denied');
             setStatus('denied');
@@ -104,4 +102,3 @@ export function CurrentLocation() {
     </div>
   );
 }
-
