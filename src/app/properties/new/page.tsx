@@ -21,6 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { amenities, bhkTypes, propertyTypes } from '@/lib/data-options';
 import { useState } from 'react';
 import { propertyFormSchema } from '@/lib/validations/property';
+import { geocodeAddress } from '@/app/actions/geocode';
 
 
 type PropertyFormValues = z.infer<typeof propertyFormSchema>;
@@ -63,13 +64,29 @@ export default function ListPropertyPage() {
       return;
     }
 
+    let geoPoint;
+    try {
+      geoPoint = await geocodeAddress({ address: data.location });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid Location',
+        description: 'The address could not be verified. Please check the location and try again.',
+      });
+      form.setError('location', {
+        type: 'manual',
+        message: 'Could not verify this address.',
+      });
+      return;
+    }
+
     try {
       const collectionName = data.listingType === 'rental' ? 'rental_properties' : 'sale_properties';
       const docData: any = {
         ...data,
         ownerId: user.uid,
         createdAt: serverTimestamp(),
-        geoPoint: { latitude: 0, longitude: 0 }, 
+        geoPoint: geoPoint, 
         status: 'available',
         imageIds: data.imageUrls.map(url => url.value)
       };
