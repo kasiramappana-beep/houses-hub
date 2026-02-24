@@ -52,6 +52,15 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
+  useEffect(() => {
+    if (auth && !(window as any).recaptchaVerifier) {
+      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        size: 'invisible',
+      });
+    }
+  }, [auth]);
+
+
   const emailForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -108,13 +117,6 @@ export default function LoginPage() {
     if (!auth) return;
     setIsPhoneLoading(true);
     try {
-      if (!(window as any).recaptchaVerifier) {
-        (window as any).recaptchaVerifier = new RecaptchaVerifier(
-          auth,
-          "recaptcha-container",
-          { size: "invisible" }
-        );
-      }
       const verifier = (window as any).recaptchaVerifier;
       const result = await signInWithPhoneNumber(auth, data.phone, verifier);
       setConfirmationResult(result);
