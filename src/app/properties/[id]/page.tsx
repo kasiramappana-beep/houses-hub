@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { properties, users } from '@/lib/data';
@@ -9,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { CommuteCalculator } from '@/components/commute-calculator';
-import { MapPin, BedDouble, Bath, Car, Scaling, Building, MessageSquare, Phone, CheckCircle, Wifi, Dumbbell, Rows, IndianRupee } from 'lucide-react';
+import { MapPin, BedDouble, Bath, Car, Scaling, Building, MessageSquare, Phone, CheckCircle, Wifi, Dumbbell, Rows, IndianRupee, Image as ImageIcon } from 'lucide-react';
 import type { Amenity } from '@/lib/types';
 
 const amenityIcons: Record<Amenity, React.ReactNode> = {
@@ -22,8 +23,9 @@ const amenityIcons: Record<Amenity, React.ReactNode> = {
     garden: <CheckCircle size={20} />,
 };
 
-export default function PropertyDetailPage({ params }: { params: { id: string } }) {
-  const property = properties.find((p) => p.id === params.id);
+export default async function PropertyDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const property = properties.find((p) => p.id === id);
 
   if (!property) {
     notFound();
@@ -60,7 +62,7 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <Card>
+          <Card className="mb-8">
             <CardHeader>
               <div className="flex justify-between items-center">
                  <CardTitle className="font-headline text-2xl">Property Details</CardTitle>
@@ -102,6 +104,37 @@ export default function PropertyDetailPage({ params }: { params: { id: string } 
                    ))}
                  </div>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* New Gallery Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 font-headline text-2xl">
+                <ImageIcon className="h-6 w-6 text-primary" />
+                Property Gallery
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {propertyImages.slice(1).map((img, index) => img && (
+                  <div key={index} className="group relative h-64 overflow-hidden rounded-lg">
+                    <Image
+                      src={img.imageUrl}
+                      alt={img.description}
+                      data-ai-hint={img.imageHint}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <p className="text-sm text-white font-medium">{img.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {propertyImages.length <= 1 && (
+                <p className="text-center text-muted-foreground py-8 italic">No additional photos available for this property.</p>
+              )}
             </CardContent>
           </Card>
         </div>

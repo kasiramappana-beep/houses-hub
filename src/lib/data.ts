@@ -1,3 +1,4 @@
+
 import type { Property, User, RentCategory } from './types';
 
 export const users: User[] = [
@@ -26,7 +27,7 @@ export const properties: Property[] = [
     geoPoint: { latitude: 40.7128, longitude: -74.0060 },
     amenities: ['gym', 'parking', 'balcony'],
     status: 'available',
-    imageIds: ['property-1-main', 'property-1-kitchen', 'property-1-bedroom'],
+    imageIds: ['property-1-main', 'property-1-kitchen', 'property-1-bedroom', 'room-bathroom'],
     createdAt: '2023-10-10T10:00:00Z',
     salePrice: 750000,
     propertyType: 'flat',
@@ -42,7 +43,7 @@ export const properties: Property[] = [
     geoPoint: { latitude: 25.7617, longitude: -80.1918 },
     amenities: ['pool', 'gym', 'parking', 'garden', 'wifi'],
     status: 'available',
-    imageIds: ['property-2-main', 'property-2-pool', 'property-2-living'],
+    imageIds: ['property-2-main', 'property-2-pool', 'property-2-living', 'room-bedroom', 'room-kitchen', 'room-bathroom'],
     createdAt: '2023-10-12T12:30:00Z',
     monthlyRent: 5000,
     deposit: 10000,
@@ -59,7 +60,7 @@ export const properties: Property[] = [
     geoPoint: { latitude: 30.2672, longitude: -97.7431 },
     amenities: ['parking', 'garden', 'pet-friendly'],
     status: 'available',
-    imageIds: ['property-3-main', 'property-3-garden'],
+    imageIds: ['property-3-main', 'property-3-garden', 'room-bedroom', 'room-kitchen'],
     createdAt: '2023-10-15T09:00:00Z',
     salePrice: 450000,
     propertyType: 'house',
@@ -75,7 +76,7 @@ export const properties: Property[] = [
     geoPoint: { latitude: 41.8781, longitude: -87.6298 },
     amenities: ['gym', 'parking', 'balcony', 'wifi'],
     status: 'available',
-    imageIds: ['property-4-main', 'property-4-view'],
+    imageIds: ['property-4-main', 'property-4-view', 'room-bedroom', 'room-kitchen', 'room-bathroom'],
     createdAt: '2023-10-18T14:00:00Z',
     monthlyRent: 3500,
     deposit: 7000,
@@ -92,7 +93,7 @@ export const properties: Property[] = [
     geoPoint: { latitude: 39.7392, longitude: -104.9903 },
     amenities: ['parking', 'garden', 'pet-friendly', 'wifi'],
     status: 'available',
-    imageIds: ['property-5-main'],
+    imageIds: ['property-5-main', 'room-bedroom', 'room-kitchen', 'room-bathroom'],
     createdAt: '2023-10-20T11:00:00Z',
     monthlyRent: 2800,
     deposit: 4000,
@@ -109,7 +110,7 @@ export const properties: Property[] = [
     geoPoint: { latitude: 37.7749, longitude: -122.4194 },
     amenities: ['gym', 'wifi'],
     status: 'available',
-    imageIds: ['property-6-main'],
+    imageIds: ['property-6-main', 'room-bedroom', 'room-bathroom'],
     createdAt: '2023-10-22T16:45:00Z',
     salePrice: 550000,
     propertyType: 'flat',
