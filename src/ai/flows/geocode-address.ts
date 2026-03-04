@@ -10,12 +10,12 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const GetGeocodeInputSchema = z.object({
+const GetGeocodeInputSchema = z.object({
   address: z.string().describe('The street address to geocode.'),
 });
 export type GetGeocodeInput = z.infer<typeof GetGeocodeInputSchema>;
 
-export const GetGeocodeOutputSchema = z.object({
+const GetGeocodeOutputSchema = z.object({
   latitude: z.number().describe('The latitude of the address.'),
   longitude: z.number().describe('The longitude of the address.'),
 });
