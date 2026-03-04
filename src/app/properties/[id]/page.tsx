@@ -1,5 +1,6 @@
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { properties, users } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -10,7 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { CommuteCalculator } from '@/components/commute-calculator';
-import { MapPin, BedDouble, Bath, Car, Scaling, Building, MessageSquare, Phone, CheckCircle, Wifi, Dumbbell, Rows, IndianRupee, Image as ImageIcon } from 'lucide-react';
+import { MapPin, BedDouble, Bath, Car, Scaling, Building, MessageSquare, Phone, CheckCircle, Wifi, Dumbbell, Rows, IndianRupee, Image as ImageIcon, ChevronRight } from 'lucide-react';
 import type { Amenity } from '@/lib/types';
 
 const amenityIcons: Record<Amenity, React.ReactNode> = {
@@ -155,21 +156,26 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
           </Card>
 
           {owner && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="font-headline">Contact Owner</CardTitle>
+            <Card className="overflow-hidden">
+              <CardHeader className="bg-muted/50">
+                <CardTitle className="font-headline flex items-center justify-between">
+                  Owner Details
+                  <Link href={`/profile/${owner.userId}`} className="text-xs text-primary flex items-center hover:underline">
+                    View Profile <ChevronRight size={14} />
+                  </Link>
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center gap-4">
-                  <Avatar className="h-16 w-16">
+              <CardContent className="pt-6 space-y-4">
+                <Link href={`/profile/${owner.userId}`} className="flex items-center gap-4 group">
+                  <Avatar className="h-16 w-16 transition-transform group-hover:scale-105">
                     {ownerAvatar && <AvatarImage src={ownerAvatar.imageUrl} alt={owner.name} />}
                     <AvatarFallback>{owner.name.charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="font-bold">{owner.name}</p>
-                    <p className="text-sm text-muted-foreground">Owner / Landlord</p>
+                    <p className="font-bold group-hover:text-primary transition-colors">{owner.name}</p>
+                    <p className="text-sm text-muted-foreground">Professional Host</p>
                   </div>
-                </div>
+                </Link>
                 <Button className="w-full"><MessageSquare className="mr-2 h-4 w-4" /> Chat with {owner.name.split(' ')[0]}</Button>
                 <Button variant="outline" className="w-full"><Phone className="mr-2 h-4 w-4" /> Show Phone Number</Button>
               </CardContent>

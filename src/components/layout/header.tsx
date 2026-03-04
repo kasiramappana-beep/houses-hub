@@ -3,12 +3,14 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/logo';
-import { Menu, UserCircle } from 'lucide-react';
+import { Menu, UserCircle, LogOut, User } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { CurrentLocation } from '@/components/current-location';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 const navLinks = [
   { href: '/#buy', label: 'Buy' },
@@ -59,6 +61,11 @@ export function Header() {
                         </Link>
                       </SheetClose>
                     ))}
+                    {!isUserLoading && user && (
+                       <SheetClose asChild>
+                         <Link href="/profile" className="text-lg font-medium text-muted-foreground hover:text-foreground">My Profile</Link>
+                       </SheetClose>
+                    )}
                   </nav>
                 </div>
               </SheetContent>
@@ -85,7 +92,35 @@ export function Header() {
           <div className="flex flex-1 items-center justify-end gap-2 sm:mr-[260px]">
             <div className="hidden sm:flex items-center gap-2">
               {!isUserLoading && user ? (
-                <Button onClick={handleSignOut} size="sm">Sign Out</Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
+                        <AvatarFallback>{(user.displayName || user.email || 'U').charAt(0).toUpperCase()}</AvatarFallback>
+                      </Avatar>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56" align="end" forceMount>
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">{user.displayName || 'User'}</p>
+                        <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/profile">
+                        <User className="mr-2 h-4 w-4" />
+                        <span>Profile & History</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleSignOut}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Sign Out</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : !isUserLoading ? (
                 <>
                   <Button variant="ghost" size="sm" asChild>
@@ -97,10 +132,24 @@ export function Header() {
                 </>
               ) : null}
             </div>
-            <Button variant="ghost" size="icon" className="sm:hidden">
-                <UserCircle className="h-6 w-6" />
-                <span className="sr-only">User Profile</span>
-            </Button>
+            
+            <div className="sm:hidden flex items-center">
+              {!isUserLoading && user ? (
+                <Link href="/profile">
+                   <Avatar className="h-8 w-8">
+                    <AvatarImage src={user.photoURL || ''} />
+                    <AvatarFallback><UserCircle /></AvatarFallback>
+                  </Avatar>
+                </Link>
+              ) : (
+                <Button variant="ghost" size="icon" asChild>
+                  <Link href="/login">
+                    <UserCircle className="h-6 w-6" />
+                    <span className="sr-only">Sign In</span>
+                  </Link>
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </header>

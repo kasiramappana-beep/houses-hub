@@ -1,0 +1,152 @@
+
+'use client';
+
+import { useState } from 'react';
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
+import { collection, query, where, doc } from 'firebase/firestore';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PropertyCard } from '@/components/property-card';
+import { Loader, User, Mail, Phone, Calendar, Building, Home, PlusCircle, History } from 'lucide-react';
+import Link from 'next/link';
+import { users as mockUsers } from '@/lib/data';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import type { Property } from '@/lib/types';
+
+export default function MyProfilePage() {
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+
+  // Fetch Firestore user doc
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user?.uid]);
+  const { data: dbUser, isLoading: isDbUserLoading } = useDoc(userDocRef);
+
+  // Fetch My Rental Listings
+  const rentalQuery = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    return query(collection(firestore, 'rental_properties'), where('ownerId', '==', user.uid));
+  }, [firestore, user?.uid]);
+  const { data: rentals, isLoading: isRentalsLoading } = useCollection<Property>(rentalQuery);
+
+  // Fetch My Sale Listings
+  const saleQuery = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    return query(collection(firestore, 'sale_properties'), where('ownerId', '==', user.uid));
+  }, [firestore, user?.uid]);
+  const { data: sales, isLoading: isSalesLoading } = useCollection<Property>(saleQuery);
+
+  if (isUserLoading || isDbUserLoading) {
+    return (
+      <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
+        <Loader className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex h-[calc(100vh-theme(spacing.14))] flex-col items-center justify-center gap-4">
+        <h2 className="text-2xl font-bold">Please sign in to view your profile</h2>
+        <Button asChild>
+          <Link href="/login">Sign In</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  // Fallback to mock user if not in DB yet
+  const mockUser = mockUsers.find(u => u.userId === user.uid);
+  const displayName = dbUser?.name || user.displayName || mockUser?.name || 'User';
+  const email = user.email || dbUser?.email || mockUser?.email;
+  const avatarUrl = dbUser?.avatarId ? PlaceHolderImages.find(p => p.id === dbUser.avatarId)?.imageUrl : user.photoURL;
+
+  return (
+    <div className="container mx-auto max-w-6xl px-4 py-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
+        {/* Profile Sidebar */}
+        <div className="lg:col-span-1">
+          <Card className="sticky top-20">
+            <CardHeader className="text-center">
+              <div className="flex justify-center mb-4">
+                <Avatar className="h-24 w-24 border-4 border-primary/10">
+                  <AvatarImage src={avatarUrl || ''} />
+                  <AvatarFallback className="text-2xl">{displayName.charAt(0)}</AvatarFallback>
+                </Avatar>
+              </div>
+              <CardTitle className="font-headline text-xl">{displayName}</CardTitle>
+              <CardDescription className="flex items-center justify-center gap-1">
+                <Mail size={14} /> {email}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                <Calendar size={16} />
+                <span>Joined {user.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : 'Recently'}</span>
+              </div>
+              <Button variant="outline" className="w-full" asChild>
+                <Link href="/properties/new">
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  List New Property
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Listings History */}
+        <div className="lg:col-span-3">
+          <div className="mb-6 flex items-center gap-2">
+            <History className="h-6 w-6 text-primary" />
+            <h2 className="font-headline text-3xl font-bold">My Property History</h2>
+          </div>
+
+          <Tabs defaultValue="rentals" className="w-full">
+            <TabsList className="mb-8 grid w-full max-w-md grid-cols-2">
+              <TabsTrigger value="rentals">Rentals ({rentals?.length || 0})</TabsTrigger>
+              <TabsTrigger value="sales">Sales ({sales?.length || 0})</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="rentals">
+              {isRentalsLoading ? (
+                <div className="flex justify-center py-12"><Loader className="animate-spin" /></div>
+              ) : rentals && rentals.length > 0 ? (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  {rentals.map((property) => (
+                    <PropertyCard key={property.id} property={property} />
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed py-12 text-center text-muted-foreground">
+                  <Home className="mb-4 h-12 w-12 opacity-20" />
+                  <p>You haven't listed any rental properties yet.</p>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="sales">
+              {isSalesLoading ? (
+                <div className="flex justify-center py-12"><Loader className="animate-spin" /></div>
+              ) : sales && sales.length > 0 ? (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  {sales.map((property) => (
+                    <PropertyCard key={property.id} property={property} />
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed py-12 text-center text-muted-foreground">
+                  <Building className="mb-4 h-12 w-12 opacity-20" />
+                  <p>You haven't listed any properties for sale yet.</p>
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+    </div>
+  );
+}
