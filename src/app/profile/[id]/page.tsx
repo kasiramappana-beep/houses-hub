@@ -1,16 +1,13 @@
-
 'use client';
 
 import { useParams } from 'next/navigation';
 import { useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc } from 'firebase/firestore';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PropertyCard } from '@/components/property-card';
-import { Loader, User, Mail, Home, Building, ShieldCheck } from 'lucide-react';
+import { Loader, User, Home, Building, ShieldCheck } from 'lucide-react';
 import { users as mockUsers } from '@/lib/data';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Property } from '@/lib/types';
 
 export default function PublicProfilePage() {
@@ -49,17 +46,10 @@ export default function PublicProfilePage() {
 
   const mockUser = mockUsers.find(u => u.userId === userId);
   const displayName = dbUser?.name || mockUser?.name || 'Property Owner';
-  const email = dbUser?.email || mockUser?.email;
-  const avatarId = dbUser?.avatarId || mockUser?.avatarId;
-  const avatarUrl = avatarId ? PlaceHolderImages.find(p => p.id === avatarId)?.imageUrl : null;
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-12">
       <div className="flex flex-col items-center gap-6 mb-12 text-center md:flex-row md:text-left">
-        <Avatar className="h-32 w-32 border-4 border-primary/20 shadow-xl">
-          <AvatarImage src={avatarUrl || ''} />
-          <AvatarFallback className="text-3xl font-bold">{displayName.charAt(0)}</AvatarFallback>
-        </Avatar>
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <h1 className="font-headline text-4xl font-bold">{displayName}</h1>
@@ -80,14 +70,10 @@ export default function PublicProfilePage() {
         <div className="lg:col-span-1">
           <Card>
             <CardHeader>
-              <CardTitle className="font-headline text-xl">Contact Information</CardTitle>
+              <CardTitle className="font-headline text-xl">About</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-               <div className="flex items-center gap-3 text-sm">
-                  <Mail className="text-primary" size={18} />
-                  <span className="text-muted-foreground">{email || 'Contact through Houses Hub'}</span>
-               </div>
-               <p className="text-sm italic text-muted-foreground border-t pt-4 mt-4">
+               <p className="text-sm italic text-muted-foreground">
                  "Committed to providing high-quality living spaces and transparent property transactions for all clients."
                </p>
             </CardContent>

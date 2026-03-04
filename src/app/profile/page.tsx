@@ -1,18 +1,15 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PropertyCard } from '@/components/property-card';
-import { Loader, User, Mail, Calendar, Building, Home, PlusCircle, History, Edit2, Phone, MapPin } from 'lucide-react';
+import { Loader, User, Calendar, Building, Home, PlusCircle, History, Edit2, Phone, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { users as mockUsers } from '@/lib/data';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Property } from '@/lib/types';
 import {
   Dialog,
@@ -135,11 +132,6 @@ export default function MyProfilePage() {
     );
   }
 
-  // Fallback to mock user if not in DB yet
-  const mockUser = mockUsers.find(u => u.userId === user.uid);
-  const email = user.email || dbUser?.email || mockUser?.email;
-  const avatarUrl = dbUser?.avatarId ? PlaceHolderImages.find(p => p.id === dbUser.avatarId)?.imageUrl : user.photoURL;
-
   return (
     <div className="container mx-auto max-w-6xl px-4 py-12">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
@@ -224,16 +216,7 @@ export default function MyProfilePage() {
                 </DialogContent>
               </Dialog>
 
-              <div className="flex justify-center mb-4">
-                <Avatar className="h-24 w-24 border-4 border-primary/10">
-                  <AvatarImage src={avatarUrl || ''} />
-                  <AvatarFallback className="text-2xl">{displayName.charAt(0)}</AvatarFallback>
-                </Avatar>
-              </div>
-              <CardTitle className="font-headline text-xl">{displayName}</CardTitle>
-              <CardDescription className="flex items-center justify-center gap-1">
-                <Mail size={14} /> {email}
-              </CardDescription>
+              <CardTitle className="font-headline text-2xl pt-4">{displayName}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
