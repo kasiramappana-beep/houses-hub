@@ -9,15 +9,41 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PropertyCard } from '@/components/property-card';
-import { Loader, User, Mail, Phone, Calendar, Building, Home, PlusCircle, History } from 'lucide-react';
+import { Loader, User, Mail, Phone, Calendar, Building, Home, PlusCircle, History, Edit2 } from 'lucide-react';
 import Link from 'next/link';
 import { users as mockUsers } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Property } from '@/lib/types';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { updateDocumentNonBlocking } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+
+const profileSchema = z.object({
+  firstName: z.string().min(1, 'First name is required'),
+  lastName: z.string().min(1, 'Last name is required'),
+});
+
+type ProfileFormValues = z.infer<typeof profileSchema>;
 
 export default function MyProfilePage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   // Fetch Firestore user doc
   const userDocRef = useMemoFirebase(() => {
@@ -40,6 +66,36 @@ export default function MyProfilePage() {
   }, [firestore, user?.uid]);
   const { data: sales, isLoading: isSalesLoading } = useCollection<Property>(saleQuery);
 
+  const displayName = dbUser?.name || user?.displayName || 'User';
+  const names = displayName.split(' ');
+  const defaultFirstName = names[0] || '';
+  const defaultLastName = names.slice(1).join(' ') || '';
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      firstName: defaultFirstName,
+      lastName: defaultLastName,
+    },
+  });
+
+  const onProfileSubmit = (data: ProfileFormValues) => {
+    if (!firestore || !user?.uid || !userDocRef) return;
+
+    const fullName = `${data.firstName} ${data.lastName}`.trim();
+    
+    updateDocumentNonBlocking(userDocRef, {
+      name: fullName,
+      updatedAt: new Date().toISOString(),
+    });
+
+    setIsEditDialogOpen(false);
+    toast({
+      title: "Profile Updated",
+      description: "Your name has been updated successfully.",
+    });
+  };
+
   if (isUserLoading || isDbUserLoading) {
     return (
       <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
@@ -61,7 +117,6 @@ export default function MyProfilePage() {
 
   // Fallback to mock user if not in DB yet
   const mockUser = mockUsers.find(u => u.userId === user.uid);
-  const displayName = dbUser?.name || user.displayName || mockUser?.name || 'User';
   const email = user.email || dbUser?.email || mockUser?.email;
   const avatarUrl = dbUser?.avatarId ? PlaceHolderImages.find(p => p.id === dbUser.avatarId)?.imageUrl : user.photoURL;
 
@@ -71,7 +126,56 @@ export default function MyProfilePage() {
         {/* Profile Sidebar */}
         <div className="lg:col-span-1">
           <Card className="sticky top-20">
-            <CardHeader className="text-center">
+            <CardHeader className="text-center relative">
+              <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-8 w-8">
+                    <Edit2 className="h-4 w-4" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Edit Profile</DialogTitle>
+                    <DialogDescription>
+                      Update your name below.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onProfileSubmit)} className="space-y-4">
+                      <FormField
+                        control={form.control}
+                        name="firstName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>First Name</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Enter first name" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="lastName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Last Name</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Enter last name" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <DialogFooter>
+                        <Button type="submit">Save Changes</Button>
+                      </DialogFooter>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+
               <div className="flex justify-center mb-4">
                 <Avatar className="h-24 w-24 border-4 border-primary/10">
                   <AvatarImage src={avatarUrl || ''} />
