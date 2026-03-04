@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PropertyCard } from '@/components/property-card';
 import { Loader, User, Home, Building, ShieldCheck } from 'lucide-react';
-import { users as mockUsers } from '@/lib/data';
 import type { Property } from '@/lib/types';
 
 export default function PublicProfilePage() {
@@ -15,21 +14,18 @@ export default function PublicProfilePage() {
   const userId = params.id as string;
   const firestore = useFirestore();
 
-  // Fetch Firestore user doc
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !userId) return null;
     return doc(firestore, 'users', userId);
   }, [firestore, userId]);
   const { data: dbUser, isLoading: isDbUserLoading } = useDoc(userDocRef);
 
-  // Fetch User's Rental Listings
   const rentalQuery = useMemoFirebase(() => {
     if (!firestore || !userId) return null;
     return query(collection(firestore, 'rental_properties'), where('ownerId', '==', userId));
   }, [firestore, userId]);
   const { data: rentals, isLoading: isRentalsLoading } = useCollection<Property>(rentalQuery);
 
-  // Fetch User's Sale Listings
   const saleQuery = useMemoFirebase(() => {
     if (!firestore || !userId) return null;
     return query(collection(firestore, 'sale_properties'), where('ownerId', '==', userId));
@@ -44,8 +40,7 @@ export default function PublicProfilePage() {
     );
   }
 
-  const mockUser = mockUsers.find(u => u.userId === userId);
-  const displayName = dbUser?.name || mockUser?.name || 'Property Owner';
+  const displayName = dbUser?.name || 'Property Owner';
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-12">
@@ -58,15 +53,10 @@ export default function PublicProfilePage() {
           <p className="text-muted-foreground text-lg flex items-center gap-2 justify-center md:justify-start">
              <User size={18} /> Professional Owner / Landlord
           </p>
-          <div className="flex gap-4 pt-2">
-             <div className="bg-muted px-3 py-1 rounded-full text-sm font-medium">Verified ID</div>
-             <div className="bg-muted px-3 py-1 rounded-full text-sm font-medium">Real Estate Expert</div>
-          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
-        {/* About Sidebar */}
         <div className="lg:col-span-1">
           <Card>
             <CardHeader>
@@ -74,13 +64,12 @@ export default function PublicProfilePage() {
             </CardHeader>
             <CardContent className="space-y-4">
                <p className="text-sm italic text-muted-foreground">
-                 "Committed to providing high-quality living spaces and transparent property transactions for all clients."
+                 "Committed to providing high-quality living spaces and transparent property transactions."
                </p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Listings History */}
         <div className="lg:col-span-3">
           <h2 className="font-headline text-2xl font-bold mb-6 flex items-center gap-2">
              Active Listings by {displayName.split(' ')[0]}

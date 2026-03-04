@@ -1,4 +1,3 @@
-
 'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -10,7 +9,7 @@ import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { CurrentLocation } from '@/components/current-location';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 const navLinks = [
   { href: '/#buy', label: 'Buy' },
@@ -38,7 +37,6 @@ export function Header() {
             <Logo />
           </div>
 
-          {/* Mobile Menu */}
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>
@@ -72,7 +70,6 @@ export function Header() {
             </Sheet>
           </div>
 
-          {/* Mobile Logo */}
           <div className="flex-1 justify-center text-center md:hidden">
               <Logo />
           </div>
@@ -96,8 +93,7 @@ export function Header() {
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                       <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.photoURL || ''} alt={user.displayName || 'User'} />
-                        <AvatarFallback>{(user.displayName || user.email || 'U').charAt(0).toUpperCase()}</AvatarFallback>
+                        <AvatarFallback>{(user.displayName || 'U').charAt(0).toUpperCase()}</AvatarFallback>
                       </Avatar>
                     </Button>
                   </DropdownMenuTrigger>
@@ -105,7 +101,6 @@ export function Header() {
                     <DropdownMenuLabel className="font-normal">
                       <div className="flex flex-col space-y-1">
                         <p className="text-sm font-medium leading-none">{user.displayName || 'User'}</p>
-                        <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
                       </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
@@ -137,7 +132,6 @@ export function Header() {
               {!isUserLoading && user ? (
                 <Link href="/profile">
                    <Avatar className="h-8 w-8">
-                    <AvatarImage src={user.photoURL || ''} />
                     <AvatarFallback><UserCircle /></AvatarFallback>
                   </Avatar>
                 </Link>

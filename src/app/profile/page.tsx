@@ -7,9 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PropertyCard } from '@/components/property-card';
-import { Loader, User, Calendar, Building, Home, PlusCircle, History, Edit2, Phone, MapPin } from 'lucide-react';
+import { Loader, Calendar, Building, Home, PlusCircle, History, Edit2, Phone, MapPin } from 'lucide-react';
 import Link from 'next/link';
-import { users as mockUsers } from '@/lib/data';
 import type { Property } from '@/lib/types';
 import {
   Dialog,
@@ -43,21 +42,18 @@ export default function MyProfilePage() {
   const { toast } = useToast();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
-  // Fetch Firestore user doc
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
     return doc(firestore, 'users', user.uid);
   }, [firestore, user?.uid]);
   const { data: dbUser, isLoading: isDbUserLoading } = useDoc(userDocRef);
 
-  // Fetch My Rental Listings
   const rentalQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
     return query(collection(firestore, 'rental_properties'), where('ownerId', '==', user.uid));
   }, [firestore, user?.uid]);
   const { data: rentals, isLoading: isRentalsLoading } = useCollection<Property>(rentalQuery);
 
-  // Fetch My Sale Listings
   const saleQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
     return query(collection(firestore, 'sale_properties'), where('ownerId', '==', user.uid));
@@ -79,7 +75,6 @@ export default function MyProfilePage() {
     },
   });
 
-  // Update form default values when dbUser loads
   useEffect(() => {
     if (dbUser) {
       const dbNames = (dbUser.name || '').split(' ');
@@ -97,7 +92,6 @@ export default function MyProfilePage() {
 
     const fullName = `${data.firstName} ${data.lastName}`.trim();
     
-    // Use setDocumentNonBlocking with merge: true to satisfy rules and handle missing docs.
     setDocumentNonBlocking(userDocRef, {
       id: user.uid,
       name: fullName,
@@ -135,88 +129,10 @@ export default function MyProfilePage() {
   return (
     <div className="container mx-auto max-w-6xl px-4 py-12">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
-        {/* Profile Sidebar */}
         <div className="lg:col-span-1">
           <Card className="sticky top-20">
-            <CardHeader className="text-center relative">
-              <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-8 w-8">
-                    <Edit2 className="h-4 w-4" />
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-md">
-                  <DialogHeader>
-                    <DialogTitle>Edit Profile</DialogTitle>
-                    <DialogDescription>
-                      Update your personal information below.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onProfileSubmit)} className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                          control={form.control}
-                          name="firstName"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>First Name</FormLabel>
-                              <FormControl>
-                                <Input placeholder="First name" {...field} />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="lastName"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Last Name</FormLabel>
-                              <FormControl>
-                                <Input placeholder="Last name" {...field} />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                      <FormField
-                        control={form.control}
-                        name="phoneNumber"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Phone Number</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g., +91 98765 43210" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="address"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Address</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Enter your full address" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <DialogFooter>
-                        <Button type="submit">Save Changes</Button>
-                      </DialogFooter>
-                    </form>
-                  </Form>
-                </DialogContent>
-              </Dialog>
-
-              <CardTitle className="font-headline text-2xl pt-4">{displayName}</CardTitle>
+            <CardHeader className="text-center">
+              <CardTitle className="font-headline text-2xl">{displayName}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
@@ -237,17 +153,97 @@ export default function MyProfilePage() {
                   </div>
                 )}
               </div>
-              <Button variant="outline" className="w-full" asChild>
-                <Link href="/properties/new">
-                  <PlusCircle className="mr-2 h-4 w-4" />
-                  List New Property
-                </Link>
-              </Button>
+
+              <div className="grid grid-cols-1 gap-2 pt-4">
+                <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="w-full">
+                      <Edit2 className="mr-2 h-4 w-4" />
+                      Edit Profile
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-md">
+                    <DialogHeader>
+                      <DialogTitle>Edit Profile</DialogTitle>
+                      <DialogDescription>
+                        Update your personal information below.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <Form {...form}>
+                      <form onSubmit={form.handleSubmit(onProfileSubmit)} className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField
+                            control={form.control}
+                            name="firstName"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>First Name</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="First name" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="lastName"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Last Name</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Last name" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        <FormField
+                          control={form.control}
+                          name="phoneNumber"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Phone Number</FormLabel>
+                              <FormControl>
+                                <Input placeholder="e.g., +91 98765 43210" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="address"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Address</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Enter your full address" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <DialogFooter>
+                          <Button type="submit">Save Changes</Button>
+                        </DialogFooter>
+                      </form>
+                    </Form>
+                  </DialogContent>
+                </Dialog>
+
+                <Button variant="default" className="w-full" asChild>
+                  <Link href="/properties/new">
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    List New Property
+                  </Link>
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Listings History */}
         <div className="lg:col-span-3">
           <div className="mb-6 flex items-center gap-2">
             <History className="h-6 w-6 text-primary" />

@@ -1,4 +1,3 @@
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -8,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { CommuteCalculator } from '@/components/commute-calculator';
 import { MapPin, BedDouble, Bath, Car, Scaling, Building, MessageSquare, Phone, CheckCircle, Wifi, Dumbbell, Rows, IndianRupee, Image as ImageIcon, ChevronRight } from 'lucide-react';
@@ -33,7 +32,6 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
   }
 
   const owner = users.find((u) => u.userId === property.ownerId);
-  const ownerAvatar = owner ? PlaceHolderImages.find(p => p.id === owner.avatarId) : null;
   const propertyImages = property.imageIds.map(id => PlaceHolderImages.find(p => p.id === id)).filter(Boolean);
   
   const formatPrice = (price: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(price);
@@ -108,7 +106,6 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
             </CardContent>
           </Card>
 
-          {/* New Gallery Section */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 font-headline text-2xl">
@@ -127,15 +124,9 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
                       fill
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                      <p className="text-sm text-white font-medium">{img.description}</p>
-                    </div>
                   </div>
                 ))}
               </div>
-              {propertyImages.length <= 1 && (
-                <p className="text-center text-muted-foreground py-8 italic">No additional photos available for this property.</p>
-              )}
             </CardContent>
           </Card>
         </div>
@@ -167,8 +158,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
                 <Link href={`/profile/${owner.userId}`} className="flex items-center gap-4 group">
-                  <Avatar className="h-16 w-16 transition-transform group-hover:scale-105">
-                    {ownerAvatar && <AvatarImage src={ownerAvatar.imageUrl} alt={owner.name} />}
+                  <Avatar className="h-12 w-12 transition-transform group-hover:scale-105">
                     <AvatarFallback>{owner.name.charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div>
@@ -177,7 +167,6 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
                   </div>
                 </Link>
                 <Button className="w-full"><MessageSquare className="mr-2 h-4 w-4" /> Chat with {owner.name.split(' ')[0]}</Button>
-                <Button variant="outline" className="w-full"><Phone className="mr-2 h-4 w-4" /> Show Phone Number</Button>
               </CardContent>
             </Card>
           )}
