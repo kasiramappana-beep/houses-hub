@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -9,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PropertyCard } from '@/components/property-card';
-import { Loader, User, Mail, Phone, Calendar, Building, Home, PlusCircle, History, Edit2 } from 'lucide-react';
+import { Loader, User, Mail, Calendar, Building, Home, PlusCircle, History, Edit2 } from 'lucide-react';
 import Link from 'next/link';
 import { users as mockUsers } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -24,12 +23,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { updateDocumentNonBlocking } from '@/firebase';
+import { setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 const profileSchema = z.object({
@@ -84,10 +82,13 @@ export default function MyProfilePage() {
 
     const fullName = `${data.firstName} ${data.lastName}`.trim();
     
-    updateDocumentNonBlocking(userDocRef, {
+    // Use setDocumentNonBlocking with merge: true to satisfy rules and handle missing docs.
+    // Explicitly include the 'id' field to satisfy the security rule check: request.resource.data.id == resource.data.id
+    setDocumentNonBlocking(userDocRef, {
+      id: user.uid,
       name: fullName,
       updatedAt: new Date().toISOString(),
-    });
+    }, { merge: true });
 
     setIsEditDialogOpen(false);
     toast({

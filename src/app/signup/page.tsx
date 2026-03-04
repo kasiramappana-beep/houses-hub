@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -12,7 +11,7 @@ import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
@@ -21,6 +20,7 @@ import {
   signInWithPhoneNumber,
   ConfirmationResult,
 } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import { useState, useEffect } from 'react';
 import { Loader } from 'lucide-react';
 
@@ -50,6 +50,7 @@ export default function SignupPage() {
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -76,11 +77,26 @@ export default function SignupPage() {
     defaultValues: { code: '' },
   });
 
+  const createUserProfile = async (uid: string, email: string | null, name: string | null) => {
+    if (!firestore) return;
+    await setDoc(doc(firestore, 'users', uid), {
+      id: uid,
+      name: name || 'User',
+      email: email || '',
+      phoneNumber: '',
+      role: ['buyer'],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      wishlist: []
+    });
+  };
+
   const onEmailSubmit = async (data: SignupFormValues) => {
     setIsLoading(true);
     try {
       if (!auth) throw new Error('Firebase Auth not available');
-      await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      await createUserProfile(userCredential.user.uid, data.email, data.fullName);
       toast({ title: 'Account Created!', description: 'Welcome to Houses Hub.' });
       router.push('/');
     } catch (error: any) {
@@ -99,7 +115,8 @@ export default function SignupPage() {
     setIsGoogleLoading(true);
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      await createUserProfile(result.user.uid, result.user.email, result.user.displayName);
       toast({ title: 'Signed in with Google!', description: 'Welcome to Houses Hub.' });
       router.push('/');
     } catch (error: any) {
@@ -145,7 +162,8 @@ export default function SignupPage() {
     if (!confirmationResult) return;
     setIsPhoneLoading(true);
     try {
-      await confirmationResult.confirm(data.code);
+      const result = await confirmationResult.confirm(data.code);
+      await createUserProfile(result.user.uid, result.user.email, result.user.displayName);
       toast({ title: 'Account Created!', description: 'Welcome to Houses Hub.' });
       router.push('/');
     } catch (error: any) {
