@@ -1,4 +1,3 @@
-
 import type { Property, User, RentCategory } from './types';
 
 export const users: User[] = [
@@ -23,7 +22,7 @@ export const properties: Property[] = [
     ownerId: 'user-1',
     title: 'Modern Downtown Apartment',
     description: 'A beautifully designed modern apartment in the heart of the city. Features stunning views, high-end appliances, and a spacious open-plan living area. Perfect for young professionals.',
-    location: 'New York, NY',
+    location: 'New York, NY 10001',
     geoPoint: { latitude: 40.7128, longitude: -74.0060 },
     amenities: ['gym', 'parking', 'balcony'],
     status: 'available',
@@ -39,7 +38,7 @@ export const properties: Property[] = [
     ownerId: 'user-2',
     title: 'Luxury Villa with Pool',
     description: 'Escape to this stunning luxury villa, complete with a private pool and landscaped gardens. This property offers ultimate privacy and comfort, ideal for families or as a holiday home.',
-    location: 'Miami, FL',
+    location: 'Miami, FL 33101',
     geoPoint: { latitude: 25.7617, longitude: -80.1918 },
     amenities: ['pool', 'gym', 'parking', 'garden', 'wifi'],
     status: 'available',
@@ -56,7 +55,7 @@ export const properties: Property[] = [
     ownerId: 'user-2',
     title: 'Cozy Suburban House',
     description: 'A charming suburban house in a quiet, family-friendly neighborhood. This home has a large backyard, a recently renovated kitchen, and is close to excellent schools and parks.',
-    location: 'Austin, TX',
+    location: 'Austin, TX 78701',
     geoPoint: { latitude: 30.2672, longitude: -97.7431 },
     amenities: ['parking', 'garden', 'pet-friendly'],
     status: 'available',
@@ -72,7 +71,7 @@ export const properties: Property[] = [
     ownerId: 'user-1',
     title: 'Downtown Penthouse with City Views',
     description: 'Experience city living at its finest in this breathtaking penthouse. With floor-to-ceiling windows, a private rooftop terrace, and panoramic city views, this is a truly unique rental.',
-    location: 'Chicago, IL',
+    location: 'Chicago, IL 60601',
     geoPoint: { latitude: 41.8781, longitude: -87.6298 },
     amenities: ['gym', 'parking', 'balcony', 'wifi'],
     status: 'available',
@@ -89,7 +88,7 @@ export const properties: Property[] = [
     ownerId: 'user-2',
     title: 'Spacious Family Home for Rent',
     description: 'A spacious and welcoming family home located in a serene neighborhood. Offers multiple bedrooms, a large living area, and a safe environment for kids.',
-    location: 'Denver, CO',
+    location: 'Denver, CO 80201',
     geoPoint: { latitude: 39.7392, longitude: -104.9903 },
     amenities: ['parking', 'garden', 'pet-friendly', 'wifi'],
     status: 'available',
@@ -106,7 +105,7 @@ export const properties: Property[] = [
     ownerId: 'user-1',
     title: 'Bright Studio Apartment',
     description: 'A compact and bright studio apartment perfect for students or singles. Located in the city center, with easy access to public transport and amenities.',
-    location: 'San Francisco, CA',
+    location: 'San Francisco, CA 94101',
     geoPoint: { latitude: 37.7749, longitude: -122.4194 },
     amenities: ['gym', 'wifi'],
     status: 'available',

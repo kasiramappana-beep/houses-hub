@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Input } from '@/components/ui/input';
@@ -13,12 +12,37 @@ import {
   DropdownMenuCheckboxItem,
 } from '@/components/ui/dropdown-menu';
 import { Slider } from '@/components/ui/slider';
-import { Label } from './ui/label';
 import { propertyTypes } from '@/lib/data-options';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export function SearchFilters() {
-  const [selectedTypes, setSelectedTypes] = React.useState<string[]>([]);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  
+  const [location, setLocation] = useState(searchParams.get('location') || '');
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+
+  useEffect(() => {
+    const types = searchParams.get('types');
+    if (types) {
+      setSelectedTypes(types.split(','));
+    }
+  }, [searchParams]);
+
+  const handleSearch = () => {
+    const params = new URLSearchParams();
+    if (location) params.set('location', location);
+    if (selectedTypes.length > 0) params.set('types', selectedTypes.join(','));
+    
+    router.push(`/?${params.toString()}`);
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
+  };
 
   return (
     <div className="w-full rounded-lg bg-background p-3 shadow-lg">
@@ -28,8 +52,11 @@ export function SearchFilters() {
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Enter location, city, or zip code"
+              placeholder="Enter location, city, or pin code (e.g. 10001)"
               className="pl-10"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              onKeyDown={handleKeyPress}
             />
           </div>
           <div className="flex w-full gap-2 md:w-auto">
@@ -42,7 +69,7 @@ export function SearchFilters() {
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-64 p-4" align="end">
                 <DropdownMenuLabel className="px-0">Price Range</DropdownMenuLabel>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 py-4">
                   <IndianRupee className="h-4 w-4 text-muted-foreground" />
                   <Slider defaultValue={[2500000]} max={20000000} step={100000} />
                 </div>
@@ -71,7 +98,10 @@ export function SearchFilters() {
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button className="w-full md:w-auto bg-accent hover:bg-accent/90 text-accent-foreground">
+            <Button 
+              onClick={handleSearch}
+              className="w-full md:w-auto bg-accent hover:bg-accent/90 text-accent-foreground"
+            >
               <Search className="mr-2 h-4 w-4" />
               Search
             </Button>
