@@ -1,7 +1,11 @@
+
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { properties, users } from '@/lib/data';
+import { useParams } from 'next/navigation';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,8 +14,9 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { CommuteCalculator } from '@/components/commute-calculator';
-import { MapPin, BedDouble, Bath, Car, Scaling, Building, MessageSquare, Phone, CheckCircle, Wifi, Dumbbell, Rows, IndianRupee, Image as ImageIcon, ChevronRight } from 'lucide-react';
-import type { Amenity } from '@/lib/types';
+import { MapPin, BedDouble, Bath, Car, Scaling, Building, MessageSquare, Phone, CheckCircle, Wifi, Dumbbell, Rows, IndianRupee, Image as ImageIcon, ChevronRight, Loader } from 'lucide-react';
+import type { Amenity, Property, User } from '@/lib/types';
+import { useEffect, useState } from 'react';
 
 const amenityIcons: Record<Amenity, React.ReactNode> = {
     pool: <Dumbbell size={20} />,
@@ -23,31 +28,65 @@ const amenityIcons: Record<Amenity, React.ReactNode> = {
     garden: <CheckCircle size={20} />,
 };
 
-export default async function PropertyDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const property = properties.find((p) => p.id === id);
+export default function PropertyDetailPage() {
+  const params = useParams();
+  const propertyId = params.id as string;
+  const firestore = useFirestore();
+  const [activeCollection, setActiveCollection] = useState<'rental_properties' | 'sale_properties' | null>(null);
 
-  if (!property) {
-    notFound();
+  // We try to find the property in both collections
+  const rentalRef = useMemoFirebase(() => firestore ? doc(firestore, 'rental_properties', propertyId) : null, [firestore, propertyId]);
+  const saleRef = useMemoFirebase(() => firestore ? doc(firestore, 'sale_properties', propertyId) : null, [firestore, propertyId]);
+
+  const { data: rentalData, isLoading: isRentalLoading } = useDoc<Property>(rentalRef);
+  const { data: saleData, isLoading: isSaleLoading } = useDoc<Property>(saleRef);
+
+  const property = rentalData || saleData;
+  const isLoading = isRentalLoading && isSaleLoading;
+
+  const ownerRef = useMemoFirebase(() => (firestore && property?.ownerId) ? doc(firestore, 'users', property.ownerId) : null, [firestore, property?.ownerId]);
+  const { data: owner, isLoading: isOwnerLoading } = useDoc<User>(ownerRef);
+
+  if (isLoading) {
+    return (
+      <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
+        <Loader className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
-  const owner = users.find((u) => u.userId === property.ownerId);
-  const propertyImages = property.imageIds.map(id => PlaceHolderImages.find(p => p.id === id)).filter(Boolean);
+  if (!property && !isLoading) {
+    return (
+      <div className="flex h-[calc(100vh-theme(spacing.14))] flex-col items-center justify-center text-center">
+        <h2 className="text-2xl font-bold">Property not found</h2>
+        <Button asChild className="mt-4">
+          <Link href="/">Back to Home</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const propertyImages = property?.imageIds?.map(id => {
+    // Check if it's a placeholder ID or a real URL
+    const placeholder = PlaceHolderImages.find(p => p.id === id);
+    if (placeholder) return placeholder;
+    return { id, description: 'Property Image', imageUrl: id, imageHint: 'property' };
+  }) || [];
   
   const formatPrice = (price: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(price);
 
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8">
       <div className="mb-4">
-        <h1 className="font-headline text-4xl font-bold">{property.title}</h1>
+        <h1 className="font-headline text-4xl font-bold">{property?.title}</h1>
         <p className="mt-2 flex items-center gap-2 text-lg text-muted-foreground">
-          <MapPin size={18} /> {property.location}
+          <MapPin size={18} /> {property?.location}
         </p>
       </div>
 
       <Carousel className="w-full rounded-lg overflow-hidden shadow-lg mb-8">
         <CarouselContent>
-          {propertyImages.map((img, index) => img && (
+          {propertyImages.map((img, index) => (
             <CarouselItem key={index}>
               <div className="relative h-96">
                 <Image src={img.imageUrl} alt={img.description} data-ai-hint={img.imageHint} fill className="object-cover" />
@@ -65,37 +104,37 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
             <CardHeader>
               <div className="flex justify-between items-center">
                  <CardTitle className="font-headline text-2xl">Property Details</CardTitle>
-                 <Badge variant="secondary" className="capitalize">{property.listingType}</Badge>
+                 <Badge variant="secondary" className="capitalize">{property?.listingType}</Badge>
               </div>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center mb-6">
-                {property.listingType === 'sale' && (
+                {property?.listingType === 'sale' && (
                   <>
-                    <div className="flex flex-col items-center gap-1"><Scaling className="text-primary" /><span>{property.builtUpArea} sqft</span></div>
-                    <div className="flex flex-col items-center gap-1"><Building className="text-primary" /><span>{property.propertyType}</span></div>
+                    <div className="flex flex-col items-center gap-1"><Scaling className="text-primary" /><span>{(property as any).builtUpArea} sqft</span></div>
+                    <div className="flex flex-col items-center gap-1"><Building className="text-primary" /><span>{(property as any).propertyType}</span></div>
                   </>
                 )}
-                {property.listingType === 'rental' && (
+                {property?.listingType === 'rental' && (
                   <>
-                    <div className="flex flex-col items-center gap-1"><BedDouble className="text-primary" /><span>{property.bhkType}</span></div>
+                    <div className="flex flex-col items-center gap-1"><BedDouble className="text-primary" /><span>{(property as any).bhkType}</span></div>
                     <div className="flex flex-col items-center gap-1"><Bath className="text-primary" /><span>2 Baths</span></div>
                   </>
                 )}
-                <div className="flex flex-col items-center gap-1"><Car className="text-primary" /><span>{property.amenities.includes('parking') ? 'Parking' : 'No Parking'}</span></div>
+                <div className="flex flex-col items-center gap-1"><Car className="text-primary" /><span>{property?.amenities.includes('parking') ? 'Parking' : 'No Parking'}</span></div>
                  <div className="flex flex-col items-center gap-1"><IndianRupee className="text-primary" />
-                    <span>{property.listingType === 'sale' ? formatPrice(property.salePrice) : `${formatPrice(property.monthlyRent)}/mo`}</span>
+                    <span>{property?.listingType === 'sale' ? formatPrice((property as any).salePrice) : `${formatPrice((property as any).monthlyRent)}/mo`}</span>
                  </div>
               </div>
               <Separator />
               <div className="mt-6">
                 <h3 className="font-headline font-semibold text-lg mb-2">Description</h3>
-                <p className="text-muted-foreground">{property.description}</p>
+                <p className="text-muted-foreground">{property?.description}</p>
               </div>
               <div className="mt-6">
                  <h3 className="font-headline font-semibold text-lg mb-4">Amenities</h3>
                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                   {property.amenities.map(amenity => (
+                   {property?.amenities.map(amenity => (
                      <div key={amenity} className="flex items-center gap-3">
                        {amenityIcons[amenity]}
                        <span className="capitalize">{amenity.replace('-', ' ')}</span>
@@ -115,7 +154,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {propertyImages.slice(1).map((img, index) => img && (
+                {propertyImages.slice(1).map((img, index) => (
                   <div key={index} className="group relative h-64 overflow-hidden rounded-lg">
                     <Image
                       src={img.imageUrl}
@@ -135,29 +174,31 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
           <Card className="bg-accent text-accent-foreground">
             <CardHeader>
               <CardTitle className="font-headline">
-                {property.listingType === 'sale' ? 'Asking Price' : 'Monthly Rent'}
+                {property?.listingType === 'sale' ? 'Asking Price' : 'Monthly Rent'}
               </CardTitle>
             </CardHeader>
             <CardContent>
                 <p className="text-4xl font-bold">
-                    {property.listingType === 'sale' ? formatPrice(property.salePrice) : `${formatPrice(property.monthlyRent)}/mo`}
+                    {property?.listingType === 'sale' ? formatPrice((property as any).salePrice) : `${formatPrice((property as any).monthlyRent)}/mo`}
                 </p>
-                {property.listingType === 'rental' && <p className="text-sm">Deposit: {formatPrice(property.deposit)}</p>}
+                {property?.listingType === 'rental' && <p className="text-sm">Deposit: {formatPrice((property as any).deposit)}</p>}
             </CardContent>
           </Card>
 
-          {owner && (
+          {isOwnerLoading ? (
+            <Card className="flex items-center justify-center p-6"><Loader className="animate-spin" /></Card>
+          ) : owner && (
             <Card className="overflow-hidden">
               <CardHeader className="bg-muted/50">
                 <CardTitle className="font-headline flex items-center justify-between">
                   Owner Details
-                  <Link href={`/profile/${owner.userId}`} className="text-xs text-primary flex items-center hover:underline">
+                  <Link href={`/profile/${owner.id}`} className="text-xs text-primary flex items-center hover:underline">
                     View Profile <ChevronRight size={14} />
                   </Link>
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
-                <Link href={`/profile/${owner.userId}`} className="flex items-center gap-4 group">
+                <Link href={`/profile/${owner.id}`} className="flex items-center gap-4 group">
                   <Avatar className="h-12 w-12 transition-transform group-hover:scale-105">
                     <AvatarFallback>{owner.name.charAt(0)}</AvatarFallback>
                   </Avatar>
@@ -171,7 +212,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
             </Card>
           )}
 
-          <CommuteCalculator propertyGeoPoint={property.geoPoint} />
+          {property?.geoPoint && <CommuteCalculator propertyGeoPoint={property.geoPoint} />}
         </div>
       </div>
     </div>

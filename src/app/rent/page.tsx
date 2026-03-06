@@ -3,16 +3,23 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { useUser } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
 import { Loader, PlusCircle } from 'lucide-react';
-import { properties } from '@/lib/data';
 import { PropertyCard } from '@/components/property-card';
+import type { Property } from '@/lib/types';
 
 export default function RentPage() {
-  const { isUserLoading } = useUser();
-  const rentalProperties = properties.filter(p => p.listingType === 'rental');
+  const firestore = useFirestore();
 
-  if (isUserLoading) {
+  const rentalQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'rental_properties'), orderBy('createdAt', 'desc'));
+  }, [firestore]);
+
+  const { data: rentalProperties, isLoading } = useCollection<Property>(rentalQuery);
+
+  if (isLoading) {
     return (
       <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
         <Loader className="h-8 w-8 animate-spin text-primary" />
@@ -36,7 +43,7 @@ export default function RentPage() {
           </Link>
         </Button>
       </div>
-      {rentalProperties.length > 0 ? (
+      {rentalProperties && rentalProperties.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {rentalProperties.map((property) => (
             <PropertyCard key={property.id} property={property} />

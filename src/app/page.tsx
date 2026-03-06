@@ -1,34 +1,72 @@
-import { properties } from '@/lib/data';
+
+'use client';
+
+import { useMemo, useState, useEffect } from 'react';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
 import { PropertyCard } from '@/components/property-card';
 import { SearchFilters } from '@/components/search-filters';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Loader } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import type { Property } from '@/lib/types';
 
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const params = await searchParams;
-  const locationFilter = typeof params.location === 'string' ? params.location.toLowerCase() : '';
-  const typesFilter = typeof params.types === 'string' ? params.types.split(',') : [];
+export default function Home() {
+  const searchParams = useSearchParams();
+  const firestore = useFirestore();
 
-  const filteredProperties = properties.filter((property) => {
-    const matchesLocation = !locationFilter || property.location.toLowerCase().includes(locationFilter);
-    const matchesType = typesFilter.length === 0 || 
-      (property.listingType === 'sale' && typesFilter.includes((property as any).propertyType)) ||
-      (property.listingType === 'rental' && typesFilter.includes('flat')); // Generic fallback for rental type matching
+  const locationFilter = searchParams.get('location')?.toLowerCase() || '';
+  const typesFilter = searchParams.get('types')?.split(',') || [];
 
-    return matchesLocation && matchesType;
-  });
+  const rentalQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'rental_properties'), orderBy('createdAt', 'desc'));
+  }, [firestore]);
+
+  const saleQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'sale_properties'), orderBy('createdAt', 'desc'));
+  }, [firestore]);
+
+  const { data: rentals, isLoading: isRentalsLoading } = useCollection<Property>(rentalQuery);
+  const { data: sales, isLoading: isSalesLoading } = useCollection<Property>(saleQuery);
+
+  const allProperties = useMemo(() => {
+    const combined = [...(rentals || []), ...(sales || [])];
+    return combined.sort((a, b) => {
+      const dateA = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt).getTime();
+      const dateB = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt).getTime();
+      return dateB - dateA;
+    });
+  }, [rentals, sales]);
+
+  const filteredProperties = useMemo(() => {
+    return allProperties.filter((property) => {
+      const matchesLocation = !locationFilter || property.location.toLowerCase().includes(locationFilter);
+      const matchesType = typesFilter.length === 0 || 
+        (property.listingType === 'sale' && typesFilter.includes((property as any).propertyType)) ||
+        (property.listingType === 'rental' && typesFilter.includes('flat'));
+
+      return matchesLocation && matchesType;
+    });
+  }, [allProperties, locationFilter, typesFilter]);
 
   const displayProperties = locationFilter || typesFilter.length > 0 
     ? filteredProperties 
-    : properties.slice(0, 6);
+    : filteredProperties.slice(0, 6);
 
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero');
+
+  if (isRentalsLoading || isSalesLoading) {
+    return (
+      <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
+        <Loader className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col">
@@ -78,7 +116,7 @@ export default async function Home({
         ) : (
           <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed py-24 text-center text-muted-foreground">
             <p className="text-xl font-semibold">No properties found matching your criteria.</p>
-            <p>Try searching for a different location or pin code (e.g., 10001, 33101, or 78701).</p>
+            <p>Try searching for a different location or pin code.</p>
             <Button variant="outline" className="mt-4" asChild>
               <Link href="/">Clear Filters</Link>
             </Button>

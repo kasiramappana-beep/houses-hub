@@ -1,22 +1,32 @@
+
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { Property } from '@/lib/types';
+import type { Property, User } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { users } from '@/lib/data';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { MapPin, BedDouble, Car, Scaling } from 'lucide-react';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { MapPin, BedDouble, Car, Scaling, Loader } from 'lucide-react';
 
 type PropertyCardProps = {
   property: Property;
 };
 
 export function PropertyCard({ property }: PropertyCardProps) {
-  const mainImage = PlaceHolderImages.find(p => p.id === property.imageIds[0]);
-  const owner = users.find((u) => u.userId === property.ownerId);
-  const ownerAvatar = owner ? PlaceHolderImages.find(p => p.id === owner.avatarId) : null;
+  const firestore = useFirestore();
+  
+  const mainImageId = property.imageIds?.[0];
+  const placeholder = PlaceHolderImages.find(p => p.id === mainImageId);
+  const imageUrl = placeholder ? placeholder.imageUrl : (mainImageId || '');
+  const imageHint = placeholder ? placeholder.imageHint : 'property';
+
+  const ownerRef = useMemoFirebase(() => (firestore && property.ownerId) ? doc(firestore, 'users', property.ownerId) : null, [firestore, property.ownerId]);
+  const { data: owner } = useDoc<User>(ownerRef);
+
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${property.geoPoint.latitude},${property.geoPoint.longitude}`;
 
   const formatPrice = (price: number) => {
@@ -30,11 +40,11 @@ export function PropertyCard({ property }: PropertyCardProps) {
   return (
     <Card className="flex h-full transform flex-col overflow-hidden shadow-md transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl">
       <CardHeader className="relative h-56 p-0">
-        {mainImage && (
+        {imageUrl && (
           <Image
-            src={mainImage.imageUrl}
+            src={imageUrl}
             alt={property.title}
-            data-ai-hint={mainImage.imageHint}
+            data-ai-hint={imageHint}
             fill
             className="object-cover"
           />
@@ -63,7 +73,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
             <>
               <div className="flex items-center gap-2">
                 <BedDouble size={16} className="text-muted-foreground" />
-                <span>{property.bhkType}</span>
+                <span>{(property as any).bhkType}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Car size={16} className="text-muted-foreground" />
@@ -75,7 +85,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
              <>
               <div className="flex items-center gap-2">
                 <Scaling size={16} className="text-muted-foreground" />
-                <span>{property.builtUpArea} sqft</span>
+                <span>{(property as any).builtUpArea} sqft</span>
               </div>
               <div className="flex items-center gap-2">
                 <Car size={16} className="text-muted-foreground" />
@@ -88,8 +98,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
       <CardFooter className="flex items-center justify-between p-4 pt-0">
         <div className="font-bold font-headline text-xl">
           {property.listingType === 'rental'
-            ? `${formatPrice(property.monthlyRent)}/mo`
-            : formatPrice(property.salePrice)}
+            ? `${formatPrice((property as any).monthlyRent)}/mo`
+            : formatPrice((property as any).salePrice)}
         </div>
         <Button asChild size="sm">
           <Link href={`/properties/${property.id}`}>View Details</Link>
