@@ -52,7 +52,7 @@ export function SearchFilters() {
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Enter location, city, or pin code (e.g. 10001)"
+              placeholder="Enter location, city, or pin code (e.g. 400001)"
               className="pl-10"
               value={location}
               onChange={(e) => setLocation(e.target.value)}

@@ -298,7 +298,7 @@ export default function ListPropertyPage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Location</FormLabel>
-                        <FormControl><Input placeholder="e.g., New York, NY" {...field} /></FormControl>
+                        <FormControl><Input placeholder="e.g., Mumbai, Maharashtra" {...field} /></FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
