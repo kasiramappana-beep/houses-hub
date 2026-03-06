@@ -5,7 +5,7 @@ const baseSchema = z.object({
   description: z.string().min(20, 'Description must be at least 20 characters'),
   location: z.string().min(3, 'Location is required'),
   amenities: z.array(z.string()).min(1, 'Select at least one amenity'),
-  imageUrls: z.array(z.object({ value: z.string().url('Must be a valid URL') })).min(1, 'At least one image URL is required'),
+  imageUrls: z.array(z.string()).min(1, 'At least one image is required'),
 });
 
 const rentalSchema = baseSchema.extend({

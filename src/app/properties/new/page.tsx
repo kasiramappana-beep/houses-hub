@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
@@ -12,14 +12,14 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useUser, useFirestore } from '@/firebase';
-import { doc, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, collection } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { Loader, Plus, Trash, Image as ImageIcon } from 'lucide-react';
+import { Loader, Plus, Trash, Image as ImageIcon, Camera } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { amenities, bhkTypes, propertyTypes } from '@/lib/data-options';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { propertyFormSchema } from '@/lib/validations/property';
 import { geocodeAddress } from '@/app/actions/geocode';
 
@@ -31,6 +31,7 @@ export default function ListPropertyPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'rental' | 'sale'>('rental');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<PropertyFormValues>({
     resolver: zodResolver(propertyFormSchema),
@@ -40,7 +41,7 @@ export default function ListPropertyPage() {
       description: '',
       location: '',
       amenities: [],
-      imageUrls: [{ value: '' }],
+      imageUrls: [],
       monthlyRent: 0,
       deposit: 0,
       bhkType: undefined,
@@ -48,10 +49,37 @@ export default function ListPropertyPage() {
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
-    name: "imageUrls",
-    control: form.control,
-  });
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    const currentImages = form.getValues('imageUrls') || [];
+    const newImages: string[] = [...currentImages];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const reader = new FileReader();
+      
+      const promise = new Promise<string>((resolve) => {
+        reader.onloadend = () => {
+          resolve(reader.result as string);
+        };
+      });
+
+      reader.readAsDataURL(file);
+      const dataUrl = await promise;
+      newImages.push(dataUrl);
+    }
+
+    form.setValue('imageUrls', newImages, { shouldValidate: true });
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const removeImage = (index: number) => {
+    const currentImages = form.getValues('imageUrls');
+    const newImages = currentImages.filter((_, i) => i !== index);
+    form.setValue('imageUrls', newImages, { shouldValidate: true });
+  };
 
   const onSubmit = async (data: PropertyFormValues) => {
     if (!firestore || !user) {
@@ -90,12 +118,11 @@ export default function ListPropertyPage() {
         createdAt: new Date().toISOString(),
         geoPoint: geoPoint, 
         status: 'available',
-        imageIds: data.imageUrls.map(url => url.value).filter(val => val !== '')
+        imageIds: data.imageUrls // Storing data URIs directly in this prototype
       };
       
       delete docData.imageUrls;
 
-      // Optimistic save
       setDocumentNonBlocking(newDocRef, docData, { merge: true });
 
       toast({
@@ -103,7 +130,6 @@ export default function ListPropertyPage() {
         description: 'Your property is now live on Houses Hub.',
       });
       
-      // Redirect to the new property detail page immediately
       router.push(`/properties/${newDocRef.id}`);
     } catch (error: any) {
       console.error("Error listing property:", error);
@@ -150,7 +176,7 @@ export default function ListPropertyPage() {
         description: '',
         location: '',
         amenities: [],
-        imageUrls: [{ value: '' }],
+        imageUrls: [],
         ...(newTab === 'rental' ? {
             monthlyRent: 0,
             deposit: 0,
@@ -169,7 +195,7 @@ export default function ListPropertyPage() {
       <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="font-headline text-3xl">List a New Property</CardTitle>
-          <CardDescription>Enter the details of your property to attract potential buyers or tenants in India.</CardDescription>
+          <CardDescription>Select images from your gallery and enter property details.</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
@@ -293,7 +319,7 @@ export default function ListPropertyPage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Description</FormLabel>
-                        <FormControl><Textarea placeholder="Describe your property in detail (neighborhood, nearby amenities, etc.)" {...field} className="min-h-[120px]" /></FormControl>
+                        <FormControl><Textarea placeholder="Describe your property in detail" {...field} className="min-h-[120px]" /></FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -305,7 +331,6 @@ export default function ListPropertyPage() {
                         <FormItem>
                         <FormLabel>Location</FormLabel>
                         <FormControl><Input placeholder="e.g., Bandra, Mumbai 400050" {...field} /></FormControl>
-                        <CardDescription>Enter a full address or area name with pin code.</CardDescription>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -362,57 +387,43 @@ export default function ListPropertyPage() {
 
                  <div className="space-y-4">
                     <FormLabel className="flex items-center gap-2">
-                        <ImageIcon size={18} /> Property Images (URLs)
+                        <ImageIcon size={18} /> Property Images
                     </FormLabel>
-                    <div className="grid grid-cols-1 gap-4">
-                    {fields.map((field, index) => (
-                        <div key={field.id} className="space-y-2 rounded-lg border p-4 bg-muted/30">
-                            <FormField
-                            control={form.control}
-                            name={`imageUrls.${index}.value`}
-                            render={({ field: inputField }) => (
-                                <FormItem>
-                                <FormControl>
-                                    <div className="flex items-center gap-2">
-                                    <Input {...inputField} placeholder="Paste image URL (e.g. Unsplash or Imgur link)" />
-                                    {index > 0 && (
-                                        <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
-                                        <Trash className="h-4 w-4" />
-                                        </Button>
-                                    )}
-                                    </div>
-                                </FormControl>
-                                <FormMessage />
-                                {inputField.value && (
-                                    <div className="mt-2 flex items-center gap-4">
-                                        <div className="relative h-24 w-36 overflow-hidden rounded-md border shadow-sm">
-                                            <img 
-                                                src={inputField.value} 
-                                                alt={`Preview ${index + 1}`} 
-                                                className="h-full w-full object-cover"
-                                                onError={(e) => {
-                                                    e.currentTarget.style.display = 'none';
-                                                }}
-                                            />
-                                        </div>
-                                        <span className="text-xs text-muted-foreground">Image Preview</span>
-                                    </div>
-                                )}
-                                </FormItem>
-                            )}
-                            />
+                    
+                    <div className="flex flex-wrap gap-4">
+                      {form.watch('imageUrls')?.map((url, index) => (
+                        <div key={index} className="relative h-24 w-32 group overflow-hidden rounded-md border shadow-sm">
+                          <img src={url} alt={`Upload ${index}`} className="h-full w-full object-cover" />
+                          <Button 
+                            type="button" 
+                            variant="destructive" 
+                            size="icon" 
+                            className="absolute right-1 top-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => removeImage(index)}
+                          >
+                            <Trash className="h-3 w-3" />
+                          </Button>
                         </div>
-                    ))}
-                    </div>
-                    <Button
+                      ))}
+                      <button
                         type="button"
-                        variant="outline"
-                        size="sm"
-                        className="mt-2"
-                        onClick={() => append({ value: "" })}
-                    >
-                        <Plus className="mr-2 h-4 w-4" /> Add Another Image
-                    </Button>
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex h-24 w-32 flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/50 transition-all"
+                      >
+                        <Camera className="h-6 w-6 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground font-medium">Add Photo</span>
+                      </button>
+                    </div>
+
+                    <input 
+                      type="file" 
+                      ref={fileInputRef} 
+                      className="hidden" 
+                      multiple 
+                      accept="image/*" 
+                      onChange={handleFileChange}
+                    />
+                    <FormMessage>{form.formState.errors.imageUrls?.message}</FormMessage>
                  </div>
 
                 <Button type="submit" className="w-full h-12 text-lg" disabled={form.formState.isSubmitting}>
