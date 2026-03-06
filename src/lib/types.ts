@@ -45,7 +45,8 @@ export type User = {
   name: string;
   email: string;
   phoneNumber?: string;
-  avatarId: string;
+  address?: string;
+  avatarId?: string;
 };
 
 export type RentCategory = {

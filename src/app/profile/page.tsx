@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc } from 'firebase/firestore';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PropertyCard } from '@/components/property-card';
@@ -92,6 +92,7 @@ export default function MyProfilePage() {
 
     const fullName = `${data.firstName} ${data.lastName}`.trim();
     
+    // We store the user profile data in the '/users' collection in Firestore.
     setDocumentNonBlocking(userDocRef, {
       id: user.uid,
       name: fullName,
@@ -166,7 +167,7 @@ export default function MyProfilePage() {
                     <DialogHeader>
                       <DialogTitle>Edit Profile</DialogTitle>
                       <DialogDescription>
-                        Update your personal information below.
+                        Update your personal information. This data is stored securely in your private profile.
                       </DialogDescription>
                     </DialogHeader>
                     <Form {...form}>
