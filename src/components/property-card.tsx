@@ -1,10 +1,9 @@
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { Property, User } from '@/lib/types';
+import type { Property } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { users } from '@/lib/data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -45,14 +44,6 @@ export function PropertyCard({ property }: PropertyCardProps) {
             For {property.listingType}
           </Badge>
         </div>
-        {owner && ownerAvatar && (
-            <div className="absolute bottom-2 left-2">
-                 <Avatar className="h-12 w-12 border-2 border-white">
-                    <AvatarImage src={ownerAvatar.imageUrl} alt={owner.name} />
-                    <AvatarFallback>{owner.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-            </div>
-        )}
       </CardHeader>
       <CardContent className="flex-grow p-4">
         <h3 className="font-headline text-lg font-bold truncate">
