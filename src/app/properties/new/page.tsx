@@ -12,16 +12,16 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useUser, useFirestore } from '@/firebase';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, collection, serverTimestamp } from 'firebase/firestore';
+import { setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { Loader, Plus, Trash } from 'lucide-react';
+import { Loader, Plus, Trash, Image as ImageIcon } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { amenities, bhkTypes, propertyTypes } from '@/lib/data-options';
 import { useState } from 'react';
 import { propertyFormSchema } from '@/lib/validations/property';
 import { geocodeAddress } from '@/app/actions/geocode';
-
 
 type PropertyFormValues = z.infer<typeof propertyFormSchema>;
 
@@ -81,30 +81,36 @@ export default function ListPropertyPage() {
 
     try {
       const collectionName = data.listingType === 'rental' ? 'rental_properties' : 'sale_properties';
+      const newDocRef = doc(collection(firestore, collectionName));
+      
       const docData: any = {
         ...data,
+        id: newDocRef.id,
         ownerId: user.uid,
-        createdAt: serverTimestamp(),
+        createdAt: new Date().toISOString(),
         geoPoint: geoPoint, 
         status: 'available',
-        imageIds: data.imageUrls.map(url => url.value)
+        imageIds: data.imageUrls.map(url => url.value).filter(val => val !== '')
       };
       
       delete docData.imageUrls;
 
-      await addDoc(collection(firestore, collectionName), docData);
+      // Optimistic save
+      setDocumentNonBlocking(newDocRef, docData, { merge: true });
 
       toast({
         title: 'Property Listed!',
-        description: 'Your property has been successfully listed.',
+        description: 'Your property is now live on Houses Hub.',
       });
-      router.push('/');
+      
+      // Redirect to the new property detail page immediately
+      router.push(`/properties/${newDocRef.id}`);
     } catch (error: any) {
       console.error("Error listing property:", error);
       toast({
         variant: 'destructive',
         title: 'Listing Failed',
-        description: error.message || 'There was a problem listing your property.',
+        description: 'There was a problem listing your property. Please try again.',
       });
     }
   };
@@ -160,27 +166,27 @@ export default function ListPropertyPage() {
 
   return (
     <div className="container mx-auto max-w-3xl py-12">
-      <Card>
+      <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="font-headline text-3xl">List a New Property</CardTitle>
-          <CardDescription>Fill out the details below to put your property on the market.</CardDescription>
+          <CardDescription>Enter the details of your property to attract potential buyers or tenants in India.</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-2 mb-8">
               <TabsTrigger value="rental">For Rent</TabsTrigger>
               <TabsTrigger value="sale">For Sale</TabsTrigger>
             </TabsList>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-8">
-                <TabsContent value="rental" forceMount={activeTab === 'rental'}>
-                  <div className="space-y-6">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                <TabsContent value="rental" forceMount={activeTab === 'rental'} className={activeTab !== 'rental' ? 'hidden' : ''}>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                       control={form.control}
                       name="monthlyRent"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Monthly Rent (INR)</FormLabel>
+                          <FormLabel>Monthly Rent (₹)</FormLabel>
                           <FormControl><Input type="number" placeholder="e.g., 25000" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
@@ -191,7 +197,7 @@ export default function ListPropertyPage() {
                       name="deposit"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Security Deposit (INR)</FormLabel>
+                          <FormLabel>Security Deposit (₹)</FormLabel>
                           <FormControl><Input type="number" placeholder="e.g., 50000" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
@@ -219,22 +225,22 @@ export default function ListPropertyPage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Lease Duration (Months)</FormLabel>
-                          <FormControl><Input type="number" placeholder="e.g., 12" {...field} /></FormControl>
+                          <FormControl><Input type="number" placeholder="e.g., 11" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
                 </TabsContent>
-                <TabsContent value="sale" forceMount={activeTab === 'sale'}>
-                   <div className="space-y-6">
+                <TabsContent value="sale" forceMount={activeTab === 'sale'} className={activeTab !== 'sale' ? 'hidden' : ''}>
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                      <FormField
                       control={form.control}
                       name="salePrice"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Sale Price (INR)</FormLabel>
-                          <FormControl><Input type="number" placeholder="e.g., 5000000" {...field} /></FormControl>
+                          <FormLabel>Sale Price (₹)</FormLabel>
+                          <FormControl><Input type="number" placeholder="e.g., 8500000" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -261,7 +267,7 @@ export default function ListPropertyPage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Built-up Area (sqft)</FormLabel>
-                          <FormControl><Input type="number" placeholder="e.g., 1500" {...field} /></FormControl>
+                          <FormControl><Input type="number" placeholder="e.g., 1200" {...field} /></FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -276,7 +282,7 @@ export default function ListPropertyPage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Property Title</FormLabel>
-                        <FormControl><Input placeholder="e.g., Modern Downtown Apartment" {...field} /></FormControl>
+                        <FormControl><Input placeholder="e.g., Luxury 3BHK in Bandra West" {...field} /></FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -287,7 +293,7 @@ export default function ListPropertyPage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Description</FormLabel>
-                        <FormControl><Textarea placeholder="Describe your property in detail..." {...field} /></FormControl>
+                        <FormControl><Textarea placeholder="Describe your property in detail (neighborhood, nearby amenities, etc.)" {...field} className="min-h-[120px]" /></FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -298,7 +304,8 @@ export default function ListPropertyPage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Location</FormLabel>
-                        <FormControl><Input placeholder="e.g., Mumbai, Maharashtra" {...field} /></FormControl>
+                        <FormControl><Input placeholder="e.g., Bandra, Mumbai 400050" {...field} /></FormControl>
+                        <CardDescription>Enter a full address or area name with pin code.</CardDescription>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -353,30 +360,50 @@ export default function ListPropertyPage() {
                   )}
                 />
 
-                 <div>
-                    <FormLabel>Image URLs</FormLabel>
+                 <div className="space-y-4">
+                    <FormLabel className="flex items-center gap-2">
+                        <ImageIcon size={18} /> Property Images (URLs)
+                    </FormLabel>
+                    <div className="grid grid-cols-1 gap-4">
                     {fields.map((field, index) => (
-                        <FormField
-                        control={form.control}
-                        key={field.id}
-                        name={`imageUrls.${index}.value`}
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormControl>
-                                <div className="flex items-center gap-2 mt-2">
-                                <Input {...field} placeholder="https://example.com/image.jpg" />
-                                {index > 0 && (
-                                    <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
-                                    <Trash className="h-4 w-4" />
-                                    </Button>
+                        <div key={field.id} className="space-y-2 rounded-lg border p-4 bg-muted/30">
+                            <FormField
+                            control={form.control}
+                            name={`imageUrls.${index}.value`}
+                            render={({ field: inputField }) => (
+                                <FormItem>
+                                <FormControl>
+                                    <div className="flex items-center gap-2">
+                                    <Input {...inputField} placeholder="Paste image URL (e.g. Unsplash or Imgur link)" />
+                                    {index > 0 && (
+                                        <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}>
+                                        <Trash className="h-4 w-4" />
+                                        </Button>
+                                    )}
+                                    </div>
+                                </FormControl>
+                                <FormMessage />
+                                {inputField.value && (
+                                    <div className="mt-2 flex items-center gap-4">
+                                        <div className="relative h-24 w-36 overflow-hidden rounded-md border shadow-sm">
+                                            <img 
+                                                src={inputField.value} 
+                                                alt={`Preview ${index + 1}`} 
+                                                className="h-full w-full object-cover"
+                                                onError={(e) => {
+                                                    e.currentTarget.style.display = 'none';
+                                                }}
+                                            />
+                                        </div>
+                                        <span className="text-xs text-muted-foreground">Image Preview</span>
+                                    </div>
                                 )}
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
+                                </FormItem>
+                            )}
+                            />
+                        </div>
                     ))}
+                    </div>
                     <Button
                         type="button"
                         variant="outline"
@@ -384,12 +411,12 @@ export default function ListPropertyPage() {
                         className="mt-2"
                         onClick={() => append({ value: "" })}
                     >
-                        <Plus className="mr-2 h-4 w-4" /> Add Image
+                        <Plus className="mr-2 h-4 w-4" /> Add Another Image
                     </Button>
                  </div>
 
-                <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting && <Loader className="mr-2 h-4 w-4 animate-spin" />}
+                <Button type="submit" className="w-full h-12 text-lg" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting && <Loader className="mr-2 h-5 w-5 animate-spin" />}
                   List Property
                 </Button>
               </form>
