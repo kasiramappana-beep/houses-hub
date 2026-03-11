@@ -90,10 +90,38 @@ export default {
             height: '0',
           },
         },
+        draw: {
+          to: { 'stroke-dashoffset': '0' },
+        },
+        fadeIn: {
+          to: { opacity: '1' },
+        },
+        slideUp: {
+          to: {
+            opacity: '1',
+            transform: 'translateY(0)',
+          },
+        },
+        shimmer: {
+          to: { 'background-position': '200% center' },
+        },
+        fadeOutLoader: {
+          to: { opacity: '0', visibility: 'hidden' },
+        },
+        pulseScale: {
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.03)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        draw: 'draw 2.5s ease-out forwards',
+        fadeIn: 'fadeIn 1s ease-out 0.8s forwards',
+        slideUp: 'slideUp 1s ease-out 1.5s forwards',
+        shimmer: 'shimmer 3s linear infinite 2.5s',
+        fadeOutLoader: 'fadeOutLoader 0.6s ease-in-out 4.2s forwards',
+        pulseScale: 'pulseScale 3s ease-in-out infinite',
       },
     },
   },
