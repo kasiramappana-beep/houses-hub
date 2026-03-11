@@ -12,6 +12,8 @@ export default {
       fontFamily: {
         body: ['"PT Sans"', 'sans-serif'],
         headline: ['"Space Grotesk"', 'sans-serif'],
+        montserrat: ['Montserrat', 'sans-serif'],
+        playfair: ['"Playfair Display"', 'serif'],
         code: ['monospace'],
       },
       colors: {
