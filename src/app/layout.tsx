@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { SplashScreen } from '@/components/splash-screen';
 
 export const metadata: Metadata = {
   title: 'Houses Hub',
@@ -26,6 +27,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Space+Grotesk:wght@300..700&family=Montserrat:wght@700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
+        <SplashScreen />
         <FirebaseClientProvider>
           <div className="flex min-h-screen flex-col">
             <Header />
