@@ -48,7 +48,7 @@ export function Header() {
               <div className="flex flex-col gap-6 pt-6">
                 <Logo />
                 <div className="py-2 border-b">
-                  <p className="text-xs text-muted-foreground mb-2">Current Location</p>
+                  <p className="text-xs text-muted-foreground mb-2">My Location</p>
                   <CurrentLocation />
                 </div>
                 <nav className="flex flex-col gap-4">
@@ -89,11 +89,8 @@ export function Header() {
             </Button>
         </nav>
         
-        <div className="flex items-center gap-4 ml-auto">
-          <div className="hidden sm:block">
-            <CurrentLocation />
-          </div>
-
+        <div className="flex items-center gap-3 ml-auto">
+          {/* Auth Section */}
           <div className="flex items-center gap-2">
             {!isUserLoading && user ? (
               <DropdownMenu>
@@ -124,15 +121,20 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : !isUserLoading ? (
-              <>
+              <div className="flex items-center gap-2">
                 <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
                   <Link href="/login">Sign In</Link>
                 </Button>
                 <Button size="sm" asChild>
                   <Link href="/signup">Sign Up</Link>
                 </Button>
-              </>
+              </div>
             ) : null}
+          </div>
+
+          {/* Location Section - Placed at the very top right corner */}
+          <div className="hidden sm:block">
+            <CurrentLocation />
           </div>
         </div>
       </div>

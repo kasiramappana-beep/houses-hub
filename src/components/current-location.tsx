@@ -33,9 +33,9 @@ export function CurrentLocation() {
     }
 
     const options = {
-      timeout: 15000,          // High timeout for mobile/indoor GPS
+      timeout: 12000,          // Handle slower mobile networks
       enableHighAccuracy: true,
-      maximumAge: 10000        // Allow slightly stale data to speed up repeated requests
+      maximumAge: 5000         // Allow a 5-second cached position to reduce load
     };
 
     navigator.geolocation.getCurrentPosition(
@@ -44,7 +44,8 @@ export function CurrentLocation() {
           const { latitude, longitude } = position.coords;
           setCoords({ lat: latitude, lng: longitude });
           
-          // Using URL parameters instead of custom headers to bypass browser CORS preflight checks.
+          // FIX: Pass identification via URL parameters ('accept-language' and 'email') 
+          // instead of the forbidden 'User-Agent' header to prevent browser CORS/network blocks.
           const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1&accept-language=en&email=contact@househub.in`;
           
           const response = await fetch(url);
@@ -54,8 +55,8 @@ export function CurrentLocation() {
           const data = await response.json();
           const addr = data.address || {};
           
-          // PRIORITY SHIFT: We look for the most relevant administrative area.
-          // This ensures that Gopalapuram (Town/City) is preferred over Pedda Marru (Village/Hamlet).
+          // PRIORITY SHIFT: Looks for Town/City/Municipality first.
+          // This ensures that Gopalapuram (Town) is preferred over Pedda Marru (Village)
           const area = 
             addr.city || 
             addr.town || 
@@ -71,18 +72,18 @@ export function CurrentLocation() {
           const state = addr.state || 'Andhra Pradesh';
           const postcode = addr.postcode || '';
           
-          // Format the display name (e.g., "Gopalapuram, Andhra Pradesh")
           const displayName = area !== 'Unknown Area' ? `${area}, ${state}` : state;
           const fullSearchTerm = postcode ? `${displayName} ${postcode}` : displayName;
           
-          setLocationName(displayName);
+          // Show just the town part on the badge for a cleaner look
+          setLocationName(area !== 'Unknown Area' ? area : displayName);
           setStatus('success');
           
-          // Persist data for the SearchFilters component
+          // Persist data safely
           localStorage.setItem('detected_location', fullSearchTerm);
           localStorage.setItem('detected_coords', JSON.stringify({ lat: latitude, lng: longitude }));
           
-          // Global event to notify other components instantly
+          // Dispatch custom event for real-time UI updates across other components like SearchFilters
           window.dispatchEvent(new CustomEvent('location_detected', { 
             detail: { name: fullSearchTerm, area: area } 
           }));
@@ -116,6 +117,7 @@ export function CurrentLocation() {
     );
   }, [toast]);
 
+  // Handle initialization and cached values gracefully
   useEffect(() => {
     if (hasCheckedRef.current) return;
     hasCheckedRef.current = true;
@@ -125,7 +127,7 @@ export function CurrentLocation() {
 
     if (cachedLocation && cachedCoords) {
       try {
-        // Show just the city/town part from cache
+        // Use the primary town/area name for the display
         const areaName = cachedLocation.split(',')[0];
         setLocationName(areaName || cachedLocation);
         setCoords(JSON.parse(cachedCoords));
@@ -141,7 +143,7 @@ export function CurrentLocation() {
   const googleMapsUrl = coords ? `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}` : '#';
 
   return (
-    <div className="flex items-center gap-1 px-3 py-1.5 rounded-full border bg-muted/30 text-xs font-medium max-w-[260px] overflow-hidden transition-all hover:bg-muted/50">
+    <div className="flex items-center gap-1 px-3 py-1.5 rounded-full border bg-background/50 shadow-sm text-xs font-bold max-w-[200px] overflow-hidden transition-all hover:bg-muted/50 hover:border-primary/50">
       <div className="flex items-center gap-1.5 truncate">
         {status === 'loading' ? (
           <Loader className="h-3.5 w-3.5 animate-spin text-primary shrink-0" />
@@ -150,7 +152,7 @@ export function CurrentLocation() {
         ) : (
           <AlertTriangle className={cn("h-3.5 w-3.5 shrink-0", status === 'denied' ? "text-orange-500" : "text-destructive")} />
         )}
-        <span className="truncate whitespace-nowrap" title={locationName}>
+        <span className="truncate whitespace-nowrap text-primary" title={locationName}>
           {locationName}
         </span>
       </div>
