@@ -42,7 +42,7 @@ export function CurrentLocation() {
           setCoords({ lat: latitude, lng: longitude });
           
           // Using Nominatim for reverse geocoding.
-          // Zoom level 14-16 is often better for "Town" level detection than Zoom 18.
+          // Zoom level 16 is better for "Town" level detection than Zoom 18.
           const response = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1`,
             { headers: { 'Accept-Language': 'en' } }
