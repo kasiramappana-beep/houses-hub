@@ -149,7 +149,7 @@ export default function SignupPage() {
       } else {
         toast({
           variant: 'destructive',
-          title: 'Phone Sign-Up Failed',
+          title: 'Phone Sign-In Failed',
           description: error.message || 'Could not send verification code.',
         });
       }
