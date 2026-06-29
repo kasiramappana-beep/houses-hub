@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Slider } from '@/components/ui/slider';
 import { propertyTypes } from '@/lib/data-options';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
@@ -32,33 +32,32 @@ export function SearchFilters() {
       setSelectedTypes(types.split(','));
     }
 
-    // Listener for real-time location detection from the header component
-    const handleLocationDetected = (e: any) => {
-      if (isDetecting) {
-        setLocation(e.detail);
+    // Reactive listener for background location detection
+    const handleLocationDetected = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      // Only auto-update if the field was empty or we were specifically waiting for it
+      if (!location || isDetecting) {
+        setLocation(detail);
         setIsDetecting(false);
-        toast({
-          title: "Location Updated",
-          description: `Found: ${e.detail}`,
-        });
       }
     };
 
     window.addEventListener('location_detected', handleLocationDetected);
     return () => window.removeEventListener('location_detected', handleLocationDetected);
-  }, [searchParams, isDetecting, toast]);
+  }, [searchParams, isDetecting, location]);
 
-  const handleSearch = () => {
+  const handleSearch = useCallback(() => {
     const params = new URLSearchParams();
     if (location) params.set('location', location);
     if (selectedTypes.length > 0) params.set('types', selectedTypes.join(','));
     
     router.push(`/?${params.toString()}`);
-  };
+  }, [location, selectedTypes, router]);
 
   const useMyLocation = () => {
     const detected = localStorage.getItem('detected_location');
-    if (detected && detected !== 'Detecting...' && detected !== 'Lookup Failed') {
+    
+    if (detected && !detected.includes('Detecting') && !detected.includes('Failed')) {
       setLocation(detected);
       toast({
         title: "Location detected",
@@ -66,19 +65,27 @@ export function SearchFilters() {
       });
     } else {
       setIsDetecting(true);
-      setLocation('Detecting location...');
-      // Fallback timeout
+      // If we don't have it in storage, we rely on the custom event listener 
+      // above which will be triggered by the Header's CurrentLocation component
+      toast({
+        title: "Scanning GPS...",
+        description: "Checking your current position.",
+      });
+
+      // Fallback if background detection takes too long
       setTimeout(() => {
-        setIsDetecting(false);
-        if (location === 'Detecting location...') {
-            setLocation(searchParams.get('location') || '');
+        setIsDetecting(prev => {
+          if (prev) {
             toast({
-                variant: "destructive",
-                title: "Location timeout",
-                description: "Could not detect location. Please type it manually.",
+              variant: "destructive",
+              title: "Location Timeout",
+              description: "Could not retrieve GPS data. Please enter address manually.",
             });
-        }
-      }, 8000);
+            return false;
+          }
+          return prev;
+        });
+      }, 10000);
     }
   };
 
@@ -89,15 +96,15 @@ export function SearchFilters() {
   };
 
   return (
-    <div className="w-full rounded-lg bg-background p-3 shadow-lg">
+    <div className="w-full rounded-xl bg-card p-4 shadow-2xl border border-border/50">
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col items-center gap-2 md:flex-row">
+        <div className="flex flex-col items-center gap-3 md:flex-row">
           <div className="relative w-full md:flex-1">
-            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
             <Input
               type="text"
               placeholder="Gopalapuram, Andhra Pradesh or Pin Code"
-              className="pl-10 pr-10"
+              className="pl-10 pr-12 h-12 text-lg focus-visible:ring-primary"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               onKeyDown={handleKeyPress}
@@ -106,33 +113,37 @@ export function SearchFilters() {
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-primary"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full"
               onClick={useMyLocation}
               disabled={isDetecting}
               title="Use my current location"
             >
-              {isDetecting ? <Loader className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
+              {isDetecting ? <Loader className="h-5 w-5 animate-spin text-primary" /> : <LocateFixed className="h-5 w-5" />}
             </Button>
           </div>
+          
           <div className="flex w-full gap-2 md:w-auto">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="w-full flex-1 md:w-auto">
+                <Button variant="outline" className="h-12 w-full md:w-auto px-6 border-2">
                   <SlidersHorizontal className="mr-2 h-4 w-4" />
                   Filters
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-64 p-4" align="end">
-                <DropdownMenuLabel className="px-0">Price Range</DropdownMenuLabel>
-                <div className="flex items-center gap-2 py-4">
-                  <IndianRupee className="h-4 w-4 text-muted-foreground" />
-                  <Slider defaultValue={[2500000]} max={20000000} step={100000} />
+              <DropdownMenuContent className="w-72 p-4" align="end">
+                <DropdownMenuLabel className="px-0 flex items-center justify-between">
+                  Price Range
+                  <span className="text-xs font-normal text-muted-foreground">Up to 2 Cr</span>
+                </DropdownMenuLabel>
+                <div className="flex items-center gap-3 py-6">
+                  <IndianRupee className="h-4 w-4 text-primary" />
+                  <Slider defaultValue={[5000000]} max={20000000} step={500000} className="flex-1" />
                 </div>
 
-                <DropdownMenuSeparator />
+                <DropdownMenuSeparator className="my-4" />
 
-                <DropdownMenuLabel className="px-0">Property Type</DropdownMenuLabel>
-                <div className="flex flex-col space-y-2">
+                <DropdownMenuLabel className="px-0 mb-2">Property Type</DropdownMenuLabel>
+                <div className="grid grid-cols-1 gap-1">
                    {propertyTypes.map((type) => (
                     <DropdownMenuCheckboxItem
                       key={type}
@@ -144,7 +155,7 @@ export function SearchFilters() {
                           setSelectedTypes(selectedTypes.filter((t) => t !== type));
                         }
                       }}
-                      className="capitalize"
+                      className="capitalize py-2"
                     >
                        <Building2 className="mr-2 h-4 w-4 text-muted-foreground" />
                       {type}
@@ -153,16 +164,24 @@ export function SearchFilters() {
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
+            
             <Button 
               onClick={handleSearch}
-              className="w-full md:w-auto bg-accent hover:bg-accent/90 text-accent-foreground"
+              className="h-12 w-full md:w-auto px-8 bg-primary hover:bg-primary/90 text-white font-bold text-lg shadow-lg"
               disabled={isDetecting}
             >
-              <Search className="mr-2 h-4 w-4" />
+              <Search className="mr-2 h-5 w-5" />
               Search
             </Button>
           </div>
         </div>
+        
+        {location && !isDetecting && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground ml-1">
+            <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            Searching in <span className="font-semibold text-foreground">{location}</span>
+          </div>
+        )}
       </div>
     </div>
   );
