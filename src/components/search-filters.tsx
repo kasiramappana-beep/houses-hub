@@ -43,9 +43,8 @@ export function SearchFilters() {
     if (detected) {
       setLocation(detected);
     } else {
-      // If not in storage, it's likely still detecting. We can try to get it again but 
-      // for this prototype, using the stored value is reliable enough.
       setLocation('Detecting location...');
+      // Give the background detection 2 seconds to finish if it's the first run
       setTimeout(() => {
         const retry = localStorage.getItem('detected_location');
         if (retry) setLocation(retry);
@@ -67,7 +66,7 @@ export function SearchFilters() {
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Location, city, or pin code (e.g. 400001)"
+              placeholder="Gopalapuram, Andhra Pradesh or Pin Code"
               className="pl-10 pr-10"
               value={location}
               onChange={(e) => setLocation(e.target.value)}

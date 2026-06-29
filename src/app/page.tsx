@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
@@ -87,7 +86,7 @@ export default function Home() {
             Find Your Next Home
           </h1>
           <p className="max-w-2xl text-lg md:text-xl text-gray-200">
-            The best place to find your dream home, whether you're looking to rent or buy.
+            The best place to find your dream home in Andhra Pradesh and beyond.
           </p>
           <div className="w-full max-w-4xl px-4">
             <SearchFilters />
@@ -115,8 +114,8 @@ export default function Home() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed py-24 text-center text-muted-foreground">
-            <p className="text-xl font-semibold">No properties found matching your criteria.</p>
-            <p>Try searching for a different location or pin code.</p>
+            <p className="text-xl font-semibold">No properties found in {locationFilter || 'this area'}.</p>
+            <p>Try searching for nearby places like Rajamahendravaram, Kovvur, or Eluru.</p>
             <Button variant="outline" className="mt-4" asChild>
               <Link href="/">Clear Filters</Link>
             </Button>

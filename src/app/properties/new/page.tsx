@@ -93,16 +93,17 @@ export default function ListPropertyPage() {
 
     let geoPoint;
     try {
+      // Show geocoding progress if needed, but for now we just attempt it
       geoPoint = await geocodeAddress({ address: data.location });
     } catch (error) {
       toast({
         variant: 'destructive',
         title: 'Invalid Location',
-        description: 'The address could not be verified. Please check the location and try again.',
+        description: 'The address could not be verified by Google Maps. Please check the location and try again.',
       });
       form.setError('location', {
         type: 'manual',
-        message: 'Could not verify this address.',
+        message: 'Address verification failed. Please try a more specific address.',
       });
       return;
     }
@@ -118,7 +119,7 @@ export default function ListPropertyPage() {
         createdAt: new Date().toISOString(),
         geoPoint: geoPoint, 
         status: 'available',
-        imageIds: data.imageUrls // Storing data URIs directly in this prototype
+        imageIds: data.imageUrls
       };
       
       delete docData.imageUrls;
@@ -195,7 +196,7 @@ export default function ListPropertyPage() {
       <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="font-headline text-3xl">List a New Property</CardTitle>
-          <CardDescription>Select images from your gallery and enter property details.</CardDescription>
+          <CardDescription>Select images from your device and enter property details.</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
@@ -308,7 +309,7 @@ export default function ListPropertyPage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Property Title</FormLabel>
-                        <FormControl><Input placeholder="e.g., Luxury 3BHK in Bandra West" {...field} /></FormControl>
+                        <FormControl><Input placeholder="e.g., Spacious 3BHK in Gopalapuram" {...field} /></FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -319,7 +320,7 @@ export default function ListPropertyPage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Description</FormLabel>
-                        <FormControl><Textarea placeholder="Describe your property in detail" {...field} className="min-h-[120px]" /></FormControl>
+                        <FormControl><Textarea placeholder="Describe your property. Mention nearby landmarks like the bus station or local markets." {...field} className="min-h-[120px]" /></FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -330,7 +331,7 @@ export default function ListPropertyPage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Location</FormLabel>
-                        <FormControl><Input placeholder="e.g., Bandra, Mumbai 400050" {...field} /></FormControl>
+                        <FormControl><Input placeholder="e.g., Gopalapuram, Andhra Pradesh 534316" {...field} /></FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
