@@ -33,9 +33,9 @@ export function CurrentLocation() {
     }
 
     const options = {
-      timeout: 12000,          // Handle slower mobile networks
+      timeout: 15000,          // High timeout for mobile/indoor GPS
       enableHighAccuracy: true,
-      maximumAge: 5000         // Allow a 5-second cached position to reduce load
+      maximumAge: 10000        // Allow slightly stale data to speed up repeated requests
     };
 
     navigator.geolocation.getCurrentPosition(
@@ -44,8 +44,7 @@ export function CurrentLocation() {
           const { latitude, longitude } = position.coords;
           setCoords({ lat: latitude, lng: longitude });
           
-          // FIX: Pass identification via URL parameters ('accept-language' and 'email') 
-          // instead of the forbidden 'User-Agent' header to prevent browser CORS/network blocks.
+          // Using URL parameters instead of custom headers to bypass browser CORS preflight checks.
           const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1&accept-language=en&email=contact@househub.in`;
           
           const response = await fetch(url);
@@ -55,8 +54,8 @@ export function CurrentLocation() {
           const data = await response.json();
           const addr = data.address || {};
           
-          // PRIORITY SHIFT: Looks for Town/City/Municipality first.
-          // This ensures that Gopalapuram (Town) is preferred over Pedda Marru (Village)
+          // PRIORITY SHIFT: We look for the most relevant administrative area.
+          // This ensures that Gopalapuram (Town/City) is preferred over Pedda Marru (Village/Hamlet).
           const area = 
             addr.city || 
             addr.town || 
@@ -72,17 +71,18 @@ export function CurrentLocation() {
           const state = addr.state || 'Andhra Pradesh';
           const postcode = addr.postcode || '';
           
+          // Format the display name (e.g., "Gopalapuram, Andhra Pradesh")
           const displayName = area !== 'Unknown Area' ? `${area}, ${state}` : state;
           const fullSearchTerm = postcode ? `${displayName} ${postcode}` : displayName;
           
           setLocationName(displayName);
           setStatus('success');
           
-          // Persist data safely
+          // Persist data for the SearchFilters component
           localStorage.setItem('detected_location', fullSearchTerm);
           localStorage.setItem('detected_coords', JSON.stringify({ lat: latitude, lng: longitude }));
           
-          // Dispatch custom event for real-time UI updates across other components like SearchFilters
+          // Global event to notify other components instantly
           window.dispatchEvent(new CustomEvent('location_detected', { 
             detail: { name: fullSearchTerm, area: area } 
           }));
@@ -90,7 +90,7 @@ export function CurrentLocation() {
           if (isManual) {
             toast({
               title: "Location Updated",
-              description: `Detected area: ${displayName}`,
+              description: `Currently in: ${area}`,
             });
           }
         } catch (e) {
@@ -116,7 +116,6 @@ export function CurrentLocation() {
     );
   }, [toast]);
 
-  // Handle initialization and cached values gracefully
   useEffect(() => {
     if (hasCheckedRef.current) return;
     hasCheckedRef.current = true;
@@ -126,9 +125,9 @@ export function CurrentLocation() {
 
     if (cachedLocation && cachedCoords) {
       try {
-        // Use a short version for the display badge (no state/postcode usually)
-        const parts = cachedLocation.split(',');
-        setLocationName(parts[0] || cachedLocation);
+        // Show just the city/town part from cache
+        const areaName = cachedLocation.split(',')[0];
+        setLocationName(areaName || cachedLocation);
         setCoords(JSON.parse(cachedCoords));
         setStatus('success');
       } catch (err) {
@@ -142,7 +141,7 @@ export function CurrentLocation() {
   const googleMapsUrl = coords ? `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}` : '#';
 
   return (
-    <div className="flex items-center gap-1 px-2 py-1 rounded-full border bg-muted/30 text-xs font-medium max-w-[240px] overflow-hidden transition-all hover:bg-muted/50">
+    <div className="flex items-center gap-1 px-3 py-1.5 rounded-full border bg-muted/30 text-xs font-medium max-w-[260px] overflow-hidden transition-all hover:bg-muted/50">
       <div className="flex items-center gap-1.5 truncate">
         {status === 'loading' ? (
           <Loader className="h-3.5 w-3.5 animate-spin text-primary shrink-0" />
@@ -156,22 +155,22 @@ export function CurrentLocation() {
         </span>
       </div>
       
-      <div className="flex items-center gap-0.5 border-l ml-1 pl-1">
+      <div className="flex items-center gap-0.5 border-l ml-2 pl-2">
         <Button 
           variant="ghost" 
           size="icon" 
-          className="h-6 w-6 rounded-full hover:bg-primary/10" 
+          className="h-7 w-7 rounded-full hover:bg-primary/10" 
           onClick={() => fetchLocation(true)}
           disabled={status === 'loading'}
           title="Refresh Location"
         >
-          <RefreshCw className={cn("h-3 w-3", status === 'loading' && "animate-spin text-primary")} />
+          <RefreshCw className={cn("h-3.5 w-3.5", status === 'loading' && "animate-spin text-primary")} />
         </Button>
         
         {status === 'success' && (
-          <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full hover:bg-primary/10" asChild title="Verify on Map">
+          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full hover:bg-primary/10" asChild title="Verify on Map">
             <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="h-3 w-3 text-muted-foreground" />
+              <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
             </a>
           </Button>
         )}

@@ -19,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 
 /**
  * Search and Filter component for the homepage.
- * Includes integrated GPS location detection support with persistent state.
+ * Synchronized with the Global Header location detection.
  */
 export function SearchFilters() {
   const router = useRouter();
@@ -31,16 +31,13 @@ export function SearchFilters() {
   const [isDetecting, setIsDetecting] = useState(false);
 
   useEffect(() => {
-    // Sync types with URL params
+    // URL Sync
     const types = searchParams.get('types');
-    if (types) {
-      setSelectedTypes(types.split(','));
-    }
+    if (types) setSelectedTypes(types.split(','));
 
-    // Reactive listener for background location detection events
+    // Event listener for when the Header component finishes GPS lookup
     const handleLocationDetected = (e: Event) => {
       const { name } = (e as CustomEvent).detail;
-      // We update the field if the user is explicitly waiting or it's currently empty
       if (isDetecting || !location) {
         setLocation(name);
         setIsDetecting(false);
@@ -60,43 +57,42 @@ export function SearchFilters() {
   }, [location, selectedTypes, router]);
 
   const useMyLocation = () => {
-    // Check for cached location first
     const detected = localStorage.getItem('detected_location');
     
-    if (detected && !detected.includes('Detecting') && !detected.includes('Failed')) {
+    // If we already have a valid name in cache, use it immediately
+    if (detected && !detected.includes('Detecting') && !detected.includes('Failed') && !detected.includes('Timeout')) {
       setLocation(detected);
       toast({
-        title: "Location filled",
-        description: `Searching in ${detected}`,
+        title: "Location found",
+        description: `Searching in ${detected.split(',')[0]}`,
       });
     } else {
+      // Otherwise, trigger the detection pulse and wait for the event
       setIsDetecting(true);
       toast({
         title: "Accessing GPS...",
         description: "Looking for your location in Andhra Pradesh.",
       });
 
-      // Timeout fallback for GPS
+      // Fail-safe for UI timeout
       setTimeout(() => {
         setIsDetecting(prev => {
           if (prev) {
             toast({
               variant: "destructive",
-              title: "Location Timeout",
-              description: "Could not retrieve precise GPS data. Please type manually.",
+              title: "GPS Timeout",
+              description: "Could not retrieve precise location. Please type 'Gopalapuram' manually.",
             });
             return false;
           }
           return prev;
         });
-      }, 12000);
+      }, 15000);
     }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSearch();
-    }
+    if (e.key === 'Enter') handleSearch();
   };
 
   return (
