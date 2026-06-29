@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -14,13 +13,13 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { CommuteCalculator } from '@/components/commute-calculator';
-import { MapPin, BedDouble, Bath, Car, Scaling, Building, MessageSquare, Phone, CheckCircle, Wifi, Dumbbell, Rows, IndianRupee, Image as ImageIcon, ChevronRight, Loader } from 'lucide-react';
+import { MapPin, BedDouble, Bath, Car, Scaling, Building, MessageSquare, CheckCircle, Wifi, Rows, IndianRupee, Image as ImageIcon, ChevronRight, Loader } from 'lucide-react';
 import type { Amenity, Property, User } from '@/lib/types';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const amenityIcons: Record<Amenity, React.ReactNode> = {
-    pool: <Dumbbell size={20} />,
-    gym: <Dumbbell size={20} />,
+    pool: <CheckCircle size={20} />,
+    gym: <CheckCircle size={20} />,
     parking: <Car size={20} />,
     wifi: <Wifi size={20} />,
     'pet-friendly': <CheckCircle size={20} />,
@@ -32,7 +31,6 @@ export default function PropertyDetailPage() {
   const params = useParams();
   const propertyId = params.id as string;
   const firestore = useFirestore();
-  const [activeCollection, setActiveCollection] = useState<'rental_properties' | 'sale_properties' | null>(null);
 
   // We try to find the property in both collections
   const rentalRef = useMemoFirebase(() => firestore ? doc(firestore, 'rental_properties', propertyId) : null, [firestore, propertyId]);
@@ -42,12 +40,12 @@ export default function PropertyDetailPage() {
   const { data: saleData, isLoading: isSaleLoading } = useDoc<Property>(saleRef);
 
   const property = rentalData || saleData;
-  const isLoading = isRentalLoading && isSaleLoading;
+  const isLoading = isRentalLoading || isSaleLoading;
 
   const ownerRef = useMemoFirebase(() => (firestore && property?.ownerId) ? doc(firestore, 'users', property.ownerId) : null, [firestore, property?.ownerId]);
   const { data: owner, isLoading: isOwnerLoading } = useDoc<User>(ownerRef);
 
-  if (isLoading) {
+  if (isLoading && !property) {
     return (
       <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
         <Loader className="h-8 w-8 animate-spin text-primary" />
@@ -70,6 +68,7 @@ export default function PropertyDetailPage() {
     // Check if it's a placeholder ID or a real URL
     const placeholder = PlaceHolderImages.find(p => p.id === id);
     if (placeholder) return placeholder;
+    // Handle base64 or external URLs stored in imageIds
     return { id, description: 'Property Image', imageUrl: id, imageHint: 'property' };
   }) || [];
   
@@ -84,19 +83,21 @@ export default function PropertyDetailPage() {
         </p>
       </div>
 
-      <Carousel className="w-full rounded-lg overflow-hidden shadow-lg mb-8">
-        <CarouselContent>
-          {propertyImages.map((img, index) => (
-            <CarouselItem key={index}>
-              <div className="relative h-96">
-                <Image src={img.imageUrl} alt={img.description} data-ai-hint={img.imageHint} fill className="object-cover" />
-              </div>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious className="left-4" />
-        <CarouselNext className="right-4" />
-      </Carousel>
+      {propertyImages.length > 0 && (
+        <Carousel className="w-full rounded-lg overflow-hidden shadow-lg mb-8">
+          <CarouselContent>
+            {propertyImages.map((img, index) => (
+              <CarouselItem key={index}>
+                <div className="relative h-96">
+                  <Image src={img.imageUrl} alt={img.description} data-ai-hint={img.imageHint} fill className="object-cover" />
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="left-4" />
+          <CarouselNext className="right-4" />
+        </Carousel>
+      )}
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -118,7 +119,7 @@ export default function PropertyDetailPage() {
                 {property?.listingType === 'rental' && (
                   <>
                     <div className="flex flex-col items-center gap-1"><BedDouble className="text-primary" /><span>{(property as any).bhkType}</span></div>
-                    <div className="flex flex-col items-center gap-1"><Bath className="text-primary" /><span>2 Baths</span></div>
+                    <div className="flex flex-col items-center gap-1"><Bath className="text-primary" /><span>Bathrooms</span></div>
                   </>
                 )}
                 <div className="flex flex-col items-center gap-1"><Car className="text-primary" /><span>{property?.amenities.includes('parking') ? 'Parking' : 'No Parking'}</span></div>
@@ -129,7 +130,7 @@ export default function PropertyDetailPage() {
               <Separator />
               <div className="mt-6">
                 <h3 className="font-headline font-semibold text-lg mb-2">Description</h3>
-                <p className="text-muted-foreground">{property?.description}</p>
+                <p className="text-muted-foreground whitespace-pre-wrap">{property?.description}</p>
               </div>
               <div className="mt-6">
                  <h3 className="font-headline font-semibold text-lg mb-4">Amenities</h3>
@@ -192,13 +193,13 @@ export default function PropertyDetailPage() {
               <CardHeader className="bg-muted/50">
                 <CardTitle className="font-headline flex items-center justify-between">
                   Owner Details
-                  <Link href={`/profile/${owner.id}`} className="text-xs text-primary flex items-center hover:underline">
+                  <Link href={`/profile/${owner.userId || property.ownerId}`} className="text-xs text-primary flex items-center hover:underline">
                     View Profile <ChevronRight size={14} />
                   </Link>
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
-                <Link href={`/profile/${owner.id}`} className="flex items-center gap-4 group">
+                <Link href={`/profile/${owner.userId || property.ownerId}`} className="flex items-center gap-4 group">
                   <Avatar className="h-12 w-12 transition-transform group-hover:scale-105">
                     <AvatarFallback>{owner.name.charAt(0)}</AvatarFallback>
                   </Avatar>

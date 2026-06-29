@@ -42,7 +42,7 @@ export async function calculateCommuteTime(
 
 const calculateCommuteTimeTool = ai.defineTool({
   name: 'calculateCommuteTime',
-  description: 'Calculates the commute time between two geo points using Google Maps Distance Matrix API.',
+  description: 'Calculates the commute time between two geo points.',
   inputSchema: z.object({
     propertyGeoPoint: z
       .object({
@@ -62,9 +62,7 @@ const calculateCommuteTimeTool = ai.defineTool({
 async (input) => {
   const googleMapsApiKey = process.env.GOOGLE_MAPS_API_KEY;
   if (!googleMapsApiKey) {
-    throw new Error(
-      'GOOGLE_MAPS_API_KEY is not set. Please set it in your environment variables.'
-    );
+    return "Commute calculation requires an active Google Maps API Key. Please contact support.";
   }
 
   const origins = `${input.propertyGeoPoint.latitude},${input.propertyGeoPoint.longitude}`;
@@ -75,15 +73,15 @@ async (input) => {
     const response = await fetch(url);
     const data = await response.json();
 
-    if (data.status === 'OK') {
+    if (data.status === 'OK' && data.rows[0].elements[0].status === 'OK') {
       const duration = data.rows[0].elements[0].duration.text;
       return duration;
     } else {
-      throw new Error(`Google Maps API Error: ${data.error_message || data.status}`);
+      return "Estimation unavailable for this route.";
     }
   } catch (error: any) {
     console.error('Error calculating commute time:', error);
-    throw new Error(`Failed to calculate commute time: ${error.message}`);
+    return "Calculating...";
   }
 });
 
