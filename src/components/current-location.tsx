@@ -10,8 +10,8 @@ type LocationStatus = 'loading' | 'success' | 'error' | 'denied' | 'idle';
 
 /**
  * Component to detect and display the user's current physical location.
- * Uses the browser Geolocation API and OpenStreetMap Nominatim for reverse geocoding.
- * Refined to prioritize Town/City over Village to match regional identification in Andhra Pradesh.
+ * Uses an adaptive high/low accuracy fallback layer for Geolocation,
+ * and standard URL-identified parameters for OpenStreetMap Nominatim.
  */
 export function CurrentLocation() {
   const [status, setStatus] = useState<LocationStatus>('idle');
@@ -19,89 +19,98 @@ export function CurrentLocation() {
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const { toast } = useToast();
   
-  // Use a ref to track if automatic detection has already run on initial mount
   const hasCheckedRef = useRef(false);
 
+  // Core Reverse Geocoding Action
+  const reverseGeocode = useCallback(async (latitude: number, longitude: number, isManual: boolean) => {
+    try {
+      // Safe parameterized query completely free of forbidden browser header overrides
+      const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1&accept-language=en&email=contact@househub.in`;
+      
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      
+      const data = await response.json();
+      const addr = data.address || {};
+      
+      // Andhra Pradesh regional priority structural fallback mapping
+      // Priorities Town/City first to ensure Gopalapuram is captured correctly
+      const area = 
+        addr.city || 
+        addr.town || 
+        addr.municipality || 
+        addr.suburb || 
+        addr.village || 
+        addr.hamlet || 
+        addr.neighbourhood || 
+        addr.city_district ||
+        addr.state_district ||
+        'Unknown Area';
+
+      const state = addr.state || 'Andhra Pradesh';
+      const postcode = addr.postcode || '';
+      
+      const displayName = area !== 'Unknown Area' ? `${area}, ${state}` : state;
+      const fullSearchTerm = postcode ? `${displayName} ${postcode}` : displayName;
+      
+      setLocationName(displayName);
+      setStatus('success');
+      setCoords({ lat: latitude, lng: longitude });
+      
+      localStorage.setItem('detected_location', fullSearchTerm);
+      localStorage.setItem('detected_coords', JSON.stringify({ lat: latitude, lng: longitude }));
+      
+      // Notify other components (like SearchFilters) about the new location
+      window.dispatchEvent(new CustomEvent('location_detected', { 
+        detail: { name: fullSearchTerm, area: area } 
+      }));
+
+      if (isManual) {
+        toast({
+          title: "Location Updated",
+          description: `Detected area: ${displayName}`,
+        });
+      }
+    } catch (e) {
+      console.error("Nominatim Lookup Error:", e);
+      setStatus('error');
+      setLocationName('Lookup Failed');
+    }
+  }, [toast]);
+
+  // Main Orchestrator using Adaptive Geolocation fallbacks
   const fetchLocation = useCallback(async (isManual = false) => {
     setStatus('loading');
     setLocationName('Detecting...');
 
-    if (!navigator.geolocation) {
+    if (typeof window === 'undefined' || !navigator.geolocation) {
       setStatus('error');
       setLocationName('Not Supported');
       return;
     }
 
-    const options = {
-      timeout: 15000,          // Handle slower mobile networks in regional areas
-      enableHighAccuracy: true,
-      maximumAge: 5000         // Allow a 5-second cached position
-    };
-
+    // Tier 1: Try High Accuracy with a safe, relaxed timeout window
     navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          setCoords({ lat: latitude, lng: longitude });
-          
-          // FIX: Pass identification via URL parameters to prevent CORS/network blocks.
-          const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1&accept-language=en&email=contact@househub.in`;
-          
-          const response = await fetch(url);
-          
-          if (!response.ok) throw new Error(`Location lookup failed with status: ${response.status}`);
-          
-          const data = await response.json();
-          const addr = data.address || {};
-          
-          // PRIORITY SHIFT: Specifically prioritizing Town/City to capture Gopalapuram correctly.
-          const area = 
-            addr.town || 
-            addr.city || 
-            addr.municipality || 
-            addr.suburb || 
-            addr.village || 
-            addr.hamlet || 
-            addr.neighbourhood || 
-            addr.city_district ||
-            addr.state_district ||
-            'Unknown Area';
-
-          const state = addr.state || 'Andhra Pradesh';
-          const postcode = addr.postcode || '';
-          
-          // Construct full display name for the user
-          const displayName = area !== 'Unknown Area' ? `${area}, ${state}` : state;
-          const fullSearchTerm = postcode ? `${displayName} ${postcode}` : displayName;
-          
-          // Set state with the full identifying name
-          setLocationName(displayName);
-          setStatus('success');
-          
-          // Persist data safely
-          localStorage.setItem('detected_location', fullSearchTerm);
-          localStorage.setItem('detected_coords', JSON.stringify({ lat: latitude, lng: longitude }));
-          
-          // Dispatch custom event for real-time UI updates
-          window.dispatchEvent(new CustomEvent('location_detected', { 
-            detail: { name: fullSearchTerm, area: area } 
-          }));
-
-          if (isManual) {
-            toast({
-              title: "Location Updated",
-              description: `Currently in: ${displayName}`,
-            });
-          }
-        } catch (e) {
-          console.error("Nominatim Reverse Geocoding Error:", e);
-          setStatus('error');
-          setLocationName('Lookup Failed');
-        }
+      (position) => {
+        reverseGeocode(position.coords.latitude, position.coords.longitude, isManual);
       },
       (error) => {
-        console.warn("Geolocation API Error:", error);
-        if (error.code === error.PERMISSION_DENIED) {
+        // Tier 2 Fallback: If High Accuracy times out or lacks hardware support, fallback to cell/IP towers immediately
+        if (error.code === error.TIMEOUT || error.code === error.POSITION_UNAVAILABLE) {
+          console.warn("High accuracy timed out or unavailable. Falling back to fast network estimation...");
+          
+          navigator.geolocation.getCurrentPosition(
+            (fallbackPosition) => {
+              reverseGeocode(fallbackPosition.coords.latitude, fallbackPosition.coords.longitude, isManual);
+            },
+            (fallbackError) => {
+              console.error("All Geolocation pathways exhausted:", fallbackError);
+              setStatus('error');
+              setLocationName(fallbackError.code === fallbackError.PERMISSION_DENIED ? 'Access Denied' : 'GPS Timeout');
+            },
+            { enableHighAccuracy: false, timeout: 15000, maximumAge: 10000 }
+          );
+        } else if (error.code === error.PERMISSION_DENIED) {
           setStatus('denied');
           setLocationName('Access Denied');
         } else {
@@ -109,11 +118,10 @@ export function CurrentLocation() {
           setLocationName('GPS Unavailable');
         }
       },
-      options
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
     );
-  }, [toast]);
+  }, [reverseGeocode]);
 
-  // Handle initialization and cached values
   useEffect(() => {
     if (hasCheckedRef.current) return;
     hasCheckedRef.current = true;
@@ -123,10 +131,8 @@ export function CurrentLocation() {
 
     if (cachedLocation && cachedCoords) {
       try {
-        const parts = cachedLocation.split(' ');
-        // Show town + state for the badge
-        const shortName = cachedLocation.includes(',') ? cachedLocation.split(',').slice(0, 2).join(',') : cachedLocation;
-        setLocationName(shortName);
+        const parts = cachedLocation.split(',');
+        setLocationName(parts[0] || cachedLocation);
         setCoords(JSON.parse(cachedCoords));
         setStatus('success');
       } catch (err) {
