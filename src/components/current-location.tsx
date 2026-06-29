@@ -33,9 +33,9 @@ export function CurrentLocation() {
     }
 
     const options = {
-      timeout: 12000,          // Handle slower mobile networks
+      timeout: 15000,          // Handle slower mobile networks in regional areas
       enableHighAccuracy: true,
-      maximumAge: 5000         // Allow a 5-second cached position to reduce load
+      maximumAge: 5000         // Allow a 5-second cached position
     };
 
     navigator.geolocation.getCurrentPosition(
@@ -44,8 +44,7 @@ export function CurrentLocation() {
           const { latitude, longitude } = position.coords;
           setCoords({ lat: latitude, lng: longitude });
           
-          // FIX: Pass identification via URL parameters ('accept-language' and 'email') 
-          // instead of the forbidden 'User-Agent' header to prevent browser CORS/network blocks.
+          // FIX: Pass identification via URL parameters to prevent CORS/network blocks.
           const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1&accept-language=en&email=contact@househub.in`;
           
           const response = await fetch(url);
@@ -55,11 +54,10 @@ export function CurrentLocation() {
           const data = await response.json();
           const addr = data.address || {};
           
-          // PRIORITY SHIFT: Looks for Town/City/Municipality first.
-          // This ensures that Gopalapuram (Town) is preferred over Pedda Marru (Village)
+          // PRIORITY SHIFT: Specifically prioritizing Town/City to capture Gopalapuram correctly.
           const area = 
-            addr.city || 
             addr.town || 
+            addr.city || 
             addr.municipality || 
             addr.suburb || 
             addr.village || 
@@ -72,18 +70,19 @@ export function CurrentLocation() {
           const state = addr.state || 'Andhra Pradesh';
           const postcode = addr.postcode || '';
           
+          // Construct full display name for the user
           const displayName = area !== 'Unknown Area' ? `${area}, ${state}` : state;
           const fullSearchTerm = postcode ? `${displayName} ${postcode}` : displayName;
           
-          // Show just the town part on the badge for a cleaner look
-          setLocationName(area !== 'Unknown Area' ? area : displayName);
+          // Set state with the full identifying name
+          setLocationName(displayName);
           setStatus('success');
           
           // Persist data safely
           localStorage.setItem('detected_location', fullSearchTerm);
           localStorage.setItem('detected_coords', JSON.stringify({ lat: latitude, lng: longitude }));
           
-          // Dispatch custom event for real-time UI updates across other components like SearchFilters
+          // Dispatch custom event for real-time UI updates
           window.dispatchEvent(new CustomEvent('location_detected', { 
             detail: { name: fullSearchTerm, area: area } 
           }));
@@ -91,7 +90,7 @@ export function CurrentLocation() {
           if (isManual) {
             toast({
               title: "Location Updated",
-              description: `Currently in: ${area}`,
+              description: `Currently in: ${displayName}`,
             });
           }
         } catch (e) {
@@ -105,9 +104,6 @@ export function CurrentLocation() {
         if (error.code === error.PERMISSION_DENIED) {
           setStatus('denied');
           setLocationName('Access Denied');
-        } else if (error.code === error.TIMEOUT) {
-          setStatus('error');
-          setLocationName('GPS Timeout');
         } else {
           setStatus('error');
           setLocationName('GPS Unavailable');
@@ -117,7 +113,7 @@ export function CurrentLocation() {
     );
   }, [toast]);
 
-  // Handle initialization and cached values gracefully
+  // Handle initialization and cached values
   useEffect(() => {
     if (hasCheckedRef.current) return;
     hasCheckedRef.current = true;
@@ -127,9 +123,10 @@ export function CurrentLocation() {
 
     if (cachedLocation && cachedCoords) {
       try {
-        // Use the primary town/area name for the display
-        const areaName = cachedLocation.split(',')[0];
-        setLocationName(areaName || cachedLocation);
+        const parts = cachedLocation.split(' ');
+        // Show town + state for the badge
+        const shortName = cachedLocation.includes(',') ? cachedLocation.split(',').slice(0, 2).join(',') : cachedLocation;
+        setLocationName(shortName);
         setCoords(JSON.parse(cachedCoords));
         setStatus('success');
       } catch (err) {
@@ -143,7 +140,7 @@ export function CurrentLocation() {
   const googleMapsUrl = coords ? `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}` : '#';
 
   return (
-    <div className="flex items-center gap-1 px-3 py-1.5 rounded-full border bg-background/50 shadow-sm text-xs font-bold max-w-[200px] overflow-hidden transition-all hover:bg-muted/50 hover:border-primary/50">
+    <div className="flex items-center gap-1 px-3 py-1.5 rounded-full border bg-background/50 shadow-sm text-xs font-bold max-w-[220px] overflow-hidden transition-all hover:bg-muted/50 hover:border-primary/50">
       <div className="flex items-center gap-1.5 truncate">
         {status === 'loading' ? (
           <Loader className="h-3.5 w-3.5 animate-spin text-primary shrink-0" />

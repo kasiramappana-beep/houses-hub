@@ -38,6 +38,7 @@ export function SearchFilters() {
     // Event listener for when the Header component finishes GPS lookup
     const handleLocationDetected = (e: Event) => {
       const { name } = (e as CustomEvent).detail;
+      // If we are actively waiting for a detection or the field is empty, update it
       if (isDetecting || !location) {
         setLocation(name);
         setIsDetecting(false);
@@ -59,29 +60,29 @@ export function SearchFilters() {
   const useMyLocation = () => {
     const detected = localStorage.getItem('detected_location');
     
-    // If we already have a valid name in cache, use it immediately
+    // If we already have a valid name in cache that isn't an error message, use it
     if (detected && !detected.includes('Detecting') && !detected.includes('Failed') && !detected.includes('Timeout')) {
       setLocation(detected);
       toast({
-        title: "Location found",
+        title: "Location detected",
         description: `Searching in ${detected.split(',')[0]}`,
       });
     } else {
-      // Otherwise, trigger the detection pulse and wait for the event
+      // Trigger the detection pulse and wait for the event
       setIsDetecting(true);
       toast({
         title: "Accessing GPS...",
-        description: "Looking for your location in Andhra Pradesh.",
+        description: "Finding your location in Andhra Pradesh.",
       });
 
-      // Fail-safe for UI timeout
+      // Fail-safe timeout
       setTimeout(() => {
         setIsDetecting(prev => {
           if (prev) {
             toast({
               variant: "destructive",
               title: "GPS Timeout",
-              description: "Could not retrieve precise location. Please type 'Gopalapuram' manually.",
+              description: "Could not retrieve your location. Please type manually.",
             });
             return false;
           }
