@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -47,10 +48,6 @@ export function Header() {
             <SheetContent side="left">
               <div className="flex flex-col gap-6 pt-6">
                 <Logo />
-                <div className="py-2 border-b">
-                  <p className="text-xs text-muted-foreground mb-2">My Location</p>
-                  <CurrentLocation />
-                </div>
                 <nav className="flex flex-col gap-4">
                   {navLinks.map((link) => (
                     <SheetClose key={link.href} asChild>
@@ -89,7 +86,7 @@ export function Header() {
             </Button>
         </nav>
         
-        <div className="flex items-center gap-3 ml-auto">
+        <div className="flex items-center gap-2 ml-auto">
           {/* Auth Section */}
           <div className="flex items-center gap-2">
             {!isUserLoading && user ? (
@@ -121,19 +118,19 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : !isUserLoading ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 sm:gap-2">
                 <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
                   <Link href="/login">Sign In</Link>
                 </Button>
-                <Button size="sm" asChild>
+                <Button size="sm" asChild className="h-8 px-3 text-xs sm:h-9 sm:px-4 sm:text-sm">
                   <Link href="/signup">Sign Up</Link>
                 </Button>
               </div>
             ) : null}
           </div>
 
-          {/* Location Section - Placed at the very top right corner */}
-          <div className="hidden sm:block">
+          {/* Location Section - Visible on all screens, top right corner */}
+          <div className="flex items-center">
             <CurrentLocation />
           </div>
         </div>
