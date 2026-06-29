@@ -68,8 +68,8 @@ export default function Home() {
     if (mounted && videoRef.current) {
       videoRef.current.muted = true;
       videoRef.current.play().catch((error) => {
-        console.error("Video Autoplay failed:", error);
-        setVideoError(true);
+        console.warn("Video Autoplay failed:", error);
+        // We don't immediately set error here, only if the source actually fails
       });
     }
   }, [mounted]);
@@ -91,22 +91,39 @@ export default function Home() {
     <div className="flex flex-col">
       {/* Hero Section with Video Background */}
       <section className="relative h-[80vh] w-full overflow-hidden text-white">
-        <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 z-0 bg-black">
           {!videoError ? (
             <video
               ref={videoRef}
-              src="https://assets.mixkit.co/videos/preview/mixkit-modern-apartment-complex-exterior-4432-large.mp4"
               muted={true}
               loop
               playsInline
               autoPlay
               className="h-full w-full object-cover transition-opacity duration-1000"
-              onError={() => setVideoError(true)}
-            />
+              onCanPlayThrough={() => console.log("Video source loaded")}
+              onError={(e) => {
+                console.error("Video loading error:", e);
+                setVideoError(true);
+              }}
+            >
+              <source 
+                src="https://assets.mixkit.co/videos/preview/mixkit-modern-apartment-complex-exterior-4432-large.mp4" 
+                type="video/mp4" 
+              />
+              {/* Fallback source in case first one fails */}
+              <source 
+                src="https://joy1.videvo.net/videvo_files/video/free/2021-04/large_watermarked/210329_06B_Residential_Area_4k_012_preview.mp4" 
+                type="video/mp4" 
+              />
+            </video>
           ) : (
-            <div className="h-full w-full bg-[url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=80')] bg-cover bg-center" />
+            <div 
+              className="h-full w-full bg-[url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=80&w=1920')] bg-cover bg-center" 
+              role="img" 
+              aria-label="Modern luxury home"
+            />
           )}
-          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute inset-0 bg-black/40" />
         </div>
 
         {/* Audio Toggle */}
@@ -125,7 +142,7 @@ export default function Home() {
         
         <div className="relative z-10 flex h-full flex-col items-center justify-center space-y-10 text-center px-4">
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-            <h1 className="font-headline text-6xl font-black md:text-9xl tracking-tighter uppercase drop-shadow-2xl">
+            <h1 className="font-headline text-6xl font-black md:text-8xl lg:text-9xl tracking-tighter uppercase drop-shadow-2xl leading-none">
               Find Your <span className="text-accent drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)]">Next Home</span>
             </h1>
             <p className="mx-auto max-w-3xl text-lg md:text-2xl text-gray-100 drop-shadow-lg font-medium tracking-wide">
