@@ -69,8 +69,8 @@ export default function Home() {
   useEffect(() => {
     if (mounted && videoRef.current) {
       videoRef.current.muted = true;
-      videoRef.current.play().catch((error) => {
-        console.warn("Video Autoplay failed:", error);
+      videoRef.current.play().catch(() => {
+        // Silent failure for autoplay
       });
     }
   }, [mounted]);
@@ -96,22 +96,17 @@ export default function Home() {
           {!videoError ? (
             <video
               ref={videoRef}
-              src={HERO_VIDEO_URL}
               muted={true}
               loop
               playsInline
               autoPlay
               className="h-full w-full object-cover transition-opacity duration-1000"
-              onError={(e) => {
-                // Access the actual structural error code from the video element source
-                const mediaError = e.currentTarget.error;
-                console.error("Video loading error details:", {
-                  code: mediaError?.code,
-                  message: mediaError?.message
-                });
+              onError={() => {
+                // Gracefully handle loading errors without crashing the UI
                 setVideoError(true);
               }}
             >
+              <source src={HERO_VIDEO_URL} type="video/mp4" />
               Your browser does not support the video tag.
             </video>
           ) : (
