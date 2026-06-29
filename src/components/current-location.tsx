@@ -11,6 +11,7 @@ type LocationStatus = 'loading' | 'success' | 'error' | 'denied' | 'idle';
 /**
  * Component to detect and display the user's current physical location.
  * Uses the browser Geolocation API and OpenStreetMap Nominatim for reverse geocoding.
+ * Refined to prioritize Town/City over Village to match regional identification in Andhra Pradesh.
  */
 export function CurrentLocation() {
   const [status, setStatus] = useState<LocationStatus>('idle');
@@ -40,10 +41,10 @@ export function CurrentLocation() {
           const { latitude, longitude } = position.coords;
           setCoords({ lat: latitude, lng: longitude });
           
-          // Using Nominatim for reverse geocoding. 
-          // We include 'addressdetails=1' to get specific fields like village/suburb.
+          // Using Nominatim for reverse geocoding.
+          // Zoom level 14-16 is often better for "Town" level detection than Zoom 18.
           const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1`,
             { headers: { 'Accept-Language': 'en' } }
           );
           
@@ -52,17 +53,17 @@ export function CurrentLocation() {
           const data = await response.json();
           const addr = data.address || {};
           
-          // We look for the most specific area name first.
-          // This ensures Gopalapuram is picked up correctly if detected.
+          // PRIORITY SHIFT: We look for Town/City/Municipality first.
+          // This prevents picking up a tiny hamlet like "Pedda Marru" if "Gopalapuram" is the Town.
           const area = 
+            addr.city || 
+            addr.town || 
+            addr.municipality || 
+            addr.suburb || 
             addr.village || 
             addr.hamlet || 
-            addr.suburb || 
-            addr.town || 
             addr.neighbourhood || 
             addr.city_district ||
-            addr.city || 
-            addr.municipality || 
             addr.state_district ||
             'Unknown Area';
 
@@ -75,11 +76,11 @@ export function CurrentLocation() {
           setLocationName(displayName);
           setStatus('success');
           
-          // Persist data for the SearchFilters component and other parts of the app
+          // Persist data for the SearchFilters component
           localStorage.setItem('detected_location', fullSearchTerm);
           localStorage.setItem('detected_coords', JSON.stringify({ lat: latitude, lng: longitude }));
           
-          // Dispatch a custom event so the Search bar can update immediately if it's listening
+          // Dispatch custom event for real-time UI updates
           window.dispatchEvent(new CustomEvent('location_detected', { 
             detail: { name: fullSearchTerm, area: area } 
           }));
@@ -87,7 +88,7 @@ export function CurrentLocation() {
           if (isManual) {
             toast({
               title: "Location Updated",
-              description: `You are in ${displayName}`,
+              description: `Detected area: ${displayName}`,
             });
           }
         } catch (e) {
@@ -111,7 +112,6 @@ export function CurrentLocation() {
   }, [toast]);
 
   useEffect(() => {
-    // Attempt automatic detection on mount
     fetchLocation();
   }, [fetchLocation]);
 
@@ -124,10 +124,8 @@ export function CurrentLocation() {
           <Loader className="h-3.5 w-3.5 animate-spin text-primary shrink-0" />
         ) : status === 'success' ? (
           <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-        ) : status === 'denied' ? (
-          <AlertTriangle className="h-3.5 w-3.5 text-orange-500 shrink-0" />
         ) : (
-          <AlertTriangle className="h-3.5 w-3.5 text-destructive shrink-0" />
+          <AlertTriangle className={cn("h-3.5 w-3.5 shrink-0", status === 'denied' ? "text-orange-500" : "text-destructive")} />
         )}
         <span className="truncate whitespace-nowrap" title={locationName}>
           {locationName}

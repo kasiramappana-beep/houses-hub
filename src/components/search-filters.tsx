@@ -19,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 
 /**
  * Search and Filter component for the homepage.
- * Includes integrated GPS location detection support.
+ * Includes integrated GPS location detection support with persistent state.
  */
 export function SearchFilters() {
   const router = useRouter();
@@ -40,7 +40,7 @@ export function SearchFilters() {
     // Reactive listener for background location detection events
     const handleLocationDetected = (e: Event) => {
       const { name } = (e as CustomEvent).detail;
-      // If we were waiting for detection or the field is empty, update it
+      // We update the field if the user is explicitly waiting or it's currently empty
       if (isDetecting || !location) {
         setLocation(name);
         setIsDetecting(false);
@@ -60,37 +60,36 @@ export function SearchFilters() {
   }, [location, selectedTypes, router]);
 
   const useMyLocation = () => {
-    // First, check if we already have a reasonably fresh location in storage
+    // Check for cached location first
     const detected = localStorage.getItem('detected_location');
     
     if (detected && !detected.includes('Detecting') && !detected.includes('Failed')) {
       setLocation(detected);
       toast({
-        title: "Location detected",
+        title: "Location filled",
         description: `Searching in ${detected}`,
       });
     } else {
-      // If not, signal that we are waiting for the background detector
       setIsDetecting(true);
       toast({
         title: "Accessing GPS...",
         description: "Looking for your location in Andhra Pradesh.",
       });
 
-      // Simple fallback if the background detector takes too long (10s)
+      // Timeout fallback for GPS
       setTimeout(() => {
         setIsDetecting(prev => {
           if (prev) {
             toast({
               variant: "destructive",
               title: "Location Timeout",
-              description: "Could not retrieve GPS data. Please enter address manually.",
+              description: "Could not retrieve precise GPS data. Please type manually.",
             });
             return false;
           }
           return prev;
         });
-      }, 10000);
+      }, 12000);
     }
   };
 
