@@ -21,7 +21,7 @@ import {
   ConfirmationResult,
 } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Loader } from 'lucide-react';
 
 const signupSchema = z.object({
@@ -31,7 +31,7 @@ const signupSchema = z.object({
 });
 
 const phoneSchema = z.object({
-  phone: z.string().regex(/^\+91[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian phone number with country code +91.'),
+  phone: z.string().regex(/^\+91[6-9]\d{9}$/, 'Enter +91 followed by your 10-digit number.'),
 });
 
 const codeSchema = z.object({
@@ -48,6 +48,7 @@ export default function SignupPage() {
   const [isPhoneLoading, setIsPhoneLoading] = useState(false);
   const [authMethod, setAuthMethod] = useState<'email' | 'phone' | 'entercode'>('email');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  const recaptchaVerifier = useRef<RecaptchaVerifier | null>(null);
 
   const auth = useAuth();
   const firestore = useFirestore();
@@ -55,11 +56,22 @@ export default function SignupPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (auth && !(window as any).recaptchaVerifier) {
-      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        size: 'invisible',
-      });
+    if (auth && !recaptchaVerifier.current) {
+      try {
+        recaptchaVerifier.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
+          size: 'invisible',
+        });
+      } catch (error) {
+        console.error("reCAPTCHA initialization failed:", error);
+      }
     }
+    
+    return () => {
+      if (recaptchaVerifier.current) {
+        recaptchaVerifier.current.clear();
+        recaptchaVerifier.current = null;
+      }
+    };
   }, [auth]);
 
   const emailForm = useForm<SignupFormValues>({
@@ -131,25 +143,40 @@ export default function SignupPage() {
   };
 
   const onPhoneSubmit = async (data: PhoneFormValues) => {
-    if (!auth) return;
+    if (!auth || !recaptchaVerifier.current) {
+      toast({
+        variant: 'destructive',
+        title: 'Initialization Error',
+        description: 'Authentication system is loading. Please try again.',
+      });
+      return;
+    }
+    
     setIsPhoneLoading(true);
     try {
-      const verifier = (window as any).recaptchaVerifier;
+      const verifier = recaptchaVerifier.current;
       const result = await signInWithPhoneNumber(auth, data.phone, verifier);
       setConfirmationResult(result);
       setAuthMethod('entercode');
       toast({ title: 'Verification Code Sent', description: `A code has been sent to ${data.phone}.` });
     } catch (error: any) {
+      console.error("Phone Signup Error:", error);
       if (error.code === "auth/operation-not-allowed") {
         toast({
-          title: "Enable Phone Auth in Firebase",
-          description: "Go to Firebase → Authentication → Sign-in method → Enable Phone.",
+          title: "Enable Phone Auth",
+          description: "Please enable Phone sign-in in your Firebase Console.",
+          variant: "destructive",
+        });
+      } else if (error.code === "auth/unauthorized-domain") {
+        toast({
+          title: "Domain Error",
+          description: "This domain is not authorized for phone auth in Firebase.",
           variant: "destructive",
         });
       } else {
         toast({
           variant: 'destructive',
-          title: 'Phone Sign-In Failed',
+          title: 'OTP Request Failed',
           description: error.message || 'Could not send verification code.',
         });
       }
@@ -170,7 +197,7 @@ export default function SignupPage() {
       toast({
         variant: 'destructive',
         title: 'Verification Failed',
-        description: error.message || 'The code is invalid. Please try again.',
+        description: 'The code is invalid. Please try again.',
       });
     } finally {
       setIsPhoneLoading(false);
@@ -287,6 +314,14 @@ export default function SignupPage() {
                 <Button type="submit" className="w-full" disabled={isPhoneLoading}>
                   {isPhoneLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
                   Verify and Create Account
+                </Button>
+                <Button 
+                  variant="link" 
+                  type="button" 
+                  className="w-full" 
+                  onClick={() => setAuthMethod('phone')}
+                >
+                  Change Phone Number
                 </Button>
               </form>
             </Form>

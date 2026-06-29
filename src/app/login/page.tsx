@@ -20,7 +20,7 @@ import {
   signInWithPhoneNumber,
   ConfirmationResult,
 } from 'firebase/auth';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Loader } from 'lucide-react';
 
 const loginSchema = z.object({
@@ -29,7 +29,7 @@ const loginSchema = z.object({
 });
 
 const phoneSchema = z.object({
-  phone: z.string().regex(/^\+91[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian phone number with country code +91.'),
+  phone: z.string().regex(/^\+91[6-9]\d{9}$/, 'Enter +91 followed by your 10-digit number.'),
 });
 
 const codeSchema = z.object({
@@ -46,17 +46,32 @@ export default function LoginPage() {
   const [isPhoneLoading, setIsPhoneLoading] = useState(false);
   const [authMethod, setAuthMethod] = useState<'email' | 'phone' | 'entercode'>('email');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  const recaptchaVerifier = useRef<RecaptchaVerifier | null>(null);
 
   const auth = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
   useEffect(() => {
-    if (auth && !(window as any).recaptchaVerifier) {
-      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        size: 'invisible',
-      });
+    if (auth && !recaptchaVerifier.current) {
+      try {
+        recaptchaVerifier.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
+          size: 'invisible',
+          callback: () => {
+            // reCAPTCHA solved
+          }
+        });
+      } catch (error) {
+        console.error("reCAPTCHA initialization failed:", error);
+      }
     }
+    
+    return () => {
+      if (recaptchaVerifier.current) {
+        recaptchaVerifier.current.clear();
+        recaptchaVerifier.current = null;
+      }
+    };
   }, [auth]);
 
 
@@ -113,26 +128,41 @@ export default function LoginPage() {
   };
   
   const onPhoneSubmit = async (data: PhoneFormValues) => {
-    if (!auth) return;
+    if (!auth || !recaptchaVerifier.current) {
+      toast({
+        variant: 'destructive',
+        title: 'Initialization Error',
+        description: 'Authentication system is still loading. Please refresh.',
+      });
+      return;
+    }
+    
     setIsPhoneLoading(true);
     try {
-      const verifier = (window as any).recaptchaVerifier;
+      const verifier = recaptchaVerifier.current;
       const result = await signInWithPhoneNumber(auth, data.phone, verifier);
       setConfirmationResult(result);
       setAuthMethod('entercode');
       toast({ title: 'Verification Code Sent', description: `A code has been sent to ${data.phone}.` });
     } catch (error: any) {
+      console.error("Phone Auth Error:", error);
       if (error.code === "auth/operation-not-allowed") {
         toast({
-          title: "Enable Phone Auth in Firebase",
-          description: "Go to Firebase → Authentication → Sign-in method → Enable Phone.",
+          title: "Action Required",
+          description: "Phone Auth is not enabled in Firebase Console.",
+          variant: "destructive",
+        });
+      } else if (error.code === "auth/unauthorized-domain") {
+        toast({
+          title: "Domain Not Authorized",
+          description: "This domain must be added to Authorized Domains in Firebase.",
           variant: "destructive",
         });
       } else {
         toast({
           variant: 'destructive',
-          title: 'Phone Sign-In Failed',
-          description: error.message || 'Could not send verification code. Please try again.',
+          title: 'Failed to send OTP',
+          description: error.message || 'Please check the number and try again.',
         });
       }
     } finally {
@@ -151,7 +181,7 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: 'Verification Failed',
-        description: error.message || 'The code is invalid. Please try again.',
+        description: 'The code is invalid. Please check and try again.',
       });
     } finally {
       setIsPhoneLoading(false);
@@ -208,7 +238,7 @@ export default function LoginPage() {
           {authMethod === 'phone' && (
             <Form {...phoneForm}>
               <form onSubmit={phoneForm.handleSubmit(onPhoneSubmit)} className="space-y-4">
-                 <CardDescription>Enter your phone number to receive a verification code.</CardDescription>
+                 <CardDescription>Enter your phone number to receive a verification code via SMS.</CardDescription>
                 <FormField
                   control={phoneForm.control}
                   name="phone"
@@ -251,6 +281,14 @@ export default function LoginPage() {
                   {isPhoneLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
                   Verify & Sign In
                 </Button>
+                <Button 
+                  variant="link" 
+                  type="button" 
+                  className="w-full" 
+                  onClick={() => setAuthMethod('phone')}
+                >
+                  Change Phone Number
+                </Button>
               </form>
             </Form>
           )}
@@ -276,6 +314,7 @@ export default function LoginPage() {
           </div>
         </CardContent>
       </Card>
+      {/* Container for invisible reCAPTCHA */}
       <div id="recaptcha-container"></div>
     </div>
   );
