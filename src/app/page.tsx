@@ -11,6 +11,8 @@ import { Loader, Volume2, VolumeX } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import type { Property } from '@/lib/types';
 
+const HERO_VIDEO_URL = "https://assets.mixkit.co/videos/preview/mixkit-selecting-a-location-on-a-map-41724-large.mp4";
+
 export default function Home() {
   const searchParams = useSearchParams();
   const firestore = useFirestore();
@@ -94,24 +96,23 @@ export default function Home() {
           {!videoError ? (
             <video
               ref={videoRef}
+              src={HERO_VIDEO_URL}
               muted={true}
               loop
               playsInline
               autoPlay
               className="h-full w-full object-cover transition-opacity duration-1000"
               onError={(e) => {
-                console.error("Video loading error:", e);
+                // Access the actual structural error code from the video element source
+                const mediaError = e.currentTarget.error;
+                console.error("Video loading error details:", {
+                  code: mediaError?.code,
+                  message: mediaError?.message
+                });
                 setVideoError(true);
               }}
             >
-              <source 
-                src="https://assets.mixkit.co/videos/preview/mixkit-modern-apartment-complex-exterior-4432-large.mp4" 
-                type="video/mp4" 
-              />
-              <source 
-                src="https://joy1.videvo.net/videvo_files/video/free/2021-04/large_watermarked/210329_06B_Residential_Area_4k_012_preview.mp4" 
-                type="video/mp4" 
-              />
+              Your browser does not support the video tag.
             </video>
           ) : (
             <div 
