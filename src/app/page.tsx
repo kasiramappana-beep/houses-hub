@@ -69,7 +69,6 @@ export default function Home() {
       videoRef.current.muted = true;
       videoRef.current.play().catch((error) => {
         console.warn("Video Autoplay failed:", error);
-        // We don't immediately set error here, only if the source actually fails
       });
     }
   }, [mounted]);
@@ -100,7 +99,6 @@ export default function Home() {
               playsInline
               autoPlay
               className="h-full w-full object-cover transition-opacity duration-1000"
-              onCanPlayThrough={() => console.log("Video source loaded")}
               onError={(e) => {
                 console.error("Video loading error:", e);
                 setVideoError(true);
@@ -110,7 +108,6 @@ export default function Home() {
                 src="https://assets.mixkit.co/videos/preview/mixkit-modern-apartment-complex-exterior-4432-large.mp4" 
                 type="video/mp4" 
               />
-              {/* Fallback source in case first one fails */}
               <source 
                 src="https://joy1.videvo.net/videvo_files/video/free/2021-04/large_watermarked/210329_06B_Residential_Area_4k_012_preview.mp4" 
                 type="video/mp4" 
@@ -140,16 +137,16 @@ export default function Home() {
           </div>
         )}
         
-        <div className="relative z-10 flex h-full flex-col items-center justify-center space-y-10 text-center px-4">
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-            <h1 className="font-headline text-6xl font-black md:text-8xl lg:text-9xl tracking-tighter uppercase drop-shadow-2xl leading-none">
-              Find Your <span className="text-accent drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)]">Next Home</span>
+        <div className="relative z-10 flex h-full flex-col items-center justify-center space-y-8 text-center px-4">
+          <div className="space-y-4 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+            <h1 className="font-headline text-4xl font-black md:text-5xl lg:text-6xl tracking-tight uppercase drop-shadow-xl leading-tight">
+              Find Your <span className="text-accent drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">Next Home</span>
             </h1>
-            <p className="mx-auto max-w-3xl text-lg md:text-2xl text-gray-100 drop-shadow-lg font-medium tracking-wide">
+            <p className="mx-auto max-w-2xl text-base md:text-lg text-gray-100 drop-shadow-md font-medium tracking-normal">
               DISCOVER PREMIUM PROPERTIES ACROSS ANDHRA PRADESH
             </p>
           </div>
-          <div className="w-full max-w-5xl mt-4 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
+          <div className="w-full max-w-5xl mt-2 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
             <SearchFilters />
           </div>
         </div>
