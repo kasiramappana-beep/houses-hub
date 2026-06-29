@@ -1,4 +1,3 @@
-
 'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -7,10 +6,11 @@ import { Menu, LogOut, User } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { CurrentLocation } from '@/components/current-location';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { cn } from '@/lib/utils';
 
 const navLinks = [
   { href: '/#buy', label: 'Buy' },
@@ -22,12 +22,20 @@ export function Header() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleSignOut = async () => {
     if (auth) {
       await signOut(auth);
       router.push('/');
     }
+  };
+
+  const isLinkActive = (href: string) => {
+    if (href.startsWith('/#')) {
+      return pathname === '/';
+    }
+    return pathname === href;
   };
 
   return (
@@ -53,7 +61,10 @@ export function Header() {
                     <SheetClose key={link.href} asChild>
                       <Link
                         href={link.href}
-                        className="text-lg font-medium text-muted-foreground hover:text-foreground"
+                        className={cn(
+                          "text-lg font-medium transition-colors hover:text-foreground",
+                          isLinkActive(link.href) ? "text-accent" : "text-muted-foreground"
+                        )}
                       >
                         {link.label}
                       </Link>
@@ -61,7 +72,15 @@ export function Header() {
                   ))}
                   {!isUserLoading && user && (
                      <SheetClose asChild>
-                       <Link href="/profile" className="text-lg font-medium text-muted-foreground hover:text-foreground">My Profile</Link>
+                       <Link 
+                         href="/profile" 
+                         className={cn(
+                           "text-lg font-medium transition-colors hover:text-foreground",
+                           pathname === '/profile' ? "text-accent" : "text-muted-foreground"
+                         )}
+                       >
+                         My Profile
+                       </Link>
                      </SheetClose>
                   )}
                 </nav>
@@ -75,13 +94,28 @@ export function Header() {
         </div>
         
         <nav className="hidden items-center gap-2 text-sm md:flex">
-            <Button variant="ghost" asChild size="sm">
+            <Button 
+              variant="ghost" 
+              asChild 
+              size="sm"
+              className={cn(isLinkActive('/#buy') && "bg-accent/10 text-accent font-bold")}
+            >
                 <Link href="/#buy">Buy</Link>
             </Button>
-            <Button variant="ghost" asChild size="sm">
+            <Button 
+              variant="ghost" 
+              asChild 
+              size="sm"
+              className={cn(isLinkActive('/rent') && "bg-accent/10 text-accent font-bold")}
+            >
                 <Link href="/rent">Rent</Link>
             </Button>
-            <Button variant="ghost" size="sm" asChild>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              asChild
+              className={cn(isLinkActive('/properties/new') && "bg-accent/10 text-accent font-bold")}
+            >
               <Link href="/properties/new">Sell</Link>
             </Button>
         </nav>
