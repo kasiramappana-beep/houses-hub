@@ -1,19 +1,21 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useRef, useEffect, useState } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { PropertyCard } from '@/components/property-card';
 import { SearchFilters } from '@/components/search-filters';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Loader } from 'lucide-react';
+import { Loader, Volume2, VolumeX } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import type { Property } from '@/lib/types';
 
 export default function Home() {
   const searchParams = useSearchParams();
   const firestore = useFirestore();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isMuted, setIsMuted] = useState(true);
 
   const locationFilter = searchParams.get('location')?.toLowerCase() || '';
   const typesFilter = searchParams.get('types')?.split(',') || [];
@@ -55,6 +57,28 @@ export default function Home() {
     ? filteredProperties 
     : filteredProperties.slice(0, 6);
 
+  // Attempt to autoplay with audio, fallback to muted if blocked
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.play().catch(() => {
+        // Autoplay with sound is usually blocked by browsers
+        setIsMuted(true);
+      });
+    }
+  }, []);
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      const nextMutedState = !isMuted;
+      videoRef.current.muted = nextMutedState;
+      setIsMuted(nextMutedState);
+      // Ensure it's playing if we unmute
+      if (!nextMutedState) {
+        videoRef.current.play().catch(() => {});
+      }
+    }
+  };
+
   if (isRentalsLoading || isSalesLoading) {
     return (
       <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
@@ -65,18 +89,32 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-      {/* Hero Section with Video Background */}
+      {/* Hero Section with Video Background and Audio */}
       <section className="relative h-[70vh] w-full overflow-hidden text-white">
         <div className="absolute inset-0 z-0">
           <video
+            ref={videoRef}
             src="https://assets.mixkit.co/videos/preview/mixkit-selecting-a-location-on-a-map-41724-large.mp4"
-            muted
+            muted={isMuted}
             loop
             playsInline
             autoPlay
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-black/50" />
+        </div>
+
+        {/* Audio Toggle Button */}
+        <div className="absolute bottom-6 right-6 z-20">
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-12 w-12 rounded-full border-white/20 bg-black/30 backdrop-blur-sm text-white hover:bg-black/50 hover:border-white/40 transition-all"
+            onClick={toggleMute}
+            title={isMuted ? "Unmute Video" : "Mute Video"}
+          >
+            {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
+          </Button>
         </div>
         
         <div className="relative z-10 flex h-full flex-col items-center justify-center space-y-6 text-center">
