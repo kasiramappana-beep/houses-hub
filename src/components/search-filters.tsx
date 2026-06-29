@@ -2,7 +2,7 @@
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, SlidersHorizontal, MapPin, IndianRupee, Building2 } from 'lucide-react';
+import { Search, SlidersHorizontal, MapPin, IndianRupee, Building2, LocateFixed } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +38,21 @@ export function SearchFilters() {
     router.push(`/?${params.toString()}`);
   };
 
+  const useMyLocation = () => {
+    const detected = localStorage.getItem('detected_location');
+    if (detected) {
+      setLocation(detected);
+    } else {
+      // If not in storage, it's likely still detecting. We can try to get it again but 
+      // for this prototype, using the stored value is reliable enough.
+      setLocation('Detecting location...');
+      setTimeout(() => {
+        const retry = localStorage.getItem('detected_location');
+        if (retry) setLocation(retry);
+      }, 2000);
+    }
+  };
+
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       handleSearch();
@@ -52,19 +67,28 @@ export function SearchFilters() {
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Enter location, city, or pin code (e.g. 400001)"
-              className="pl-10"
+              placeholder="Location, city, or pin code (e.g. 400001)"
+              className="pl-10 pr-10"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               onKeyDown={handleKeyPress}
             />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-primary"
+              onClick={useMyLocation}
+              title="Use my current location"
+            >
+              <LocateFixed className="h-4 w-4" />
+            </Button>
           </div>
           <div className="flex w-full gap-2 md:w-auto">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="w-full flex-1 md:w-auto">
                   <SlidersHorizontal className="mr-2 h-4 w-4" />
-                  More Filters
+                  Filters
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-64 p-4" align="end">
