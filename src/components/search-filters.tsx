@@ -2,7 +2,7 @@
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, SlidersHorizontal, MapPin, IndianRupee, Building2, LocateFixed } from 'lucide-react';
+import { Search, SlidersHorizontal, MapPin, IndianRupee, Building2, LocateFixed, Loader } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,20 +15,38 @@ import { Slider } from '@/components/ui/slider';
 import { propertyTypes } from '@/lib/data-options';
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 export function SearchFilters() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { toast } = useToast();
   
   const [location, setLocation] = useState(searchParams.get('location') || '');
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [isDetecting, setIsDetecting] = useState(false);
 
   useEffect(() => {
     const types = searchParams.get('types');
     if (types) {
       setSelectedTypes(types.split(','));
     }
-  }, [searchParams]);
+
+    // Listener for real-time location detection from the header component
+    const handleLocationDetected = (e: any) => {
+      if (isDetecting) {
+        setLocation(e.detail);
+        setIsDetecting(false);
+        toast({
+          title: "Location Updated",
+          description: `Found: ${e.detail}`,
+        });
+      }
+    };
+
+    window.addEventListener('location_detected', handleLocationDetected);
+    return () => window.removeEventListener('location_detected', handleLocationDetected);
+  }, [searchParams, isDetecting, toast]);
 
   const handleSearch = () => {
     const params = new URLSearchParams();
@@ -40,15 +58,27 @@ export function SearchFilters() {
 
   const useMyLocation = () => {
     const detected = localStorage.getItem('detected_location');
-    if (detected) {
+    if (detected && detected !== 'Detecting...' && detected !== 'Lookup Failed') {
       setLocation(detected);
+      toast({
+        title: "Location detected",
+        description: `Searching in ${detected}`,
+      });
     } else {
+      setIsDetecting(true);
       setLocation('Detecting location...');
-      // Give the background detection 2 seconds to finish if it's the first run
+      // Fallback timeout
       setTimeout(() => {
-        const retry = localStorage.getItem('detected_location');
-        if (retry) setLocation(retry);
-      }, 2000);
+        setIsDetecting(false);
+        if (location === 'Detecting location...') {
+            setLocation(searchParams.get('location') || '');
+            toast({
+                variant: "destructive",
+                title: "Location timeout",
+                description: "Could not detect location. Please type it manually.",
+            });
+        }
+      }, 8000);
     }
   };
 
@@ -71,15 +101,17 @@ export function SearchFilters() {
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               onKeyDown={handleKeyPress}
+              disabled={isDetecting}
             />
             <Button
               variant="ghost"
               size="icon"
               className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-primary"
               onClick={useMyLocation}
+              disabled={isDetecting}
               title="Use my current location"
             >
-              <LocateFixed className="h-4 w-4" />
+              {isDetecting ? <Loader className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
             </Button>
           </div>
           <div className="flex w-full gap-2 md:w-auto">
@@ -124,6 +156,7 @@ export function SearchFilters() {
             <Button 
               onClick={handleSearch}
               className="w-full md:w-auto bg-accent hover:bg-accent/90 text-accent-foreground"
+              disabled={isDetecting}
             >
               <Search className="mr-2 h-4 w-4" />
               Search

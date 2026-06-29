@@ -16,6 +16,8 @@ export function CurrentLocation() {
 
   const fetchLocation = useCallback(() => {
     setStatus('loading');
+    setLocationName('Detecting...');
+
     if (!navigator.geolocation) {
       setStatus('error');
       setLocationName('Not Supported');
@@ -34,37 +36,46 @@ export function CurrentLocation() {
           
           const data = await response.json();
           const addr = data.address;
-          const city = addr.city || addr.town || addr.village || addr.suburb || addr.district;
+          
+          // Thorough check for administrative levels to catch towns/villages like Gopalapuram
+          const city = addr.city || addr.town || addr.village || addr.suburb || addr.hamlet || addr.district;
           const state = addr.state;
+          const postcode = addr.postcode;
           
           const displayName = city ? (state ? `${city}, ${state}` : city) : data.display_name.split(',')[0];
+          const fullSearchTerm = postcode ? `${displayName} ${postcode}` : displayName;
           
           setLocationName(displayName);
           setStatus('success');
           
           // Store for search filters to use
-          localStorage.setItem('detected_location', displayName);
+          localStorage.setItem('detected_location', fullSearchTerm);
+          // Dispatch custom event to notify search filters immediately
+          window.dispatchEvent(new CustomEvent('location_detected', { detail: fullSearchTerm }));
         } catch (e) {
+          console.error("Location lookup error:", e);
           setStatus('error');
           setLocationName('Lookup Failed');
         }
       },
       (error) => {
+        console.warn("Geolocation error:", error);
         setStatus(error.code === error.PERMISSION_DENIED ? 'denied' : 'error');
         setLocationName(error.code === error.PERMISSION_DENIED ? 'Access Denied' : 'Unavailable');
       },
-      { timeout: 10000 }
+      { timeout: 10000, enableHighAccuracy: true }
     );
   }, []);
 
   useEffect(() => {
+    // Initial fetch
     fetchLocation();
   }, [fetchLocation]);
 
   const googleMapsUrl = coords ? `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}` : '#';
 
   return (
-    <div className="flex items-center gap-1 px-2 py-1 rounded-full border bg-muted/30 text-xs font-medium max-w-[200px] overflow-hidden">
+    <div className="flex items-center gap-1 px-2 py-1 rounded-full border bg-muted/30 text-xs font-medium max-w-[220px] overflow-hidden">
       <div className="flex items-center gap-1.5 truncate">
         {status === 'loading' ? (
           <Loader className="h-3 w-3 animate-spin text-primary" />
@@ -73,7 +84,7 @@ export function CurrentLocation() {
         ) : (
           <AlertTriangle className="h-3 w-3 text-destructive shrink-0" />
         )}
-        <span className="truncate whitespace-nowrap">{locationName}</span>
+        <span className="truncate whitespace-nowrap" title={locationName}>{locationName}</span>
       </div>
       
       <div className="flex items-center gap-0.5 border-l ml-1 pl-1">
