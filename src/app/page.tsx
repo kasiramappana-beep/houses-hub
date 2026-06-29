@@ -1,13 +1,12 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { PropertyCard } from '@/components/property-card';
 import { SearchFilters } from '@/components/search-filters';
 import { Button } from '@/components/ui/button';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-import Image from 'next/image';
+import { AutoScrollingFeatures } from '@/components/auto-scrolling-features';
 import Link from 'next/link';
 import { Loader } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -19,22 +18,6 @@ export default function Home() {
 
   const locationFilter = searchParams.get('location')?.toLowerCase() || '';
   const typesFilter = searchParams.get('types')?.split(',') || [];
-
-  // Hero Slider State
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const heroImages = useMemo(() => [
-    PlaceHolderImages.find(p => p.id === 'hero'),
-    PlaceHolderImages.find(p => p.id === 'property-2-main'),
-    PlaceHolderImages.find(p => p.id === 'property-4-main'),
-  ].filter(Boolean), []);
-
-  useEffect(() => {
-    if (heroImages.length === 0) return;
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % heroImages.length);
-    }, 5000); // Change image every 5 seconds
-    return () => clearInterval(interval);
-  }, [heroImages.length]);
 
   const rentalQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -83,34 +66,25 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-      {/* Dynamic Hero Section */}
-      <section className="relative h-[60vh] w-full overflow-hidden text-white">
-        {heroImages.map((image, index) => (
-          <div
-            key={image?.id || index}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              index === currentImageIndex ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            {image && (
-              <Image
-                src={image.imageUrl}
-                alt={image.description}
-                data-ai-hint={image.imageHint}
-                fill
-                className="object-cover"
-                priority={index === 0}
-              />
-            )}
-            <div className="absolute inset-0 bg-black/40" />
-          </div>
-        ))}
+      {/* Hero Section with Video Background */}
+      <section className="relative h-[70vh] w-full overflow-hidden text-white">
+        <div className="absolute inset-0 z-0">
+          <video
+            src="https://assets.mixkit.co/videos/preview/mixkit-selecting-a-location-on-a-map-41724-large.mp4"
+            muted
+            loop
+            playsInline
+            autoPlay
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/50" />
+        </div>
         
         <div className="relative z-10 flex h-full flex-col items-center justify-center space-y-6 text-center">
-          <h1 className="font-headline text-5xl font-bold md:text-7xl drop-shadow-lg">
+          <h1 className="font-headline text-5xl font-bold md:text-7xl drop-shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-1000">
             Find Your Next Home
           </h1>
-          <p className="max-w-2xl text-lg md:text-2xl text-gray-100 drop-shadow-md">
+          <p className="max-w-2xl text-lg md:text-2xl text-gray-100 drop-shadow-md animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200">
             Discover the perfect place in Andhra Pradesh.
           </p>
           <div className="w-full max-w-4xl px-4 mt-8">
@@ -118,6 +92,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Feature Section provided by user */}
+      <AutoScrollingFeatures />
 
       <section className="container mx-auto px-4 py-12 md:py-16">
         <div className="mb-8 flex items-center justify-between">
