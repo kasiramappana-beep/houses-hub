@@ -8,13 +8,17 @@ import { Button } from '@/components/ui/button';
 
 type LocationStatus = 'loading' | 'success' | 'error' | 'denied' | 'idle';
 
+/**
+ * Component to detect and display the user's current physical location.
+ * Uses the browser Geolocation API and OpenStreetMap Nominatim for reverse geocoding.
+ */
 export function CurrentLocation() {
   const [status, setStatus] = useState<LocationStatus>('idle');
   const [locationName, setLocationName] = useState<string>('Detect Location');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const { toast } = useToast();
 
-  const fetchLocation = useCallback((isManual = false) => {
+  const fetchLocation = useCallback(async (isManual = false) => {
     setStatus('loading');
     setLocationName('Detecting...');
 
@@ -25,7 +29,7 @@ export function CurrentLocation() {
     }
 
     const options = {
-      timeout: 15000,
+      timeout: 10000,
       enableHighAccuracy: true,
       maximumAge: 0
     };
@@ -36,25 +40,28 @@ export function CurrentLocation() {
           const { latitude, longitude } = position.coords;
           setCoords({ lat: latitude, lng: longitude });
           
-          // Using Nominatim for reverse geocoding
+          // Using Nominatim for reverse geocoding. 
+          // We include 'addressdetails=1' to get specific fields like village/suburb.
           const response = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
             { headers: { 'Accept-Language': 'en' } }
           );
           
-          if (!response.ok) throw new Error('Network response was not ok');
+          if (!response.ok) throw new Error('Location lookup failed');
           
           const data = await response.json();
-          const addr = data.address;
+          const addr = data.address || {};
           
-          // Broad search for city/town/village names
+          // We look for the most specific area name first.
+          // This ensures Gopalapuram is picked up correctly if detected.
           const area = 
             addr.village || 
+            addr.hamlet || 
             addr.suburb || 
             addr.town || 
-            addr.city || 
-            addr.hamlet || 
             addr.neighbourhood || 
+            addr.city_district ||
+            addr.city || 
             addr.municipality || 
             addr.state_district ||
             'Unknown Area';
@@ -68,12 +75,14 @@ export function CurrentLocation() {
           setLocationName(displayName);
           setStatus('success');
           
-          // Persist for other components to use
+          // Persist data for the SearchFilters component and other parts of the app
           localStorage.setItem('detected_location', fullSearchTerm);
           localStorage.setItem('detected_coords', JSON.stringify({ lat: latitude, lng: longitude }));
           
-          // Notify search filters immediately
-          window.dispatchEvent(new CustomEvent('location_detected', { detail: fullSearchTerm }));
+          // Dispatch a custom event so the Search bar can update immediately if it's listening
+          window.dispatchEvent(new CustomEvent('location_detected', { 
+            detail: { name: fullSearchTerm, area: area } 
+          }));
 
           if (isManual) {
             toast({
@@ -94,7 +103,7 @@ export function CurrentLocation() {
           setLocationName('Access Denied');
         } else {
           setStatus('error');
-          setLocationName('Unavailable');
+          setLocationName('GPS Timeout');
         }
       },
       options
@@ -102,7 +111,7 @@ export function CurrentLocation() {
   }, [toast]);
 
   useEffect(() => {
-    // Initial auto-detection
+    // Attempt automatic detection on mount
     fetchLocation();
   }, [fetchLocation]);
 

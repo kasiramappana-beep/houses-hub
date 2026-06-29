@@ -17,6 +17,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
+/**
+ * Search and Filter component for the homepage.
+ * Includes integrated GPS location detection support.
+ */
 export function SearchFilters() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -27,17 +31,18 @@ export function SearchFilters() {
   const [isDetecting, setIsDetecting] = useState(false);
 
   useEffect(() => {
+    // Sync types with URL params
     const types = searchParams.get('types');
     if (types) {
       setSelectedTypes(types.split(','));
     }
 
-    // Reactive listener for background location detection
+    // Reactive listener for background location detection events
     const handleLocationDetected = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      // Only auto-update if the field was empty or we were specifically waiting for it
-      if (!location || isDetecting) {
-        setLocation(detail);
+      const { name } = (e as CustomEvent).detail;
+      // If we were waiting for detection or the field is empty, update it
+      if (isDetecting || !location) {
+        setLocation(name);
         setIsDetecting(false);
       }
     };
@@ -55,6 +60,7 @@ export function SearchFilters() {
   }, [location, selectedTypes, router]);
 
   const useMyLocation = () => {
+    // First, check if we already have a reasonably fresh location in storage
     const detected = localStorage.getItem('detected_location');
     
     if (detected && !detected.includes('Detecting') && !detected.includes('Failed')) {
@@ -64,15 +70,14 @@ export function SearchFilters() {
         description: `Searching in ${detected}`,
       });
     } else {
+      // If not, signal that we are waiting for the background detector
       setIsDetecting(true);
-      // If we don't have it in storage, we rely on the custom event listener 
-      // above which will be triggered by the Header's CurrentLocation component
       toast({
-        title: "Scanning GPS...",
-        description: "Checking your current position.",
+        title: "Accessing GPS...",
+        description: "Looking for your location in Andhra Pradesh.",
       });
 
-      // Fallback if background detection takes too long
+      // Simple fallback if the background detector takes too long (10s)
       setTimeout(() => {
         setIsDetecting(prev => {
           if (prev) {
