@@ -26,28 +26,28 @@ export function SearchFilters() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
   
-  const [location, setLocation] = useState(searchParams.get('location') || '');
+  const [location, setLocation] = useState('');
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [isDetecting, setIsDetecting] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // URL Sync
+    setMounted(true);
+    const loc = searchParams.get('location');
     const types = searchParams.get('types');
+    if (loc) setLocation(loc);
     if (types) setSelectedTypes(types.split(','));
 
-    // Event listener for when the Header component finishes GPS lookup
     const handleLocationDetected = (e: Event) => {
       const { name } = (e as CustomEvent).detail;
-      // If we are actively waiting for a detection or the field is empty, update it
-      if (isDetecting || !location) {
-        setLocation(name);
-        setIsDetecting(false);
-      }
+      // Update location if we were detecting or the field is empty
+      setLocation(name);
+      setIsDetecting(false);
     };
 
     window.addEventListener('location_detected', handleLocationDetected);
     return () => window.removeEventListener('location_detected', handleLocationDetected);
-  }, [searchParams, isDetecting, location]);
+  }, [searchParams]);
 
   const handleSearch = useCallback(() => {
     const params = new URLSearchParams();
@@ -60,15 +60,13 @@ export function SearchFilters() {
   const useMyLocation = () => {
     const detected = localStorage.getItem('detected_location');
     
-    // If we already have a valid name in cache that isn't an error message, use it
-    if (detected && !detected.includes('Detecting') && !detected.includes('Failed') && !detected.includes('Timeout')) {
+    if (detected && !detected.includes('Detecting') && !detected.includes('Failed')) {
       setLocation(detected);
       toast({
         title: "Location detected",
         description: `Searching in ${detected.split(',')[0]}`,
       });
     } else {
-      // Trigger the detection pulse and wait for the event
       setIsDetecting(true);
       toast({
         title: "Accessing GPS...",
@@ -82,19 +80,21 @@ export function SearchFilters() {
             toast({
               variant: "destructive",
               title: "GPS Timeout",
-              description: "Could not retrieve your location. Please type manually.",
+              description: "Could not retrieve your location automatically.",
             });
             return false;
           }
           return prev;
         });
-      }, 15000);
+      }, 10000);
     }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') handleSearch();
   };
+
+  if (!mounted) return null;
 
   return (
     <div className="w-full rounded-xl bg-card p-4 shadow-2xl border border-border/50">
@@ -104,7 +104,7 @@ export function SearchFilters() {
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
             <Input
               type="text"
-              placeholder="Gopalapuram, Andhra Pradesh or Pin Code"
+              placeholder="Town, City or Pin Code"
               className="pl-10 pr-12 h-12 text-lg focus-visible:ring-primary"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
@@ -117,7 +117,6 @@ export function SearchFilters() {
               className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full"
               onClick={useMyLocation}
               disabled={isDetecting}
-              title="Use my current location"
             >
               {isDetecting ? <Loader className="h-5 w-5 animate-spin text-primary" /> : <LocateFixed className="h-5 w-5" />}
             </Button>
@@ -140,9 +139,7 @@ export function SearchFilters() {
                   <IndianRupee className="h-4 w-4 text-primary" />
                   <Slider defaultValue={[5000000]} max={20000000} step={500000} className="flex-1" />
                 </div>
-
                 <DropdownMenuSeparator className="my-4" />
-
                 <DropdownMenuLabel className="px-0 mb-2">Property Type</DropdownMenuLabel>
                 <div className="grid grid-cols-1 gap-1">
                    {propertyTypes.map((type) => (
@@ -158,7 +155,7 @@ export function SearchFilters() {
                       }}
                       className="capitalize py-2"
                     >
-                       <Building2 className="mr-2 h-4 w-4 text-muted-foreground" />
+                      <Building2 className="mr-2 h-4 w-4 text-muted-foreground" />
                       {type}
                     </DropdownMenuCheckboxItem>
                   ))}
@@ -176,13 +173,6 @@ export function SearchFilters() {
             </Button>
           </div>
         </div>
-        
-        {location && !isDetecting && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground ml-1">
-            <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            Searching in <span className="font-semibold text-foreground">{location}</span>
-          </div>
-        )}
       </div>
     </div>
   );

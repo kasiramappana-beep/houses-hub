@@ -97,7 +97,7 @@ export function CurrentLocation() {
       (error) => {
         // Tier 2 Fallback: If High Accuracy times out or lacks hardware support, fallback to cell/IP towers immediately
         if (error.code === error.TIMEOUT || error.code === error.POSITION_UNAVAILABLE) {
-          console.warn("High accuracy timed out or unavailable. Falling back to fast network estimation...");
+          console.warn("High accuracy timed out. Falling back to fast network estimation...");
           
           navigator.geolocation.getCurrentPosition(
             (fallbackPosition) => {

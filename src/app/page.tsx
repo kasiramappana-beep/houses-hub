@@ -17,9 +17,15 @@ export default function Home() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
   const [videoError, setVideoError] = useState(false);
+  const [mounted, setMount] = useState(false);
 
-  const locationFilter = searchParams.get('location')?.toLowerCase() || '';
-  const typesFilter = searchParams.get('types')?.split(',') || [];
+  // Sync mount to avoid hydration mismatch
+  useEffect(() => {
+    setMount(true);
+  }, []);
+
+  const locationFilter = mounted ? (searchParams.get('location')?.toLowerCase() || '') : '';
+  const typesFilter = mounted ? (searchParams.get('types')?.split(',') || []) : [];
 
   const rentalQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -37,8 +43,8 @@ export default function Home() {
   const allProperties = useMemo(() => {
     const combined = [...(rentals || []), ...(sales || [])];
     return combined.sort((a, b) => {
-      const dateA = a.createdAt?.seconds ? a.createdAt.seconds * 1000 : new Date(a.createdAt).getTime();
-      const dateB = b.createdAt?.seconds ? b.createdAt.seconds * 1000 : new Date(b.createdAt).getTime();
+      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return dateB - dateA;
     });
   }, [rentals, sales]);
@@ -54,51 +60,36 @@ export default function Home() {
     });
   }, [allProperties, locationFilter, typesFilter]);
 
-  const displayProperties = locationFilter || typesFilter.length > 0 
+  const displayProperties = (locationFilter || typesFilter.length > 0)
     ? filteredProperties 
     : filteredProperties.slice(0, 6);
 
-  // Force autoplay logic
   useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.muted = true; // Always start muted for autoplay success
-      const playPromise = video.play();
-      
-      if (playPromise !== undefined) {
-        playPromise.catch((error) => {
-          console.error("Video Autoplay failed:", error);
-          setVideoError(true);
-        });
-      }
+    if (mounted && videoRef.current) {
+      videoRef.current.muted = true;
+      videoRef.current.play().catch((error) => {
+        console.error("Video Autoplay failed:", error);
+        setVideoError(true);
+      });
     }
-  }, []);
+  }, [mounted]);
 
   const toggleMute = () => {
     if (videoRef.current) {
       const nextMutedState = !isMuted;
       videoRef.current.muted = nextMutedState;
       setIsMuted(nextMutedState);
-      
       if (!nextMutedState) {
-        videoRef.current.play().catch(() => {
-          console.warn("Could not resume play with audio. User interaction required.");
-        });
+        videoRef.current.play().catch(() => {});
       }
     }
   };
 
-  if (isRentalsLoading || isSalesLoading) {
-    return (
-      <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
-        <Loader className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+  if (!mounted) return null;
 
   return (
     <div className="flex flex-col">
-      {/* Hero Section with Video Background and Audio */}
+      {/* Hero Section with Video Background */}
       <section className="relative h-[80vh] w-full overflow-hidden text-white">
         <div className="absolute inset-0 z-0">
           {!videoError ? (
@@ -118,7 +109,7 @@ export default function Home() {
           <div className="absolute inset-0 bg-black/50" />
         </div>
 
-        {/* Audio Toggle Button */}
+        {/* Audio Toggle */}
         {!videoError && (
           <div className="absolute bottom-10 right-10 z-20">
             <Button
@@ -126,7 +117,6 @@ export default function Home() {
               size="icon"
               className="h-12 w-12 rounded-full border-white/20 bg-black/30 backdrop-blur-xl text-white hover:bg-black/50 hover:border-white/40 transition-all"
               onClick={toggleMute}
-              title={isMuted ? "Unmute Sound" : "Mute Sound"}
             >
               {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
             </Button>
@@ -149,34 +139,40 @@ export default function Home() {
       </section>
 
       <section className="container mx-auto px-4 py-16 md:py-24">
-        <div className="mb-12 flex items-end justify-between">
-          <div className="space-y-2">
-            <h2 className="font-headline text-4xl font-bold">
-              {locationFilter || typesFilter.length > 0 ? `Search Results (${displayProperties.length})` : 'Featured Properties'}
-            </h2>
-            <p className="text-muted-foreground">Handpicked properties for you in Andhra Pradesh.</p>
-          </div>
-          {!locationFilter && typesFilter.length === 0 && (
-            <Button variant="link" asChild className="text-lg">
-              <Link href="/rent">View All Rentals</Link>
-            </Button>
-          )}
-        </div>
-        
-        {displayProperties.length > 0 ? (
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {displayProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
-            ))}
-          </div>
+        {(isRentalsLoading || isSalesLoading) ? (
+          <div className="flex h-64 items-center justify-center"><Loader className="h-8 w-8 animate-spin text-primary" /></div>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed py-32 text-center text-muted-foreground bg-muted/20">
-            <p className="text-2xl font-semibold text-foreground">No properties match your criteria.</p>
-            <p className="mt-2">Try widening your search area or removing filters.</p>
-            <Button variant="outline" className="mt-8 px-8 h-12 text-lg rounded-full" asChild>
-              <Link href="/">Clear All Filters</Link>
-            </Button>
-          </div>
+          <>
+            <div className="mb-12 flex items-end justify-between">
+              <div className="space-y-2">
+                <h2 className="font-headline text-4xl font-bold">
+                  {locationFilter || typesFilter.length > 0 ? `Search Results (${displayProperties.length})` : 'Featured Properties'}
+                </h2>
+                <p className="text-muted-foreground">Handpicked properties for you in Andhra Pradesh.</p>
+              </div>
+              {!locationFilter && typesFilter.length === 0 && (
+                <Button variant="link" asChild className="text-lg">
+                  <Link href="/rent">View All Rentals</Link>
+                </Button>
+              )}
+            </div>
+            
+            {displayProperties.length > 0 ? (
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {displayProperties.map((property) => (
+                  <PropertyCard key={property.id} property={property} />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed py-32 text-center text-muted-foreground bg-muted/20">
+                <p className="text-2xl font-semibold text-foreground">No properties match your criteria.</p>
+                <p className="mt-2">Try widening your search area or removing filters.</p>
+                <Button variant="outline" className="mt-8 px-8 h-12 text-lg rounded-full" asChild>
+                  <Link href="/">Clear All Filters</Link>
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>
