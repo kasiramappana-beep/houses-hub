@@ -3,7 +3,7 @@
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, SlidersHorizontal, MapPin, IndianRupee, Building2 } from 'lucide-react';
+import { SlidersHorizontal, MapPin, IndianRupee, Building2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -71,7 +71,7 @@ export function SearchFilters() {
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
             <Input
               type="text"
-              placeholder="Town, City or Pin Code"
+              placeholder="Town, City or Pin Code (Press Enter to search)"
               className="pl-10 h-12 text-lg focus-visible:ring-primary"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
@@ -119,14 +119,6 @@ export function SearchFilters() {
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
-            
-            <Button 
-              onClick={handleSearch}
-              className="h-12 w-full md:w-auto px-8 bg-primary hover:bg-primary/90 text-white font-bold text-lg shadow-lg"
-            >
-              <Search className="mr-2 h-5 w-5" />
-              Search
-            </Button>
           </div>
         </div>
       </div>
