@@ -140,10 +140,10 @@ export default function Home() {
         <div className="relative z-10 flex h-full flex-col items-center justify-center space-y-8 text-center px-4">
           <div className="space-y-4 animate-in fade-in slide-in-from-bottom-8 duration-1000">
             <h1 className="font-headline text-4xl font-black md:text-5xl lg:text-6xl tracking-tight uppercase drop-shadow-xl leading-tight">
-              Find Your <span className="text-primary drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">Next Home</span>
+              Find Your <span className="text-accent drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">Next Home</span>
             </h1>
             <p className="mx-auto max-w-2xl text-base md:text-lg text-gray-100 drop-shadow-md font-medium tracking-normal uppercase">
-              DISCOVER PREMIUM PROPERTIES ACROSS <span className="text-primary font-bold">ANDHRA PRADESH</span>
+              DISCOVER PREMIUM PROPERTIES ACROSS <span className="text-accent font-bold">ANDHRA PRADESH</span>
             </p>
           </div>
           <div className="w-full max-w-5xl mt-2 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
