@@ -33,9 +33,9 @@ export function CurrentLocation() {
     }
 
     const options = {
-      timeout: 12000,          // Bumped slightly to handle slower mobile networks
+      timeout: 12000,          // Handle slower mobile networks
       enableHighAccuracy: true,
-      maximumAge: 5000         // Allow a 5-second cached position instead of forcing heavy GPS search instantly
+      maximumAge: 5000         // Allow a 5-second cached position to reduce load
     };
 
     navigator.geolocation.getCurrentPosition(
@@ -44,16 +44,11 @@ export function CurrentLocation() {
           const { latitude, longitude } = position.coords;
           setCoords({ lat: latitude, lng: longitude });
           
-          // CRITICAL FIX: Nominatim requires a distinct User-Agent to avoid HTTP 403 Forbidden/Rate Blocks.
-          const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1`,
-            { 
-              headers: { 
-                'Accept-Language': 'en',
-                'User-Agent': 'HouseHub-Andhra/1.0 (contact@househub.in)' 
-              } 
-            }
-          );
+          // FIX: Pass identification via URL parameters ('accept-language' and 'email') 
+          // instead of the forbidden 'User-Agent' header to prevent browser CORS/network blocks.
+          const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1&accept-language=en&email=contact@househub.in`;
+          
+          const response = await fetch(url);
           
           if (!response.ok) throw new Error(`Location lookup failed with status: ${response.status}`);
           
