@@ -1,8 +1,9 @@
+
 'use client';
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, SlidersHorizontal, MapPin, IndianRupee, Building2, LocateFixed, Loader } from 'lucide-react';
+import { Search, SlidersHorizontal, MapPin, IndianRupee, Building2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,7 +29,6 @@ export function SearchFilters() {
   
   const [location, setLocation] = useState('');
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
-  const [isDetecting, setIsDetecting] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -38,11 +38,11 @@ export function SearchFilters() {
     if (loc) setLocation(loc);
     if (types) setSelectedTypes(types.split(','));
 
+    // Listen for location detection events from the Global Header
     const handleLocationDetected = (e: Event) => {
       const { name } = (e as CustomEvent).detail;
-      // Update location if we were detecting or the field is empty
+      // Automatically sync the search bar location with the detected GPS location
       setLocation(name);
-      setIsDetecting(false);
     };
 
     window.addEventListener('location_detected', handleLocationDetected);
@@ -56,39 +56,6 @@ export function SearchFilters() {
     
     router.push(`/?${params.toString()}`);
   }, [location, selectedTypes, router]);
-
-  const useMyLocation = () => {
-    const detected = localStorage.getItem('detected_location');
-    
-    if (detected && !detected.includes('Detecting') && !detected.includes('Failed')) {
-      setLocation(detected);
-      toast({
-        title: "Location detected",
-        description: `Searching in ${detected.split(',')[0]}`,
-      });
-    } else {
-      setIsDetecting(true);
-      toast({
-        title: "Accessing GPS...",
-        description: "Finding your location in Andhra Pradesh.",
-      });
-
-      // Fail-safe timeout
-      setTimeout(() => {
-        setIsDetecting(prev => {
-          if (prev) {
-            toast({
-              variant: "destructive",
-              title: "GPS Timeout",
-              description: "Could not retrieve your location automatically.",
-            });
-            return false;
-          }
-          return prev;
-        });
-      }, 10000);
-    }
-  };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') handleSearch();
@@ -105,21 +72,11 @@ export function SearchFilters() {
             <Input
               type="text"
               placeholder="Town, City or Pin Code"
-              className="pl-10 pr-12 h-12 text-lg focus-visible:ring-primary"
+              className="pl-10 h-12 text-lg focus-visible:ring-primary"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               onKeyDown={handleKeyPress}
-              disabled={isDetecting}
             />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full"
-              onClick={useMyLocation}
-              disabled={isDetecting}
-            >
-              {isDetecting ? <Loader className="h-5 w-5 animate-spin text-primary" /> : <LocateFixed className="h-5 w-5" />}
-            </Button>
           </div>
           
           <div className="flex w-full gap-2 md:w-auto">
@@ -166,7 +123,6 @@ export function SearchFilters() {
             <Button 
               onClick={handleSearch}
               className="h-12 w-full md:w-auto px-8 bg-primary hover:bg-primary/90 text-white font-bold text-lg shadow-lg"
-              disabled={isDetecting}
             >
               <Search className="mr-2 h-5 w-5" />
               Search
