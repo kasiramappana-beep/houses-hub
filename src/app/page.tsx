@@ -68,7 +68,6 @@ export default function Home() {
       if (playPromise !== undefined) {
         playPromise.catch((error) => {
           console.error("Video Autoplay failed:", error);
-          // If it fails even while muted, it might be a source issue
           setVideoError(true);
         });
       }
@@ -81,7 +80,6 @@ export default function Home() {
       videoRef.current.muted = nextMutedState;
       setIsMuted(nextMutedState);
       
-      // Some browsers require explicit play call after unmuting if they paused it
       if (!nextMutedState) {
         videoRef.current.play().catch(() => {
           console.warn("Could not resume play with audio. User interaction required.");
@@ -101,7 +99,7 @@ export default function Home() {
   return (
     <div className="flex flex-col">
       {/* Hero Section with Video Background and Audio */}
-      <section className="relative h-[75vh] w-full overflow-hidden text-white">
+      <section className="relative h-[80vh] w-full overflow-hidden text-white">
         <div className="absolute inset-0 z-0">
           {!videoError ? (
             <video
@@ -112,13 +110,12 @@ export default function Home() {
               playsInline
               autoPlay
               className="h-full w-full object-cover transition-opacity duration-1000"
-              onWaiting={() => console.log("Video buffering...")}
               onError={() => setVideoError(true)}
             />
           ) : (
             <div className="h-full w-full bg-[url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=80')] bg-cover bg-center" />
           )}
-          <div className="absolute inset-0 bg-black/40" />
+          <div className="absolute inset-0 bg-black/50" />
         </div>
 
         {/* Audio Toggle Button */}
@@ -127,22 +124,22 @@ export default function Home() {
             <Button
               variant="outline"
               size="icon"
-              className="h-14 w-14 rounded-full border-white/30 bg-black/40 backdrop-blur-md text-white hover:bg-black/60 hover:border-white/50 transition-all hover:scale-110"
+              className="h-12 w-12 rounded-full border-white/20 bg-black/30 backdrop-blur-xl text-white hover:bg-black/50 hover:border-white/40 transition-all"
               onClick={toggleMute}
               title={isMuted ? "Unmute Sound" : "Mute Sound"}
             >
-              {isMuted ? <VolumeX className="h-7 w-7" /> : <Volume2 className="h-7 w-7" />}
+              {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
             </Button>
           </div>
         )}
         
-        <div className="relative z-10 flex h-full flex-col items-center justify-center space-y-8 text-center px-4">
-          <div className="space-y-4 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-            <h1 className="font-headline text-5xl font-bold md:text-8xl drop-shadow-2xl">
-              Find Your Next Home
+        <div className="relative z-10 flex h-full flex-col items-center justify-center space-y-10 text-center px-4">
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+            <h1 className="font-headline text-6xl font-black md:text-9xl tracking-tighter uppercase drop-shadow-2xl">
+              Find Your <span className="text-accent drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)]">Next Home</span>
             </h1>
-            <p className="mx-auto max-w-3xl text-xl md:text-3xl text-gray-200 drop-shadow-xl font-light">
-              Premium properties and rentals across Andhra Pradesh.
+            <p className="mx-auto max-w-3xl text-lg md:text-2xl text-gray-100 drop-shadow-lg font-medium tracking-wide">
+              DISCOVER PREMIUM PROPERTIES ACROSS ANDHRA PRADESH
             </p>
           </div>
           <div className="w-full max-w-5xl mt-4 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
