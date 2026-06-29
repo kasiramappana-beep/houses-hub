@@ -20,6 +20,22 @@ export default function Home() {
   const locationFilter = searchParams.get('location')?.toLowerCase() || '';
   const typesFilter = searchParams.get('types')?.split(',') || [];
 
+  // Hero Slider State
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const heroImages = useMemo(() => [
+    PlaceHolderImages.find(p => p.id === 'hero'),
+    PlaceHolderImages.find(p => p.id === 'property-2-main'),
+    PlaceHolderImages.find(p => p.id === 'property-4-main'),
+  ].filter(Boolean), []);
+
+  useEffect(() => {
+    if (heroImages.length === 0) return;
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % heroImages.length);
+    }, 5000); // Change image every 5 seconds
+    return () => clearInterval(interval);
+  }, [heroImages.length]);
+
   const rentalQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'rental_properties'), orderBy('createdAt', 'desc'));
@@ -57,8 +73,6 @@ export default function Home() {
     ? filteredProperties 
     : filteredProperties.slice(0, 6);
 
-  const heroImage = PlaceHolderImages.find(p => p.id === 'hero');
-
   if (isRentalsLoading || isSalesLoading) {
     return (
       <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
@@ -69,26 +83,37 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-      <section className="relative h-[50vh] w-full text-white">
-        {heroImage && (
-          <Image
-            src={heroImage.imageUrl}
-            alt={heroImage.description}
-            data-ai-hint={heroImage.imageHint}
-            fill
-            className="object-cover"
-            priority
-          />
-        )}
-        <div className="absolute inset-0 bg-black/50" />
+      {/* Dynamic Hero Section */}
+      <section className="relative h-[60vh] w-full overflow-hidden text-white">
+        {heroImages.map((image, index) => (
+          <div
+            key={image?.id || index}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              index === currentImageIndex ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            {image && (
+              <Image
+                src={image.imageUrl}
+                alt={image.description}
+                data-ai-hint={image.imageHint}
+                fill
+                className="object-cover"
+                priority={index === 0}
+              />
+            )}
+            <div className="absolute inset-0 bg-black/40" />
+          </div>
+        ))}
+        
         <div className="relative z-10 flex h-full flex-col items-center justify-center space-y-6 text-center">
-          <h1 className="font-headline text-4xl font-bold md:text-6xl">
+          <h1 className="font-headline text-5xl font-bold md:text-7xl drop-shadow-lg">
             Find Your Next Home
           </h1>
-          <p className="max-w-2xl text-lg md:text-xl text-gray-200">
-            The best place to find your dream home in Andhra Pradesh and beyond.
+          <p className="max-w-2xl text-lg md:text-2xl text-gray-100 drop-shadow-md">
+            Discover the perfect place in Andhra Pradesh.
           </p>
-          <div className="w-full max-w-4xl px-4">
+          <div className="w-full max-w-4xl px-4 mt-8">
             <SearchFilters />
           </div>
         </div>
