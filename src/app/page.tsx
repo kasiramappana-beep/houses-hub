@@ -6,7 +6,6 @@ import { collection, query, orderBy } from 'firebase/firestore';
 import { PropertyCard } from '@/components/property-card';
 import { SearchFilters } from '@/components/search-filters';
 import { Button } from '@/components/ui/button';
-import { AutoScrollingFeatures } from '@/components/auto-scrolling-features';
 import Link from 'next/link';
 import { Loader } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -92,9 +91,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* Feature Section provided by user */}
-      <AutoScrollingFeatures />
 
       <section className="container mx-auto px-4 py-12 md:py-16">
         <div className="mb-8 flex items-center justify-between">
