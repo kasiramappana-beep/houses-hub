@@ -28,6 +28,8 @@ export default function Home() {
 
   const locationFilter = mounted ? (searchParams.get('location')?.toLowerCase() || '') : '';
   const typesFilter = mounted ? (searchParams.get('types')?.split(',') || []) : [];
+  const modeFilter = mounted ? (searchParams.get('mode') as 'rental' | 'sale' | null) : null;
+  const maxPriceFilter = mounted ? (searchParams.get('maxPrice') ? parseInt(searchParams.get('maxPrice')!) : null) : null;
 
   const rentalQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -57,14 +59,24 @@ export default function Home() {
       const matchesType = typesFilter.length === 0 || 
         (property.listingType === 'sale' && typesFilter.includes((property as any).propertyType)) ||
         (property.listingType === 'rental' && typesFilter.includes('flat'));
+      
+      const matchesMode = !modeFilter || property.listingType === modeFilter;
+      
+      let matchesPrice = true;
+      if (maxPriceFilter !== null) {
+        if (property.listingType === 'rental') {
+          matchesPrice = (property as any).monthlyRent <= maxPriceFilter;
+        } else {
+          matchesPrice = (property as any).salePrice <= maxPriceFilter;
+        }
+      }
 
-      return matchesLocation && matchesType;
+      return matchesLocation && matchesType && matchesMode && matchesPrice;
     });
-  }, [allProperties, locationFilter, typesFilter]);
+  }, [allProperties, locationFilter, typesFilter, modeFilter, maxPriceFilter]);
 
-  const displayProperties = (locationFilter || typesFilter.length > 0)
-    ? filteredProperties 
-    : filteredProperties.slice(0, 6);
+  const isFiltered = locationFilter || typesFilter.length > 0 || modeFilter || maxPriceFilter;
+  const displayProperties = isFiltered ? filteredProperties : filteredProperties.slice(0, 6);
 
   useEffect(() => {
     if (mounted && videoRef.current) {
@@ -102,7 +114,6 @@ export default function Home() {
               autoPlay
               className="h-full w-full object-cover transition-opacity duration-1000"
               onError={() => {
-                // Gracefully handle loading errors without crashing the UI
                 setVideoError(true);
               }}
             >
@@ -156,11 +167,11 @@ export default function Home() {
             <div className="mb-12 flex items-end justify-between">
               <div className="space-y-2">
                 <h2 className="font-headline text-4xl font-bold">
-                  {locationFilter || typesFilter.length > 0 ? `Search Results (${displayProperties.length})` : 'Featured Properties'}
+                  {isFiltered ? `Search Results (${filteredProperties.length})` : 'Featured Properties'}
                 </h2>
                 <p className="text-muted-foreground">Handpicked properties for you in Andhra Pradesh.</p>
               </div>
-              {!locationFilter && typesFilter.length === 0 && (
+              {!isFiltered && (
                 <Button variant="link" asChild className="text-lg">
                   <Link href="/rent">View All Rentals</Link>
                 </Button>
