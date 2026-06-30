@@ -1,15 +1,24 @@
 'use client';
 
+import { useMemo, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
-import { Loader, PlusCircle, Home as HomeIcon } from 'lucide-react';
+import { Loader, PlusCircle, Home as HomeIcon, XCircle } from 'lucide-react';
 import { PropertyCard } from '@/components/property-card';
+import { SearchFilters } from '@/components/search-filters';
+import { useSearchParams } from 'next/navigation';
 import type { Property } from '@/lib/types';
 
 export default function RentPage() {
   const firestore = useFirestore();
+  const searchParams = useSearchParams();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Specifically query the rental_properties collection
   const rentalQuery = useMemoFirebase(() => {
@@ -22,7 +31,29 @@ export default function RentPage() {
 
   const { data: rentalProperties, isLoading } = useCollection<Property>(rentalQuery);
 
-  if (isLoading) {
+  const locationFilter = mounted ? (searchParams.get('location')?.toLowerCase() || '') : '';
+  const typesFilter = mounted ? (searchParams.get('types')?.split(',') || []) : [];
+  const maxPriceFilter = mounted ? (searchParams.get('maxPrice') ? parseInt(searchParams.get('maxPrice')!) : null) : null;
+
+  const filteredProperties = useMemo(() => {
+    if (!rentalProperties) return [];
+    return rentalProperties.filter((property) => {
+      const matchesLocation = !locationFilter || property.location.toLowerCase().includes(locationFilter);
+      // Since this is the Rent page, we only care about generic rental type checks if any
+      const matchesType = typesFilter.length === 0 || typesFilter.includes('house') || typesFilter.includes('flat') || typesFilter.includes('villa') || typesFilter.includes('penthouse');
+      
+      let matchesPrice = true;
+      if (maxPriceFilter !== null) {
+        matchesPrice = (property as any).monthlyRent <= maxPriceFilter;
+      }
+
+      return matchesLocation && matchesType && matchesPrice;
+    });
+  }, [rentalProperties, locationFilter, typesFilter, maxPriceFilter]);
+
+  const isFiltered = locationFilter || typesFilter.length > 0 || maxPriceFilter !== null;
+
+  if (isLoading || !mounted) {
     return (
       <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
         <Loader className="h-8 w-8 animate-spin text-primary" />
@@ -49,23 +80,33 @@ export default function RentPage() {
         </Button>
       </div>
 
-      {rentalProperties && rentalProperties.length > 0 ? (
+      <div className="mb-12 w-full max-w-4xl mx-auto">
+        <SearchFilters />
+      </div>
+
+      {filteredProperties.length > 0 ? (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {rentalProperties.map((property) => (
+          {filteredProperties.map((property) => (
             <PropertyCard key={property.id} property={property} />
           ))}
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-muted-foreground/30 bg-muted/10 py-32 text-center">
           <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-muted/50">
-            <HomeIcon className="h-10 w-10 text-muted-foreground/50" />
+            {isFiltered ? <XCircle className="h-10 w-10 text-muted-foreground/50" /> : <HomeIcon className="h-10 w-10 text-muted-foreground/50" />}
           </div>
-          <h3 className="font-headline text-2xl font-bold">No Rental Properties Found</h3>
+          <h3 className="font-headline text-2xl font-bold">
+            {isFiltered ? 'No Matches Found' : 'No Rental Properties Found'}
+          </h3>
           <p className="mt-2 max-w-sm text-muted-foreground">
-            We couldn't find any properties listed for rent right now. Be the first to list one!
+            {isFiltered 
+                ? 'Try adjusting your filters or search location to find more properties.' 
+                : "We couldn't find any properties listed for rent right now. Be the first to list one!"}
           </p>
           <Button asChild variant="outline" className="mt-8 rounded-full px-8" size="lg">
-            <Link href="/properties/new">Get Started Now</Link>
+            <Link href={isFiltered ? '/rent' : '/properties/new'}>
+              {isFiltered ? 'Clear Filters' : 'Get Started Now'}
+            </Link>
           </Button>
         </div>
       )}

@@ -15,17 +15,18 @@ import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { propertyTypes } from '@/lib/data-options';
 import React, { useState, useEffect, useCallback } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
 /**
- * Search and Filter component for the homepage.
+ * Search and Filter component for the homepage and rental page.
  * Synchronized with the Global Header location detection.
  * Now includes a Rent/Sale toggle with contextual price ranges.
  */
 export function SearchFilters() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const { toast } = useToast();
   
   const [location, setLocation] = useState('');
@@ -43,11 +44,16 @@ export function SearchFilters() {
     
     if (loc) setLocation(loc);
     if (types) setSelectedTypes(types.split(','));
-    if (mode) {
+    
+    // Default to 'rental' if we are on the /rent page
+    if (pathname === '/rent') {
+        setListingType('rental');
+        if (price) setMaxPrice(parseInt(price));
+        else setMaxPrice(400000);
+    } else if (mode) {
       setListingType(mode);
       if (price) setMaxPrice(parseInt(price));
     } else {
-      // Default initializations if no URL params
       setListingType('rental');
       setMaxPrice(400000);
     }
@@ -59,7 +65,7 @@ export function SearchFilters() {
 
     window.addEventListener('location_detected', handleLocationDetected);
     return () => window.removeEventListener('location_detected', handleLocationDetected);
-  }, [searchParams]);
+  }, [searchParams, pathname]);
 
   const handleModeChange = (val: string) => {
     const newMode = val as 'rental' | 'sale';
@@ -79,8 +85,12 @@ export function SearchFilters() {
     params.set('mode', listingType);
     params.set('maxPrice', maxPrice.toString());
     
-    router.push(`/?${params.toString()}`);
-  }, [location, selectedTypes, maxPrice, listingType, router]);
+    // If we switch to Sale while on /rent, go to home
+    // If we are on home, stay on home.
+    const targetPath = (pathname === '/rent' && listingType === 'sale') ? '/' : pathname;
+    
+    router.push(`${targetPath}?${params.toString()}`);
+  }, [location, selectedTypes, maxPrice, listingType, router, pathname]);
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') handleSearch();
