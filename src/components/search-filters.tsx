@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Input } from '@/components/ui/input';
@@ -29,14 +28,18 @@ export function SearchFilters() {
   
   const [location, setLocation] = useState('');
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [maxPrice, setMaxPrice] = useState(20000000); // Default 2 Cr
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     const loc = searchParams.get('location');
     const types = searchParams.get('types');
+    const price = searchParams.get('maxPrice');
+    
     if (loc) setLocation(loc);
     if (types) setSelectedTypes(types.split(','));
+    if (price) setMaxPrice(parseInt(price));
 
     // Listen for location detection events from the Global Header
     const handleLocationDetected = (e: Event) => {
@@ -53,12 +56,19 @@ export function SearchFilters() {
     const params = new URLSearchParams();
     if (location) params.set('location', location);
     if (selectedTypes.length > 0) params.set('types', selectedTypes.join(','));
+    if (maxPrice < 20000000) params.set('maxPrice', maxPrice.toString());
     
     router.push(`/?${params.toString()}`);
-  }, [location, selectedTypes, router]);
+  }, [location, selectedTypes, maxPrice, router]);
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') handleSearch();
+  };
+
+  const formatPrice = (value: number) => {
+    if (value >= 10000000) return `${(value / 10000000).toFixed(1)} Cr`;
+    if (value >= 100000) return `${(value / 100000).toFixed(0)} Lakh`;
+    return value.toLocaleString('en-IN');
   };
 
   if (!mounted) return null;
@@ -87,35 +97,58 @@ export function SearchFilters() {
                   Filters
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-72 p-4" align="end">
-                <DropdownMenuLabel className="px-0 flex items-center justify-between">
-                  Price Range
-                  <span className="text-xs font-normal text-muted-foreground">Up to 2 Cr</span>
-                </DropdownMenuLabel>
-                <div className="flex items-center gap-3 py-6">
-                  <IndianRupee className="h-4 w-4 text-primary" />
-                  <Slider defaultValue={[5000000]} max={20000000} step={500000} className="flex-1" />
-                </div>
-                <DropdownMenuSeparator className="my-4" />
-                <DropdownMenuLabel className="px-0 mb-2">Property Type</DropdownMenuLabel>
-                <div className="grid grid-cols-1 gap-1">
-                   {propertyTypes.map((type) => (
-                    <DropdownMenuCheckboxItem
-                      key={type}
-                      checked={selectedTypes.includes(type)}
-                      onCheckedChange={(checked) => {
-                        if (checked) {
-                          setSelectedTypes([...selectedTypes, type]);
-                        } else {
-                          setSelectedTypes(selectedTypes.filter((t) => t !== type));
-                        }
-                      }}
-                      className="capitalize py-2"
-                    >
-                      <Building2 className="mr-2 h-4 w-4 text-muted-foreground" />
-                      {type}
-                    </DropdownMenuCheckboxItem>
-                  ))}
+              <DropdownMenuContent className="w-80 p-4" align="end">
+                <div className="space-y-4">
+                  <div>
+                    <DropdownMenuLabel className="px-0 flex items-center justify-between">
+                      <span>Budget</span>
+                      <span className="text-primary font-bold">{formatPrice(maxPrice)}</span>
+                    </DropdownMenuLabel>
+                    <div className="flex items-center gap-3 pt-4 pb-2">
+                      <IndianRupee className="h-4 w-4 text-muted-foreground" />
+                      <Slider 
+                        value={[maxPrice]} 
+                        max={20000000} 
+                        min={500000}
+                        step={500000} 
+                        className="flex-1" 
+                        onValueChange={(val) => setMaxPrice(val[0])}
+                      />
+                    </div>
+                    <div className="flex justify-between text-[10px] text-muted-foreground uppercase font-bold">
+                      <span>5L</span>
+                      <span>2 Cr+</span>
+                    </div>
+                  </div>
+
+                  <DropdownMenuSeparator />
+                  
+                  <div>
+                    <DropdownMenuLabel className="px-0 mb-2">Property Type</DropdownMenuLabel>
+                    <div className="grid grid-cols-1 gap-1">
+                       {propertyTypes.map((type) => (
+                        <DropdownMenuCheckboxItem
+                          key={type}
+                          checked={selectedTypes.includes(type)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setSelectedTypes([...selectedTypes, type]);
+                            } else {
+                              setSelectedTypes(selectedTypes.filter((t) => t !== type));
+                            }
+                          }}
+                          className="capitalize py-2"
+                        >
+                          <Building2 className="mr-2 h-4 w-4 text-muted-foreground" />
+                          {type}
+                        </DropdownMenuCheckboxItem>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Button className="w-full mt-2" onClick={handleSearch}>
+                    Apply Filters
+                  </Button>
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
