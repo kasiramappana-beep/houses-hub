@@ -74,7 +74,7 @@ export function SearchFilters() {
     if (newMode === 'rental') {
       setMaxPrice(400000);
     } else {
-      setMaxPrice(20000000);
+      setMaxPrice(20000000); // Start at 2 Cr for Buy mode default, range goes to 10 Cr
     }
   };
 
@@ -105,8 +105,9 @@ export function SearchFilters() {
 
   if (!mounted) return null;
 
-  const currentMaxLimit = listingType === 'rental' ? 400000 : 20000000;
-  const currentStep = listingType === 'rental' ? 5000 : 500000;
+  // Optimized for user request: Rent 0-4 Lakh, Sale up to 10 Crore
+  const currentMaxLimit = listingType === 'rental' ? 400000 : 100000000;
+  const currentStep = listingType === 'rental' ? 5000 : 1000000; // 10 Lakh steps for Sale mode
 
   return (
     <div className="w-full rounded-xl bg-card p-4 shadow-2xl border border-border/50">
@@ -167,7 +168,7 @@ export function SearchFilters() {
                     </div>
                     <div className="flex justify-between text-[10px] text-muted-foreground uppercase font-bold">
                       <span>{listingType === 'rental' ? '0' : '5L'}</span>
-                      <span>{listingType === 'rental' ? '4 Lakh' : '2 Cr+'}</span>
+                      <span>{listingType === 'rental' ? '4 Lakh' : '10 Cr'}</span>
                     </div>
                   </div>
 
