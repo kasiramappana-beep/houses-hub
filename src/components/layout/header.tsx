@@ -40,95 +40,79 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 items-center gap-4">
-        <div className="mr-4 hidden md:flex">
-          <Logo />
-        </div>
-
-        <div className="md:hidden">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu className="h-6 w-6" />
-                <span className="sr-only">Toggle Menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left">
-              <div className="flex flex-col gap-6 pt-6">
-                <Logo />
-                <nav className="flex flex-col gap-4">
-                  {navLinks.map((link) => (
-                    <SheetClose key={link.href} asChild>
-                      <Link
-                        href={link.href}
-                        className={cn(
-                          "text-lg font-medium transition-colors hover:text-foreground",
-                          isLinkActive(link.href) ? "text-accent" : "text-muted-foreground"
-                        )}
-                      >
-                        {link.label}
-                      </Link>
-                    </SheetClose>
-                  ))}
-                  {!isUserLoading && user && (
-                     <SheetClose asChild>
-                       <Link 
-                         href="/profile" 
-                         className={cn(
-                           "text-lg font-medium transition-colors hover:text-foreground",
-                           pathname === '/profile' ? "text-accent" : "text-muted-foreground"
-                         )}
-                       >
-                         My Profile
-                       </Link>
-                     </SheetClose>
-                  )}
-                </nav>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-
-        <div className="flex-1 justify-center text-center md:hidden">
+      <div className="container flex h-14 items-center px-4">
+        {/* Left Section: Logo (Desktop) & Menu (Mobile) */}
+        <div className="flex items-center gap-2">
+          <div className="md:hidden">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Toggle Menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left">
+                <div className="flex flex-col gap-6 pt-6">
+                  <Logo />
+                  <nav className="flex flex-col gap-4">
+                    {navLinks.map((link) => (
+                      <SheetClose key={link.href} asChild>
+                        <Link
+                          href={link.href}
+                          className={cn(
+                            "text-lg font-medium transition-colors hover:text-foreground",
+                            isLinkActive(link.href) ? "text-accent" : "text-muted-foreground"
+                          )}
+                        >
+                          {link.label}
+                        </Link>
+                      </SheetClose>
+                    ))}
+                  </nav>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+          <div className="hidden md:flex">
             <Logo />
+          </div>
         </div>
-        
-        <nav className="hidden items-center gap-2 text-sm md:flex">
-            <Button 
-              variant="ghost" 
-              asChild 
-              size="sm"
-              className={cn(isLinkActive('/#buy') && "bg-accent/10 text-accent font-bold")}
-            >
-                <Link href="/#buy">Buy</Link>
-            </Button>
-            <Button 
-              variant="ghost" 
-              asChild 
-              size="sm"
-              className={cn(isLinkActive('/rent') && "bg-accent/10 text-accent font-bold")}
-            >
-                <Link href="/rent">Rent</Link>
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              asChild
-              className={cn(isLinkActive('/properties/new') && "bg-accent/10 text-accent font-bold")}
-            >
-              <Link href="/properties/new">Sell</Link>
-            </Button>
-        </nav>
-        
-        <div className="flex items-center gap-2 ml-auto">
-          {/* Auth Section */}
-          <div className="flex items-center gap-2">
+
+        {/* Center Section: Navigation (Desktop) & Logo (Mobile) */}
+        <div className="flex-1 flex justify-center items-center">
+          <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
+            {navLinks.map((link) => (
+              <Button 
+                key={link.href}
+                variant="ghost" 
+                asChild 
+                size="sm"
+                className={cn(
+                  "px-4 py-2 transition-all rounded-full hover:bg-accent/10 hover:text-accent",
+                  isLinkActive(link.href) && "bg-accent/10 text-accent font-bold"
+                )}
+              >
+                <Link href={link.href}>{link.label}</Link>
+              </Button>
+            ))}
+          </nav>
+          <div className="md:hidden">
+            <Logo />
+          </div>
+        </div>
+
+        {/* Right Section: Auth & Location */}
+        <div className="flex items-center gap-2 sm:gap-4 ml-auto">
+          {/* User Auth */}
+          <div className="flex items-center">
             {!isUserLoading && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full border border-primary/20">
                     <Avatar className="h-8 w-8">
-                      <AvatarFallback>{(user.displayName || 'U').charAt(0).toUpperCase()}</AvatarFallback>
+                      <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
+                        {(user.displayName || 'U').charAt(0).toUpperCase()}
+                      </AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
@@ -136,6 +120,7 @@ export function Header() {
                   <DropdownMenuLabel className="font-normal">
                     <div className="flex flex-col space-y-1">
                       <p className="text-sm font-medium leading-none">{user.displayName || 'User'}</p>
+                      <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
@@ -145,7 +130,7 @@ export function Header() {
                       <span>Profile & History</span>
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleSignOut}>
+                  <DropdownMenuItem onClick={handleSignOut} className="text-destructive focus:text-destructive">
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Sign Out</span>
                   </DropdownMenuItem>
@@ -153,20 +138,18 @@ export function Header() {
               </DropdownMenu>
             ) : !isUserLoading ? (
               <div className="flex items-center gap-1 sm:gap-2">
-                <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-xs h-8" asChild>
                   <Link href="/login">Sign In</Link>
                 </Button>
-                <Button size="sm" asChild className="h-8 px-3 text-xs sm:h-9 sm:px-4 sm:text-sm">
-                  <Link href="/signup">Sign Up</Link>
+                <Button size="sm" asChild className="h-8 px-3 text-xs bg-primary hover:bg-primary/90 font-bold">
+                  <Link href="/signup">Join</Link>
                 </Button>
               </div>
             ) : null}
           </div>
 
-          {/* Location Section - Visible on all screens, top right corner */}
-          <div className="flex items-center">
-            <CurrentLocation />
-          </div>
+          {/* Location Detector - Always visible on the right */}
+          <CurrentLocation />
         </div>
       </div>
     </header>
