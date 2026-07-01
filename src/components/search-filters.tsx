@@ -2,7 +2,7 @@
 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { SlidersHorizontal, Search, MapPin } from 'lucide-react';
+import { SlidersHorizontal, Search, MapPin, Building2, Home, Warehouse, ArrowUpToLine } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +16,13 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { propertyTypes } from '@/lib/data-options';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+
+const propertyTypeIcons: Record<string, React.ReactNode> = {
+  flat: <Building2 className="mr-2 h-4 w-4 text-muted-foreground" />,
+  villa: <Warehouse className="mr-2 h-4 w-4 text-muted-foreground" />,
+  house: <Home className="mr-2 h-4 w-4 text-muted-foreground" />,
+  penthouse: <ArrowUpToLine className="mr-2 h-4 w-4 text-muted-foreground" />,
+};
 
 export function SearchFilters() {
   const router = useRouter();
@@ -180,7 +187,10 @@ export function SearchFilters() {
                           }}
                           className="capitalize"
                         >
-                          {type}
+                          <div className="flex items-center">
+                            {propertyTypeIcons[type]}
+                            {type}
+                          </div>
                         </DropdownMenuCheckboxItem>
                       ))}
                     </div>
