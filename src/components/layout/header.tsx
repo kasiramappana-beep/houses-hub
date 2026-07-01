@@ -101,7 +101,7 @@ export function Header() {
           </div>
         </div>
 
-        {/* Right Section: Location & Auth (Restored balanced layout) */}
+        {/* Right Section: Location & Auth */}
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="hidden xs:flex">
             <CurrentLocation />

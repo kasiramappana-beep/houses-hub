@@ -74,7 +74,7 @@ export function SearchFilters() {
     if (newMode === 'rental') {
       setMaxPrice(400000);
     } else {
-      setMaxPrice(10000000); // Default 1 Cr for Sale
+      setMaxPrice(100000000); // Default 10 Cr for Sale
     }
   };
 
@@ -114,7 +114,6 @@ export function SearchFilters() {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center gap-3 md:flex-row">
           <div className="relative w-full md:flex-1">
-            {/* RESTORED MAP PIN ICON */}
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
             <Input
               type="text"
