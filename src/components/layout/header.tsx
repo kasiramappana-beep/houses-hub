@@ -102,8 +102,8 @@ export function Header() {
         </div>
 
         {/* Right Section: Location & Auth */}
-        <div className="flex items-center gap-2 sm:gap-4 ml-auto">
-          {/* Location Detector */}
+        <div className="flex items-center gap-2 sm:gap-3 ml-auto">
+          {/* Location Detector - Placed precisely to the left of the profile */}
           <div className="hidden xs:flex">
             <CurrentLocation />
           </div>
