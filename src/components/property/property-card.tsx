@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * @fileOverview PROPERTY CARD COMPONENT
+ * Renders the visual card for both Sale and Rental listings.
+ * 
+ * FEATURES:
+ * - HIGHLY CURVED DESIGN: Uses 'rounded-[2.5rem]' for a premium modern aesthetic.
+ * - CONTEXTUAL DATA: Displays built-up area for sales and BHK type for rentals.
+ * - MAP LINK: Integrates a quick link to Google Maps for location verification.
+ */
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
@@ -18,11 +28,13 @@ type PropertyCardProps = {
 export function PropertyCard({ property }: PropertyCardProps) {
   const firestore = useFirestore();
   
+  // Resolve image source
   const mainImageId = property.imageIds?.[0];
   const placeholder = PlaceHolderImages.find(p => p.id === mainImageId);
   const imageUrl = placeholder ? placeholder.imageUrl : (mainImageId || '');
   const imageHint = placeholder ? placeholder.imageHint : 'property';
 
+  // Get owner data for trust signaling
   const ownerRef = useMemoFirebase(() => (firestore && property.ownerId) ? doc(firestore, 'users', property.ownerId) : null, [firestore, property.ownerId]);
   const { data: owner } = useDoc<User>(ownerRef);
 
@@ -38,6 +50,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
   return (
     <Card className="flex h-full transform flex-col overflow-hidden shadow-md transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl rounded-[2.5rem] border-muted/50 bg-card">
+      {/* Header with Listing Type Badge */}
       <CardHeader className="relative h-56 p-0 overflow-hidden">
         {imageUrl && (
           <Image
@@ -54,6 +67,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
           </Badge>
         </div>
       </CardHeader>
+
+      {/* Main Content Area */}
       <CardContent className="flex-grow p-6">
         <h3 className="font-headline text-xl font-bold truncate">
           <Link href={`/properties/${property.id}`} className="hover:underline">
@@ -62,11 +77,13 @@ export function PropertyCard({ property }: PropertyCardProps) {
         </h3>
         <p className="text-sm text-muted-foreground mt-2 line-clamp-2 h-[2.5em]">{property.description}</p>
         
+        {/* Quick Map Access */}
         <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary hover:underline">
           <MapPin size={16} className="text-primary" />
           {property.location}
         </a>
 
+        {/* Feature Icons Section */}
         <div className="mt-6 grid grid-cols-2 gap-3 text-sm">
           {property.listingType === 'rental' && (
             <>
@@ -94,6 +111,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
           )}
         </div>
       </CardContent>
+
+      {/* Footer with Price and Call to Action */}
       <CardFooter className="flex items-center justify-between p-6 pt-0">
         <div className="font-bold font-headline text-2xl text-primary">
           {property.listingType === 'rental'
