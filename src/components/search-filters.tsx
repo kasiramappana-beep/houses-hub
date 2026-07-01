@@ -74,7 +74,7 @@ export function SearchFilters() {
     if (newMode === 'rental') {
       setMaxPrice(400000);
     } else {
-      setMaxPrice(20000000); // Start at 2 Cr for Buy mode default, range goes to 10 Cr
+      setMaxPrice(10000000); // Default 1 Cr for Sale
     }
   };
 
@@ -105,15 +105,16 @@ export function SearchFilters() {
 
   if (!mounted) return null;
 
-  // Optimized for user request: Rent 0-4 Lakh, Sale up to 10 Crore
+  // Optimized range: Rent 0-4 Lakh, Sale up to 10 Crore
   const currentMaxLimit = listingType === 'rental' ? 400000 : 100000000;
-  const currentStep = listingType === 'rental' ? 5000 : 1000000; // 10 Lakh steps for Sale mode
+  const currentStep = listingType === 'rental' ? 5000 : 1000000; 
 
   return (
     <div className="w-full rounded-xl bg-card p-4 shadow-2xl border border-border/50">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center gap-3 md:flex-row">
           <div className="relative w-full md:flex-1">
+            {/* RESTORED MAP PIN ICON */}
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
             <Input
               type="text"

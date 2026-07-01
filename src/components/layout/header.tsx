@@ -78,7 +78,7 @@ export function Header() {
           </div>
         </div>
 
-        {/* Center Section: Navigation (Desktop) & Logo (Mobile) */}
+        {/* Center Section: Navigation (Desktop) */}
         <div className="flex-1 flex justify-center items-center">
           <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
             {navLinks.map((link) => (
@@ -101,7 +101,7 @@ export function Header() {
           </div>
         </div>
 
-        {/* Right Section: Location & Auth */}
+        {/* Right Section: Location & Auth (Restored balanced layout) */}
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="hidden xs:flex">
             <CurrentLocation />
