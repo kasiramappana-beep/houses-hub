@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useRef, useEffect, useState } from 'react';
@@ -28,54 +29,32 @@ export default function Home() {
 
   const locationFilter = mounted ? (searchParams.get('location')?.toLowerCase() || '') : '';
   const typesFilter = mounted ? (searchParams.get('types')?.split(',') || []) : [];
-  const modeFilter = mounted ? (searchParams.get('mode') as 'rental' | 'sale' | null) : null;
   const maxPriceFilter = mounted ? (searchParams.get('maxPrice') ? parseInt(searchParams.get('maxPrice')!) : null) : null;
 
-  const rentalQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'rental_properties'), orderBy('createdAt', 'desc'));
-  }, [firestore]);
-
+  // The Homepage acts as the "Buy" page, so we only fetch sale properties
   const saleQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'sale_properties'), orderBy('createdAt', 'desc'));
   }, [firestore]);
 
-  const { data: rentals, isLoading: isRentalsLoading } = useCollection<Property>(rentalQuery);
   const { data: sales, isLoading: isSalesLoading } = useCollection<Property>(saleQuery);
 
-  const allProperties = useMemo(() => {
-    const combined = [...(rentals || []), ...(sales || [])];
-    return combined.sort((a, b) => {
-      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return dateB - dateA;
-    });
-  }, [rentals, sales]);
-
   const filteredProperties = useMemo(() => {
-    return allProperties.filter((property) => {
+    if (!sales) return [];
+    return sales.filter((property) => {
       const matchesLocation = !locationFilter || property.location.toLowerCase().includes(locationFilter);
-      const matchesType = typesFilter.length === 0 || 
-        (property.listingType === 'sale' && typesFilter.includes((property as any).propertyType)) ||
-        (property.listingType === 'rental' && typesFilter.includes('flat'));
-      
-      const matchesMode = !modeFilter || property.listingType === modeFilter;
+      const matchesType = typesFilter.length === 0 || typesFilter.includes((property as any).propertyType);
       
       let matchesPrice = true;
       if (maxPriceFilter !== null) {
-        if (property.listingType === 'rental') {
-          matchesPrice = (property as any).monthlyRent <= maxPriceFilter;
-        } else {
-          matchesPrice = (property as any).salePrice <= maxPriceFilter;
-        }
+        matchesPrice = (property as any).salePrice <= maxPriceFilter;
       }
 
-      return matchesLocation && matchesType && matchesMode && matchesPrice;
+      return matchesLocation && matchesType && matchesPrice;
     });
-  }, [allProperties, locationFilter, typesFilter, modeFilter, maxPriceFilter]);
+  }, [sales, locationFilter, typesFilter, maxPriceFilter]);
 
-  const isFiltered = locationFilter || typesFilter.length > 0 || modeFilter || maxPriceFilter;
+  const isFiltered = locationFilter || typesFilter.length > 0 || maxPriceFilter !== null;
   const displayProperties = isFiltered ? filteredProperties : filteredProperties.slice(0, 6);
 
   useEffect(() => {
@@ -147,10 +126,10 @@ export default function Home() {
         <div className="relative z-10 flex h-full flex-col items-center justify-center space-y-8 text-center px-4">
           <div className="space-y-4 animate-in fade-in slide-in-from-bottom-8 duration-1000">
             <h1 className="font-headline text-4xl font-black md:text-5xl lg:text-6xl tracking-tight uppercase drop-shadow-xl leading-tight">
-              Find Your <span className="text-accent drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">Next Home</span>
+              Buy Your <span className="text-accent drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">Next Home</span>
             </h1>
             <p className="mx-auto max-w-2xl text-base md:text-lg text-gray-100 drop-shadow-md font-medium tracking-normal uppercase">
-              DISCOVER PREMIUM PROPERTIES ACROSS <span className="text-accent font-bold">ANDHRA PRADESH</span>
+              DISCOVER PREMIUM PROPERTIES FOR SALE IN <span className="text-accent font-bold">ANDHRA PRADESH</span>
             </p>
           </div>
           <div className="w-full max-w-5xl mt-2 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
@@ -160,20 +139,20 @@ export default function Home() {
       </section>
 
       <section className="container mx-auto px-4 py-16 md:py-24">
-        {(isRentalsLoading || isSalesLoading) ? (
+        {isSalesLoading ? (
           <div className="flex h-64 items-center justify-center"><Loader className="h-8 w-8 animate-spin text-primary" /></div>
         ) : (
           <>
             <div className="mb-12 flex items-end justify-between">
               <div className="space-y-2">
                 <h2 className="font-headline text-4xl font-bold">
-                  {isFiltered ? `Search Results (${filteredProperties.length})` : 'Featured Properties'}
+                  {isFiltered ? `Search Results (${filteredProperties.length})` : 'Featured Properties for Sale'}
                 </h2>
-                <p className="text-muted-foreground">Handpicked properties for you in Andhra Pradesh.</p>
+                <p className="text-muted-foreground">Find your dream home with verified listings and clear titles.</p>
               </div>
               {!isFiltered && (
                 <Button variant="link" asChild className="text-lg">
-                  <Link href="/rent">View All Rentals</Link>
+                  <Link href="/rent">Looking to Rent instead?</Link>
                 </Button>
               )}
             </div>

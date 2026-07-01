@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Input } from '@/components/ui/input';
@@ -19,20 +20,18 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
 /**
- * Search and Filter component for the homepage and rental page.
- * Synchronized with the Global Header location detection.
- * Now includes a Rent/Sale toggle with contextual price ranges.
+ * Search and Filter component.
+ * Features a restored MapPin icon and 10 Cr price range for buying.
  */
 export function SearchFilters() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const { toast } = useToast();
   
   const [location, setLocation] = useState('');
-  const [listingType, setListingType] = useState<'rental' | 'sale'>('rental');
+  const [listingType, setListingType] = useState<'rental' | 'sale'>('sale');
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
-  const [maxPrice, setMaxPrice] = useState(400000); // Default 4 Lakh for Rent
+  const [maxPrice, setMaxPrice] = useState(100000000); // Default 10 Cr for Buy
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -53,8 +52,10 @@ export function SearchFilters() {
       setListingType(mode);
       if (price) setMaxPrice(parseInt(price));
     } else {
-      setListingType('rental');
-      setMaxPrice(400000);
+      // On homepage (Buy page), default to sale and 10 Cr
+      setListingType('sale');
+      if (price) setMaxPrice(parseInt(price));
+      else setMaxPrice(100000000);
     }
 
     const handleLocationDetected = (e: Event) => {
@@ -109,11 +110,12 @@ export function SearchFilters() {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center gap-3 md:flex-row">
           <div className="relative w-full md:flex-1">
-            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
+            {/* RESTORED MAP PIN ICON */}
+            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary z-10" />
             <Input
               type="text"
               placeholder="Town, City or Pin Code (Press Enter to search)"
-              className="pl-10 h-12 text-lg focus-visible:ring-primary"
+              className="pl-10 h-12 text-lg focus-visible:ring-primary bg-background"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               onKeyDown={handleKeyPress}
