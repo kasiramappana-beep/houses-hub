@@ -101,9 +101,12 @@ export function Header() {
           </div>
         </div>
 
-        {/* Right Section: Auth & Location */}
+        {/* Right Section: Location & Auth */}
         <div className="flex items-center gap-2 sm:gap-4 ml-auto">
-          {/* User Auth */}
+          {/* Location Detector - Now to the left of the profile */}
+          <CurrentLocation />
+
+          {/* User Auth - Now at the far right corner */}
           <div className="flex items-center">
             {!isUserLoading && user ? (
               <DropdownMenu>
@@ -147,9 +150,6 @@ export function Header() {
               </div>
             ) : null}
           </div>
-
-          {/* Location Detector - Always visible on the right */}
-          <CurrentLocation />
         </div>
       </div>
     </header>
