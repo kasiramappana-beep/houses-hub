@@ -150,6 +150,12 @@ export function SearchFilters() {
                         onValueChange={(val) => setMaxPrice(val[0])}
                       />
                     </div>
+                    {/* Dynamic amount value displayed below the range bar */}
+                    <div className="text-center mb-1">
+                       <span className="text-sm font-black text-primary animate-in fade-in zoom-in-95 duration-200">
+                          {formatPrice(maxPrice)}
+                       </span>
+                    </div>
                     <div className="flex justify-between text-[10px] text-muted-foreground uppercase">
                       <span>₹0</span>
                       <span>{listingType === 'rental' ? '4 Lakh' : '10 Cr'}</span>
