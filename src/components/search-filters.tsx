@@ -45,7 +45,6 @@ export function SearchFilters() {
     if (loc) setLocation(loc);
     if (types) setSelectedTypes(types.split(','));
     
-    // Default to 'rental' if we are on the /rent page
     if (pathname === '/rent') {
         setListingType('rental');
         if (price) setMaxPrice(parseInt(price));
@@ -70,11 +69,10 @@ export function SearchFilters() {
   const handleModeChange = (val: string) => {
     const newMode = val as 'rental' | 'sale';
     setListingType(newMode);
-    // Adjust default max price based on mode
     if (newMode === 'rental') {
       setMaxPrice(400000);
     } else {
-      setMaxPrice(100000000); // Default 10 Cr for Sale
+      setMaxPrice(100000000); 
     }
   };
 
@@ -85,8 +83,6 @@ export function SearchFilters() {
     params.set('mode', listingType);
     params.set('maxPrice', maxPrice.toString());
     
-    // If we switch to Sale while on /rent, go to home
-    // If we are on home, stay on home.
     const targetPath = (pathname === '/rent' && listingType === 'sale') ? '/' : pathname;
     
     router.push(`${targetPath}?${params.toString()}`);
@@ -105,7 +101,6 @@ export function SearchFilters() {
 
   if (!mounted) return null;
 
-  // Optimized range: Rent 0-4 Lakh, Sale up to 10 Crore
   const currentMaxLimit = listingType === 'rental' ? 400000 : 100000000;
   const currentStep = listingType === 'rental' ? 5000 : 1000000; 
 
