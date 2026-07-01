@@ -103,17 +103,19 @@ export function Header() {
 
         {/* Right Section: Location & Auth */}
         <div className="flex items-center gap-2 sm:gap-4 ml-auto">
-          {/* Location Detector - Now to the left of the profile */}
-          <CurrentLocation />
+          {/* Location Detector */}
+          <div className="hidden xs:flex">
+            <CurrentLocation />
+          </div>
 
-          {/* User Auth - Now at the far right corner */}
+          {/* User Auth - Truly at the end of the line */}
           <div className="flex items-center">
             {!isUserLoading && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0 overflow-hidden hover:bg-transparent focus-visible:ring-0">
-                    <Avatar className="h-9 w-9 border-2 border-primary/10">
-                      <AvatarFallback className="bg-zinc-900 text-primary text-sm font-bold">
+                  <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden hover:bg-transparent focus-visible:ring-0">
+                    <Avatar className="h-10 w-10 border-2 border-primary/20 shadow-md">
+                      <AvatarFallback className="bg-zinc-950 text-primary text-base font-black">
                         {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
@@ -140,12 +142,12 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : !isUserLoading ? (
-              <div className="flex items-center gap-1 sm:gap-2">
-                <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-xs h-8" asChild>
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-xs h-9 px-4 rounded-full" asChild>
                   <Link href="/login">Sign In</Link>
                 </Button>
-                <Button size="sm" asChild className="h-8 px-3 text-xs bg-primary hover:bg-primary/90 font-bold">
-                  <Link href="/signup">Join</Link>
+                <Button size="sm" asChild className="h-9 px-5 text-xs bg-primary hover:bg-primary/90 font-bold rounded-full shadow-lg">
+                  <Link href="/signup">Join Hub</Link>
                 </Button>
               </div>
             ) : null}
