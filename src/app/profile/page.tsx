@@ -1,5 +1,14 @@
 'use client';
 
+/**
+ * @fileOverview MY PROFILE PAGE
+ * User dashboard to manage personal details and property history.
+ * 
+ * ERROR FIXES:
+ * - Resolved hydration mismatch on 'creationTime' by guarding with 'mounted' state.
+ * - Centralized component imports.
+ */
+
 import { useState, useEffect } from 'react';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc } from 'firebase/firestore';
@@ -41,6 +50,11 @@ export default function MyProfilePage() {
   const firestore = useFirestore();
   const { toast } = useToast();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
@@ -107,7 +121,7 @@ export default function MyProfilePage() {
     });
   };
 
-  if (isUserLoading || isDbUserLoading) {
+  if (isUserLoading || isDbUserLoading || !mounted) {
     return (
       <div className="flex h-[calc(100vh-theme(spacing.14))] items-center justify-center">
         <Loader className="h-8 w-8 animate-spin text-primary" />
@@ -118,68 +132,75 @@ export default function MyProfilePage() {
   if (!user) {
     return (
       <div className="flex h-[calc(100vh-theme(spacing.14))] flex-col items-center justify-center gap-4">
-        <h2 className="text-2xl font-bold">Please sign in to view your profile</h2>
-        <Button asChild>
-          <Link href="/login">Sign In</Link>
+        <h2 className="text-2xl font-bold uppercase tracking-tight">Please sign in</h2>
+        <Button asChild className="rounded-full px-8">
+          <Link href="/login">Sign In to Dashboard</Link>
         </Button>
       </div>
     );
   }
 
+  // Safe locale date string for hydration
+  const memberSince = user.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : 'Recently';
+
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-12">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
+    <div className="container mx-auto max-w-6xl px-4 py-16">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-4">
+        {/* Profile Sidebar */}
         <div className="lg:col-span-1">
-          <Card className="sticky top-20">
-            <CardHeader className="text-center">
-              <CardTitle className="font-headline text-2xl">{displayName}</CardTitle>
+          <Card className="sticky top-24 rounded-3xl shadow-xl overflow-hidden">
+            <CardHeader className="text-center bg-muted/30 pb-10 pt-10">
+              <div className="mx-auto mb-4 h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center border-4 border-background shadow-inner">
+                <span className="text-4xl font-black text-primary uppercase">{displayName.charAt(0)}</span>
+              </div>
+              <CardTitle className="font-headline text-2xl uppercase tracking-tight">{displayName}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <Calendar size={16} />
-                  <span>Joined {user.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : 'Recently'}</span>
+            <CardContent className="space-y-6 pt-8">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 text-sm font-medium text-muted-foreground">
+                  <Calendar size={18} className="text-primary" />
+                  <span>Joined {memberSince}</span>
                 </div>
                 {dbUser?.phoneNumber && (
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                    <Phone size={16} />
+                  <div className="flex items-center gap-3 text-sm font-medium text-muted-foreground">
+                    <Phone size={18} className="text-primary" />
                     <span>{dbUser.phoneNumber}</span>
                   </div>
                 )}
                 {dbUser?.address && (
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                    <MapPin size={16} />
+                  <div className="flex items-center gap-3 text-sm font-medium text-muted-foreground">
+                    <MapPin size={18} className="text-primary" />
                     <span className="line-clamp-2">{dbUser.address}</span>
                   </div>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-2 pt-4">
+              <div className="grid grid-cols-1 gap-3 pt-4">
                 <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full rounded-full h-12 font-bold uppercase text-[10px] tracking-widest">
                       <Edit2 className="mr-2 h-4 w-4" />
-                      Edit Profile
+                      Edit Details
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-md">
+                  <DialogContent className="max-w-md rounded-[2.5rem]">
                     <DialogHeader>
-                      <DialogTitle>Edit Profile</DialogTitle>
+                      <DialogTitle className="font-headline uppercase">Update Profile</DialogTitle>
                       <DialogDescription>
-                        Update your personal information securely.
+                        Maintain your contact info so buyers and sellers can reach you.
                       </DialogDescription>
                     </DialogHeader>
                     <Form {...form}>
-                      <form onSubmit={form.handleSubmit(onProfileSubmit)} className="space-y-4">
+                      <form onSubmit={form.handleSubmit(onProfileSubmit)} className="space-y-5 py-4">
                         <div className="grid grid-cols-2 gap-4">
                           <FormField
                             control={form.control}
                             name="firstName"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>First Name</FormLabel>
+                                <FormLabel className="text-[10px] uppercase font-bold tracking-widest">First Name</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="First name" {...field} />
+                                  <Input placeholder="John" className="rounded-xl" {...field} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -190,9 +211,9 @@ export default function MyProfilePage() {
                             name="lastName"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Last Name</FormLabel>
+                                <FormLabel className="text-[10px] uppercase font-bold tracking-widest">Last Name</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Last name" {...field} />
+                                  <Input placeholder="Doe" className="rounded-xl" {...field} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -204,9 +225,9 @@ export default function MyProfilePage() {
                           name="phoneNumber"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Phone Number</FormLabel>
+                              <FormLabel className="text-[10px] uppercase font-bold tracking-widest">Phone Number</FormLabel>
                               <FormControl>
-                                <Input placeholder="+91 98765 43210" {...field} />
+                                <Input placeholder="+91 98765 43210" className="rounded-xl" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -217,26 +238,26 @@ export default function MyProfilePage() {
                           name="address"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Address</FormLabel>
+                              <FormLabel className="text-[10px] uppercase font-bold tracking-widest">Full Address</FormLabel>
                               <FormControl>
-                                <Input placeholder="Enter your full address" {...field} />
+                                <Input placeholder="H.No, Street, Area, City" className="rounded-xl" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
-                        <DialogFooter>
-                          <Button type="submit">Save Changes</Button>
+                        <DialogFooter className="pt-4">
+                          <Button type="submit" className="w-full rounded-full h-12 font-black uppercase text-xs">Save Profile</Button>
                         </DialogFooter>
                       </form>
                     </Form>
                   </DialogContent>
                 </Dialog>
 
-                <Button variant="default" className="w-full" asChild>
+                <Button variant="default" className="w-full rounded-full h-12 font-black uppercase text-[10px] tracking-widest shadow-lg" asChild>
                   <Link href="/properties/new">
                     <PlusCircle className="mr-2 h-4 w-4" />
-                    List New Property
+                    New Listing
                   </Link>
                 </Button>
               </div>
@@ -244,48 +265,51 @@ export default function MyProfilePage() {
           </Card>
         </div>
 
+        {/* Property History Feed */}
         <div className="lg:col-span-3">
-          <div className="mb-6 flex items-center gap-2">
-            <History className="h-6 w-6 text-primary" />
-            <h2 className="font-headline text-3xl font-bold">My Property History</h2>
+          <div className="mb-8 flex items-center gap-3">
+            <History className="h-8 w-8 text-primary" />
+            <h2 className="font-headline text-4xl font-black uppercase tracking-tight">Listing History</h2>
           </div>
 
           <Tabs defaultValue="rentals" className="w-full">
-            <TabsList className="mb-8 grid w-full max-w-md grid-cols-2">
-              <TabsTrigger value="rentals">Rentals ({rentals?.length || 0})</TabsTrigger>
-              <TabsTrigger value="sales">Sales ({sales?.length || 0})</TabsTrigger>
+            <TabsList className="mb-10 grid w-full max-w-md grid-cols-2 bg-muted/50 p-1 rounded-2xl">
+              <TabsTrigger value="rentals" className="rounded-xl data-[state=active]:bg-background uppercase text-[10px] font-black tracking-widest h-10">Rentals ({rentals?.length || 0})</TabsTrigger>
+              <TabsTrigger value="sales" className="rounded-xl data-[state=active]:bg-background uppercase text-[10px] font-black tracking-widest h-10">Sales ({sales?.length || 0})</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="rentals">
+            <TabsContent value="rentals" className="animate-in fade-in slide-in-from-bottom-2">
               {isRentalsLoading ? (
-                <div className="flex justify-center py-12"><Loader className="animate-spin" /></div>
+                <div className="flex justify-center py-20"><Loader className="animate-spin h-10 w-10 text-primary" /></div>
               ) : rentals && rentals.length > 0 ? (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
                   {rentals.map((property) => (
                     <PropertyCard key={property.id} property={property} />
                   ))}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed py-12 text-center text-muted-foreground">
-                  <Home className="mb-4 h-12 w-12 opacity-20" />
-                  <p>You haven't listed any rental properties yet.</p>
+                <div className="flex flex-col items-center justify-center rounded-[2.5rem] border-2 border-dashed py-24 text-center text-muted-foreground bg-muted/10">
+                  <Home className="mb-4 h-16 w-16 opacity-10" />
+                  <p className="text-xl font-bold uppercase tracking-tight text-foreground">No Rental Listings</p>
+                  <p className="mt-1">You haven't posted any properties for rent yet.</p>
                 </div>
               )}
             </TabsContent>
 
-            <TabsContent value="sales">
+            <TabsContent value="sales" className="animate-in fade-in slide-in-from-bottom-2">
               {isSalesLoading ? (
-                <div className="flex justify-center py-12"><Loader className="animate-spin" /></div>
+                <div className="flex justify-center py-20"><Loader className="animate-spin h-10 w-10 text-primary" /></div>
               ) : sales && sales.length > 0 ? (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
                   {sales.map((property) => (
                     <PropertyCard key={property.id} property={property} />
                   ))}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed py-12 text-center text-muted-foreground">
-                  <Building className="mb-4 h-12 w-12 opacity-20" />
-                  <p>You haven't listed any properties for sale yet.</p>
+                <div className="flex flex-col items-center justify-center rounded-[2.5rem] border-2 border-dashed py-24 text-center text-muted-foreground bg-muted/10">
+                  <Building className="mb-4 h-16 w-16 opacity-10" />
+                  <p className="text-xl font-bold uppercase tracking-tight text-foreground">No Properties For Sale</p>
+                  <p className="mt-1">You haven't posted any properties for sale yet.</p>
                 </div>
               )}
             </TabsContent>
