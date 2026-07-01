@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/logo';
-import { Menu, LogOut, User } from 'lucide-react';
+import { Menu, LogOut, User as UserIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
@@ -41,7 +41,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center px-4">
-        {/* Left Section: Logo (Desktop) & Menu (Mobile) */}
+        {/* Left Section: Logo & Mobile Trigger */}
         <div className="flex items-center gap-2">
           <div className="md:hidden">
             <Sheet>
@@ -73,9 +73,7 @@ export function Header() {
               </SheetContent>
             </Sheet>
           </div>
-          <div className="hidden md:flex">
-            <Logo />
-          </div>
+          <Logo className="hidden md:flex" />
         </div>
 
         {/* Center Section: Navigation (Desktop) */}
@@ -96,13 +94,11 @@ export function Header() {
               </Button>
             ))}
           </nav>
-          <div className="md:hidden">
-            <Logo />
-          </div>
+          <Logo className="md:hidden" />
         </div>
 
-        {/* Right Section: Location & Auth */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Right Section: Location & Profile/Auth */}
+        <div className="flex items-center gap-2 sm:gap-4">
           <div className="hidden xs:flex">
             <CurrentLocation />
           </div>
@@ -129,7 +125,7 @@ export function Header() {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href="/profile">
-                      <User className="mr-2 h-4 w-4" />
+                      <UserIcon className="mr-2 h-4 w-4" />
                       <span>Profile & History</span>
                     </Link>
                   </DropdownMenuItem>
