@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Input } from '@/components/ui/input';
@@ -84,6 +83,7 @@ export function SearchFilters() {
     params.set('mode', listingType);
     params.set('maxPrice', maxPrice.toString());
     
+    // Redirect to homepage if searching for "Sale" while on the rent page
     const targetPath = (pathname === '/rent' && listingType === 'sale') ? '/' : pathname;
     
     router.push(`${targetPath}?${params.toString()}`);
@@ -106,16 +106,16 @@ export function SearchFilters() {
   const currentStep = listingType === 'rental' ? 5000 : 1000000; 
 
   return (
-    <div className="w-full rounded-xl bg-card p-4 shadow-2xl border border-border/50">
+    <div className="w-full rounded-2xl bg-card p-4 shadow-2xl border border-border/50">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center gap-3 md:flex-row">
           <div className="relative w-full md:flex-1">
-            {/* RESTORED MAP PIN ICON */}
+            {/* DEFINITELY RESTORED MAP PIN ICON */}
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary z-10" />
             <Input
               type="text"
               placeholder="Town, City or Pin Code (Press Enter to search)"
-              className="pl-10 h-12 text-lg focus-visible:ring-primary bg-background"
+              className="pl-10 h-12 text-lg rounded-xl focus-visible:ring-primary bg-background"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               onKeyDown={handleKeyPress}
@@ -126,12 +126,12 @@ export function SearchFilters() {
           <div className="flex w-full gap-2 md:w-auto">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="h-12 w-full md:w-auto px-6 border-2">
+                <Button variant="outline" className="h-12 w-full md:w-auto px-6 border-2 rounded-xl">
                   <SlidersHorizontal className="mr-2 h-4 w-4" />
                   Filters
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-80 p-4" align="end">
+              <DropdownMenuContent className="w-80 p-4 rounded-2xl shadow-2xl" align="end">
                 <div className="space-y-4">
                   <div>
                     <DropdownMenuLabel className="px-0 mb-3 flex items-center gap-2">
@@ -186,7 +186,7 @@ export function SearchFilters() {
                               setSelectedTypes(selectedTypes.filter((t) => t !== type));
                             }
                           }}
-                          className="capitalize py-2"
+                          className="capitalize py-2 rounded-lg"
                         >
                           <Building2 className="mr-2 h-4 w-4 text-muted-foreground" />
                           {type}
@@ -195,7 +195,7 @@ export function SearchFilters() {
                     </div>
                   </div>
 
-                  <Button className="w-full mt-2" onClick={handleSearch}>
+                  <Button className="w-full mt-2 rounded-xl h-11 font-bold" onClick={handleSearch}>
                     Apply Filters
                   </Button>
                 </div>
