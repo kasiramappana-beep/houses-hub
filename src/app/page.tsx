@@ -2,14 +2,16 @@
 
 /**
  * @fileOverview HOME / BUY PAGE
- * This file serves as the main landing page and the primary portal for BUYING properties.
- * Features:
- * - Hero section with "Find Your Next Home" text.
- * - Strict filtering for 'sale_properties' only.
- * - Integrated SearchFilters with MapPin restoration.
+ * This serves as the primary portal for BUYING properties.
+ * 
+ * FEATURES:
+ * - HERO SECTION: "Find Your Next Home" branding with background video.
+ * - SEARCH FILTERS: Integrates the premium SearchFilters with MapPin.
+ * - SALE LISTINGS: Strictly displays properties from 'sale_properties'.
+ * - CURVED DESIGN: All cards use the rounded-[2.5rem] aesthetic.
  */
 
-import { useMemo, useRef, useEffect, useState } from 'react';
+import { useMemo, useRef, useEffect, useState, Suspense } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { PropertyCard } from '@/components/property/property-card';
@@ -19,29 +21,32 @@ import Link from 'next/link';
 import { Loader, Volume2, VolumeX } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import type { Property } from '@/lib/types';
+import Loading from './loading';
 
-// Video assets for the background
+// Background assets
 const HERO_VIDEO_URL = "https://assets.mixkit.co/videos/preview/mixkit-selecting-a-location-on-a-map-41724-large.mp4";
 
-export default function Home() {
+/**
+ * Inner content component to handle search logic safely within a Suspense boundary.
+ */
+function HomeContent() {
   const searchParams = useSearchParams();
   const firestore = useFirestore();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
   const [videoError, setVideoError] = useState(false);
-  const [mounted, setMount] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  // Handle hydration
   useEffect(() => {
-    setMount(true);
+    setMounted(true);
   }, []);
 
-  // Extraction of search parameters for the Buy page
+  // Filter Extraction
   const locationFilter = mounted ? (searchParams.get('location')?.toLowerCase() || '') : '';
   const typesFilter = mounted ? (searchParams.get('types')?.split(',') || []) : [];
   const maxPriceFilter = mounted ? (searchParams.get('maxPrice') ? parseInt(searchParams.get('maxPrice')!) : null) : null;
 
-  // DATABASE: Strictly fetching properties for SALE
+  // DATABASE: Strictly SALE properties
   const saleQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'sale_properties'), orderBy('createdAt', 'desc'));
@@ -49,26 +54,20 @@ export default function Home() {
 
   const { data: sales, isLoading: isSalesLoading } = useCollection<Property>(saleQuery);
 
-  // Client-side filtering logic
   const filteredProperties = useMemo(() => {
     if (!sales) return [];
     return sales.filter((property) => {
       const matchesLocation = !locationFilter || property.location.toLowerCase().includes(locationFilter);
       const matchesType = typesFilter.length === 0 || typesFilter.includes((property as any).propertyType);
-      
       let matchesPrice = true;
-      if (maxPriceFilter !== null) {
-        matchesPrice = (property as any).salePrice <= maxPriceFilter;
-      }
-
+      if (maxPriceFilter !== null) matchesPrice = (property as any).salePrice <= maxPriceFilter;
       return matchesLocation && matchesType && matchesPrice;
     });
   }, [sales, locationFilter, typesFilter, maxPriceFilter]);
 
-  const isFiltered = locationFilter || typesFilter.length > 0 || maxPriceFilter !== null;
+  const isFiltered = locationFilter || typesFilter.length > 0 || (maxPriceFilter !== null && maxPriceFilter < 100000000);
   const displayProperties = isFiltered ? filteredProperties : filteredProperties.slice(0, 6);
 
-  // Autoplay video settings
   useEffect(() => {
     if (mounted && videoRef.current) {
       videoRef.current.muted = true;
@@ -104,22 +103,17 @@ export default function Home() {
               <source src={HERO_VIDEO_URL} type="video/mp4" />
             </video>
           ) : (
-            <div 
-              className="h-full w-full bg-[url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=80&w=1920')] bg-cover bg-center" 
-              role="img" 
-              aria-label="Modern luxury home"
-            />
+            <div className="h-full w-full bg-[url('https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=80&w=1920')] bg-cover bg-center" />
           )}
           <div className="absolute inset-0 bg-black/40" />
         </div>
 
-        {/* Video Controls */}
         {!videoError && (
           <div className="absolute bottom-10 right-10 z-20">
             <Button
               variant="outline"
               size="icon"
-              className="h-12 w-12 rounded-full border-white/20 bg-black/30 backdrop-blur-xl text-white hover:bg-black/50 hover:border-white/40 transition-all"
+              className="h-12 w-12 rounded-full border-white/20 bg-black/30 backdrop-blur-xl text-white hover:bg-black/50 transition-all"
               onClick={toggleMute}
             >
               {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
@@ -132,12 +126,11 @@ export default function Home() {
             <h1 className="font-headline text-4xl font-black md:text-5xl lg:text-6xl tracking-tight uppercase drop-shadow-xl leading-tight">
               Find Your <span className="text-accent drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">Next Home</span>
             </h1>
-            <p className="mx-auto max-w-2xl text-base md:text-lg text-gray-100 drop-shadow-md font-medium tracking-normal uppercase">
-              DISCOVER PREMIUM PROPERTIES FOR SALE IN <span className="text-accent font-bold">ANDHRA PRADESH</span>
+            <p className="mx-auto max-w-2xl text-base md:text-lg text-gray-100 drop-shadow-md font-medium uppercase">
+              PREMIUM PROPERTIES FOR SALE IN <span className="text-accent font-bold">ANDHRA PRADESH</span>
             </p>
           </div>
 
-          {/* SEARCH FILTERS: Includes restored MapPin and Budget Display */}
           <div className="w-full max-w-5xl mt-2 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
             <SearchFilters />
           </div>
@@ -150,12 +143,12 @@ export default function Home() {
           <div className="flex h-64 items-center justify-center"><Loader className="h-8 w-8 animate-spin text-primary" /></div>
         ) : (
           <>
-            <div className="mb-12 flex items-end justify-between">
+            <div className="mb-12 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
               <div className="space-y-2">
                 <h2 className="font-headline text-4xl font-bold">
                   {isFiltered ? `Search Results (${filteredProperties.length})` : 'Featured Properties for Sale'}
                 </h2>
-                <p className="text-muted-foreground">Verified listings with clear titles for a secure purchase.</p>
+                <p className="text-muted-foreground">Handpicked verified listings for your peace of mind.</p>
               </div>
               {!isFiltered && (
                 <Button variant="link" asChild className="text-lg">
@@ -173,9 +166,9 @@ export default function Home() {
             ) : (
               <div className="flex flex-col items-center justify-center rounded-[2.5rem] border-2 border-dashed py-32 text-center text-muted-foreground bg-muted/20">
                 <p className="text-2xl font-semibold text-foreground">No properties match your criteria.</p>
-                <p className="mt-2">Try widening your search area or removing filters.</p>
+                <p className="mt-2">Try adjusting your budget or search area.</p>
                 <Button variant="outline" className="mt-8 px-8 h-12 text-lg rounded-full" asChild>
-                  <Link href="/">Clear All Filters</Link>
+                  <Link href="/">Clear Filters</Link>
                 </Button>
               </div>
             )}
@@ -183,5 +176,16 @@ export default function Home() {
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * Main Home Export with Suspense wrapper to handle useSearchParams() correctly.
+ */
+export default function Home() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <HomeContent />
+    </Suspense>
   );
 }

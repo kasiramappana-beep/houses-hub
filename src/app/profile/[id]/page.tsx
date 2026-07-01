@@ -5,7 +5,7 @@ import { useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase
 import { collection, query, where, doc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PropertyCard } from '@/components/property-card';
+import { PropertyCard } from '@/components/property/property-card';
 import { Loader, User, Home, Building, ShieldCheck } from 'lucide-react';
 import type { Property } from '@/lib/types';
 

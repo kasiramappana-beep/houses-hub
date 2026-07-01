@@ -6,7 +6,7 @@ import { collection, query, where, doc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PropertyCard } from '@/components/property-card';
+import { PropertyCard } from '@/components/property/property-card';
 import { Loader, Calendar, Building, Home, PlusCircle, History, Edit2, Phone, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import type { Property } from '@/lib/types';
@@ -92,7 +92,6 @@ export default function MyProfilePage() {
 
     const fullName = `${data.firstName} ${data.lastName}`.trim();
     
-    // We store the user profile data in the '/users' collection in Firestore.
     setDocumentNonBlocking(userDocRef, {
       id: user.uid,
       name: fullName,
@@ -167,7 +166,7 @@ export default function MyProfilePage() {
                     <DialogHeader>
                       <DialogTitle>Edit Profile</DialogTitle>
                       <DialogDescription>
-                        Update your personal information. This data is stored securely in your private profile.
+                        Update your personal information securely.
                       </DialogDescription>
                     </DialogHeader>
                     <Form {...form}>
@@ -207,7 +206,7 @@ export default function MyProfilePage() {
                             <FormItem>
                               <FormLabel>Phone Number</FormLabel>
                               <FormControl>
-                                <Input placeholder="e.g., +91 98765 43210" {...field} />
+                                <Input placeholder="+91 98765 43210" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>

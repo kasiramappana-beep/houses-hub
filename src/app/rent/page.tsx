@@ -2,14 +2,15 @@
 
 /**
  * @fileOverview RENT PAGE
- * This file serves as the dedicated portal for RENTAL properties.
- * Features:
- * - Dedicated filtering for 'rental_properties'.
- * - Budget slider optimized for monthly rental ranges (0 - 4 Lakhs).
- * - Highly curved property cards for visual consistency.
+ * Dedicated portal for viewing rental properties.
+ * 
+ * FEATURES:
+ * - DEDICATED QUERY: Fetches from 'rental_properties'.
+ * - RENT FILTERS: SearchFilters defaults to rent mode with ₹0-4 Lakh range.
+ * - CURVED DESIGN: Maintains the rounded-[2.5rem] aesthetic.
  */
 
-import { useMemo, useEffect, useState } from 'react';
+import { useMemo, useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -19,8 +20,9 @@ import { PropertyCard } from '@/components/property/property-card';
 import { SearchFilters } from '@/components/property/search-filters';
 import { useSearchParams } from 'next/navigation';
 import type { Property } from '@/lib/types';
+import Loading from '@/app/loading';
 
-export default function RentPage() {
+function RentContent() {
   const firestore = useFirestore();
   const searchParams = useSearchParams();
   const [mounted, setMounted] = useState(false);
@@ -29,7 +31,7 @@ export default function RentPage() {
     setMounted(true);
   }, []);
 
-  // DATABASE: Strictly fetching properties for RENT
+  // DATABASE: Rental specific query
   const rentalQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'rental_properties'), orderBy('createdAt', 'desc'));
@@ -37,27 +39,23 @@ export default function RentPage() {
 
   const { data: rentalProperties, isLoading } = useCollection<Property>(rentalQuery);
 
-  // Extraction of search parameters for the Rent page
+  // Filters
   const locationFilter = mounted ? (searchParams.get('location')?.toLowerCase() || '') : '';
   const typesFilter = mounted ? (searchParams.get('types')?.split(',') || []) : [];
   const maxPriceFilter = mounted ? (searchParams.get('maxPrice') ? parseInt(searchParams.get('maxPrice')!) : null) : null;
 
-  // Filtering logic specific to rentals
   const filteredProperties = useMemo(() => {
     if (!rentalProperties) return [];
     return rentalProperties.filter((property) => {
       const matchesLocation = !locationFilter || property.location.toLowerCase().includes(locationFilter);
       const matchesType = typesFilter.length === 0 || typesFilter.includes((property as any).bhkType);
-      
       let matchesPrice = true;
-      if (maxPriceFilter !== null) {
-        matchesPrice = (property as any).monthlyRent <= maxPriceFilter;
-      }
+      if (maxPriceFilter !== null) matchesPrice = (property as any).monthlyRent <= maxPriceFilter;
       return matchesLocation && matchesType && matchesPrice;
     });
   }, [rentalProperties, locationFilter, typesFilter, maxPriceFilter]);
 
-  const isFiltered = locationFilter || typesFilter.length > 0 || maxPriceFilter !== null;
+  const isFiltered = locationFilter || typesFilter.length > 0 || (maxPriceFilter !== null && maxPriceFilter < 400000);
 
   if (isLoading || !mounted) {
     return (
@@ -69,13 +67,12 @@ export default function RentPage() {
 
   return (
     <div className="container mx-auto px-4 py-12 md:py-16">
-      {/* Page Header */}
       <div className="mb-12 flex flex-col items-start justify-between gap-6 border-b pb-8 sm:flex-row sm:items-end">
         <div className="space-y-2">
           <h1 className="font-headline text-4xl font-bold tracking-tight md:text-5xl">
             Properties <span className="text-accent">For Rent</span>
           </h1>
-          <p className="text-lg text-muted-foreground">Find the perfect rental home in Andhra Pradesh.</p>
+          <p className="text-lg text-muted-foreground">Find premium rental homes in the best locations.</p>
         </div>
         <Button asChild size="lg" className="rounded-full px-8 shadow-lg transition-all hover:scale-105">
           <Link href="/properties/new">
@@ -85,12 +82,10 @@ export default function RentPage() {
         </Button>
       </div>
 
-      {/* RENT SEARCH FILTERS: Automatically defaults to 'rent' mode */}
       <div className="mb-12 w-full max-w-4xl mx-auto">
         <SearchFilters />
       </div>
 
-      {/* RENTAL LISTINGS: Highly curved (rounded-[2.5rem]) design */}
       {filteredProperties.length > 0 ? (
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {filteredProperties.map((property) => (
@@ -103,18 +98,26 @@ export default function RentPage() {
             {isFiltered ? <XCircle className="h-10 w-10" /> : <HomeIcon className="h-10 w-10" />}
           </div>
           <h3 className="font-headline text-2xl font-bold">
-            {isFiltered ? 'No Matches Found' : 'No Rental Properties Found'}
+            {isFiltered ? 'No Matches Found' : 'No Rental Properties Yet'}
           </h3>
           <p className="mt-2 text-muted-foreground max-w-xs mx-auto">
-            Try adjusting your filters or search in a different area.
+            Try adjusting your filters or checking back later.
           </p>
           <Button asChild variant="outline" className="mt-8 rounded-full px-8" size="lg">
             <Link href={isFiltered ? '/rent' : '/properties/new'}>
-              {isFiltered ? 'Clear Filters' : 'Get Started Now'}
+              {isFiltered ? 'Clear Filters' : 'List a Property'}
             </Link>
           </Button>
         </div>
       )}
     </div>
+  );
+}
+
+export default function RentPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <RentContent />
+    </Suspense>
   );
 }
