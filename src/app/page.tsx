@@ -3,8 +3,8 @@
 import { useMemo, useRef, useEffect, useState } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
-import { PropertyCard } from '@/components/property-card';
-import { SearchFilters } from '@/components/search-filters';
+import { PropertyCard } from '@/components/property/property-card';
+import { SearchFilters } from '@/components/property/search-filters';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Loader, Volume2, VolumeX } from 'lucide-react';
@@ -21,7 +21,6 @@ export default function Home() {
   const [videoError, setVideoError] = useState(false);
   const [mounted, setMount] = useState(false);
 
-  // Sync mount to avoid hydration mismatch
   useEffect(() => {
     setMount(true);
   }, []);
@@ -30,7 +29,7 @@ export default function Home() {
   const typesFilter = mounted ? (searchParams.get('types')?.split(',') || []) : [];
   const maxPriceFilter = mounted ? (searchParams.get('maxPrice') ? parseInt(searchParams.get('maxPrice')!) : null) : null;
 
-  // The Homepage acts as the "Buy" page, so we only fetch sale properties
+  // Homepage acts as the "Buy" page, strictly sale properties
   const saleQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'sale_properties'), orderBy('createdAt', 'desc'));
@@ -59,9 +58,7 @@ export default function Home() {
   useEffect(() => {
     if (mounted && videoRef.current) {
       videoRef.current.muted = true;
-      videoRef.current.play().catch(() => {
-        // Silent failure for autoplay
-      });
+      videoRef.current.play().catch(() => {});
     }
   }, [mounted]);
 
@@ -80,7 +77,6 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-      {/* Hero Section with Video Background */}
       <section className="relative h-[80vh] w-full overflow-hidden text-white">
         <div className="absolute inset-0 z-0 bg-black">
           {!videoError ? (
@@ -91,12 +87,9 @@ export default function Home() {
               playsInline
               autoPlay
               className="h-full w-full object-cover transition-opacity duration-1000"
-              onError={() => {
-                setVideoError(true);
-              }}
+              onError={() => setVideoError(true)}
             >
               <source src={HERO_VIDEO_URL} type="video/mp4" />
-              Your browser does not support the video tag.
             </video>
           ) : (
             <div 
@@ -108,7 +101,6 @@ export default function Home() {
           <div className="absolute inset-0 bg-black/40" />
         </div>
 
-        {/* Audio Toggle */}
         {!videoError && (
           <div className="absolute bottom-10 right-10 z-20">
             <Button
