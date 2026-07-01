@@ -16,11 +16,10 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { propertyTypes } from '@/lib/data-options';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { useToast } from '@/hooks/use-toast';
 
 /**
  * Search and Filter component.
- * Features a restored MapPin icon and 10 Cr price range for buying.
+ * Features a definitively restored MapPin icon and a budget range starting from 0 to 10 Cr.
  */
 export function SearchFilters() {
   const router = useRouter();
@@ -158,14 +157,14 @@ export function SearchFilters() {
                       <Slider 
                         value={[maxPrice]} 
                         max={currentMaxLimit} 
-                        min={listingType === 'rental' ? 0 : 500000}
+                        min={0}
                         step={currentStep} 
                         className="flex-1" 
                         onValueChange={(val) => setMaxPrice(val[0])}
                       />
                     </div>
                     <div className="flex justify-between text-[10px] text-muted-foreground uppercase font-bold">
-                      <span>{listingType === 'rental' ? '0' : '5L'}</span>
+                      <span>0</span>
                       <span>{listingType === 'rental' ? '4 Lakh' : '10 Cr'}</span>
                     </div>
                   </div>
