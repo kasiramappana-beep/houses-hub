@@ -108,10 +108,10 @@ export function Header() {
             {!isUserLoading && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full border border-primary/20">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
-                        {(user.displayName || 'U').charAt(0).toUpperCase()}
+                  <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0 overflow-hidden hover:bg-transparent focus-visible:ring-0">
+                    <Avatar className="h-9 w-9 border-2 border-primary/10">
+                      <AvatarFallback className="bg-zinc-900 text-primary text-sm font-bold">
+                        {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
