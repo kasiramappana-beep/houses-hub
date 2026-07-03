@@ -32,7 +32,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Space+Grotesk:wght@300..700&family=Montserrat:wght@700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        {/* Animated Splash Screen on first load */}
+        {/* Animated Splash Screen on first load - consolidated path */}
         <SplashScreen />
         
         <FirebaseClientProvider>

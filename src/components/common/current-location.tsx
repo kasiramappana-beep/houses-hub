@@ -8,6 +8,10 @@ import { Button } from '@/components/ui/button';
 
 type LocationStatus = 'loading' | 'success' | 'error' | 'denied' | 'idle';
 
+/**
+ * Component to detect and display the user's current physical location in the header.
+ * Optimized for Andhra Pradesh regional identification.
+ */
 export function CurrentLocation() {
   const [status, setStatus] = useState<LocationStatus>('idle');
   const [locationName, setLocationName] = useState<string>('Detecting Location...');
@@ -116,10 +120,9 @@ export function CurrentLocation() {
       <div className="flex items-center gap-2 max-w-[120px] sm:max-w-[180px]">
         {status === 'loading' ? (
           <Loader className="h-3.5 w-3.5 animate-spin text-primary shrink-0" />
-        ) : status === 'success' ? (
-          <MapPin className="h-3.5 w-3.5 text-accent shrink-0" />
         ) : (
-          <AlertTriangle className={cn("h-3.5 w-3.5 shrink-0", status === 'denied' ? "text-orange-500" : "text-destructive")} />
+          /* Always show MapPin unless explicitly loading an error */
+          <MapPin className={cn("h-3.5 w-3.5 shrink-0", status === 'success' ? "text-accent" : "text-muted-foreground")} />
         )}
         <span className="truncate text-[11px] sm:text-xs font-bold text-primary uppercase tracking-wider">
           {locationName}

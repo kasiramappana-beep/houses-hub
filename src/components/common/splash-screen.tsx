@@ -2,13 +2,17 @@
 
 import { useState, useEffect } from 'react';
 
+/**
+ * Animated Splash Screen component.
+ * Duration reduced to 3 seconds to improve perceived app startup speed.
+ */
 export function SplashScreen() {
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsVisible(false);
-    }, 5000);
+    }, 3000); // Reduced from 5000 to 3000
     return () => clearTimeout(timer);
   }, []);
 
