@@ -12,8 +12,13 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 
+/**
+ * HEADER COMPONENT
+ * Main navigation bar with location awareness and user profile management.
+ */
+
 const navLinks = [
-  { href: '/#buy', label: 'Buy' },
+  { href: '/', label: 'Buy' },
   { href: '/rent', label: 'Rent' },
   { href: '/properties/new', label: 'Sell' },
 ];
@@ -32,41 +37,16 @@ export function Header() {
   };
 
   const isLinkActive = (href: string) => {
-    if (href.startsWith('/#')) return pathname === '/';
+    if (href === '/') return pathname === '/';
     return pathname === href;
   };
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 items-center px-4">
-        <div className="flex items-center gap-2">
-          <div className="md:hidden">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Menu className="h-6 w-6" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left">
-                <div className="flex flex-col gap-6 pt-6">
-                  <Logo />
-                  <nav className="flex flex-col gap-4">
-                    {navLinks.map((link) => (
-                      <SheetClose key={link.href} asChild>
-                        <Link href={link.href} className={cn("text-lg font-medium transition-colors hover:text-foreground", isLinkActive(link.href) ? "text-accent" : "text-muted-foreground")}>
-                          {link.label}
-                        </Link>
-                      </SheetClose>
-                    ))}
-                  </nav>
-                </div>
-              </SheetContent>
-            </Sheet>
-          </div>
+      <div className="container flex h-16 items-center px-4">
+        {/* Desktop Navigation */}
+        <div className="flex items-center gap-8">
           <Logo className="hidden md:flex" />
-        </div>
-
-        <div className="flex-1 flex justify-center items-center">
           <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
             {navLinks.map((link) => (
               <Button 
@@ -74,51 +54,99 @@ export function Header() {
                 variant="ghost" 
                 asChild 
                 size="sm" 
-                className={cn("px-4 py-2 transition-all rounded-full hover:bg-accent/10 hover:text-accent", isLinkActive(link.href) && "bg-accent/10 text-accent font-bold")}
+                className={cn(
+                  "px-4 py-2 transition-all rounded-full hover:bg-primary/10 hover:text-primary", 
+                  isLinkActive(link.href) && "bg-primary/10 text-primary font-bold"
+                )}
               >
                 <Link href={link.href}>{link.label}</Link>
               </Button>
             ))}
           </nav>
-          <Logo className="md:hidden" />
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-4 ml-auto">
-          <div className="hidden xs:flex">
-            <CurrentLocation />
-          </div>
+        {/* Mobile Menu Trigger */}
+        <div className="md:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[300px] rounded-r-[2rem]">
+              <div className="flex flex-col gap-8 pt-8">
+                <Logo />
+                <nav className="flex flex-col gap-4">
+                  {navLinks.map((link) => (
+                    <SheetClose key={link.href} asChild>
+                      <Link 
+                        href={link.href} 
+                        className={cn(
+                          "text-xl font-bold transition-colors py-2 px-4 rounded-xl", 
+                          isLinkActive(link.href) ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"
+                        )}
+                      >
+                        {link.label}
+                      </Link>
+                    </SheetClose>
+                  ))}
+                </nav>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
+
+        <div className="md:hidden flex-1 flex justify-center">
+          <Logo />
+        </div>
+
+        {/* Top Right Actions Section */}
+        <div className="flex items-center gap-3 sm:gap-6 ml-auto">
+          {/* User Profile & Auth */}
           <div className="flex items-center">
             {!isUserLoading && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden hover:bg-transparent focus-visible:ring-0">
-                    <Avatar className="h-10 w-10 border-2 border-primary/20 shadow-md">
-                      <AvatarFallback className="bg-zinc-950 text-primary text-base font-black">
+                  <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-primary/20 hover:ring-primary transition-all">
+                    <Avatar className="h-10 w-10">
+                      <AvatarFallback className="bg-primary text-primary-foreground text-sm font-black">
                         {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end">
-                  <DropdownMenuLabel>
+                <DropdownMenuContent className="w-56 rounded-2xl shadow-xl mt-2" align="end">
+                  <DropdownMenuLabel className="p-4">
                     <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">{user.displayName || 'User'}</p>
-                      <p className="text-xs text-muted-foreground">{user.email}</p>
+                      <p className="text-sm font-bold leading-none">{user.displayName || 'User'}</p>
+                      <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/profile"><UserIcon className="mr-2 h-4 w-4" /> Profile & History</Link>
+                  <DropdownMenuItem asChild className="p-3 cursor-pointer">
+                    <Link href="/profile"><UserIcon className="mr-3 h-4 w-4" /> Dashboard</Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleSignOut} className="text-destructive"><LogOut className="mr-2 h-4 w-4" /> Sign Out</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleSignOut} className="p-3 text-destructive cursor-pointer">
+                    <LogOut className="mr-3 h-4 w-4" /> Sign Out
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : !isUserLoading ? (
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" className="hidden sm:inline-flex rounded-full" asChild><Link href="/login">Sign In</Link></Button>
-                <Button size="sm" asChild className="rounded-full shadow-lg"><Link href="/signup">Join Hub</Link></Button>
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex rounded-full font-bold" asChild>
+                  <Link href="/login">Sign In</Link>
+                </Button>
+                <Button size="sm" asChild className="rounded-full shadow-lg px-6 font-bold">
+                  <Link href="/signup">Join Hub</Link>
+                </Button>
               </div>
             ) : null}
+          </div>
+
+          {/* ABSOLUTE TOP RIGHT: CURRENT LOCATION MAP PIN */}
+          <div className="flex items-center border-l pl-4 border-border/50">
+            <CurrentLocation />
           </div>
         </div>
       </div>

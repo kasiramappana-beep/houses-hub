@@ -1,11 +1,16 @@
 'use client';
 
-import { Logo } from '@/components/logo';
+import { Logo } from '@/components/common/logo';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Twitter, Facebook, Instagram, Linkedin } from 'lucide-react';
+import { Twitter, Facebook, Instagram, Linkedin, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
+
+/**
+ * FOOTER COMPONENT
+ * Global footer with unified logo and subscription portal.
+ */
 
 export function Footer() {
   const [year, setYear] = useState(new Date().getFullYear());
@@ -16,57 +21,57 @@ export function Footer() {
 
   return (
     <footer className="border-t bg-card text-card-foreground">
-      <div className="container mx-auto grid grid-cols-1 gap-8 px-4 py-12 md:grid-cols-4 lg:grid-cols-5">
-        <div className="lg:col-span-2">
+      <div className="container mx-auto grid grid-cols-1 gap-12 px-4 py-20 md:grid-cols-4 lg:grid-cols-5">
+        <div className="lg:col-span-2 space-y-6">
           <Logo />
-          <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-            Find your next dream home with Houses Hub. We make buying and renting easy and enjoyable.
+          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+            Andhra Pradesh's most trusted property portal. We connect buyers, sellers, and tenants with high-quality living spaces.
           </p>
-          <div className="mt-6">
-            <h4 className="font-headline font-semibold">Subscribe to our newsletter</h4>
-            <div className="mt-2 flex w-full max-w-sm items-center space-x-2">
-              <Input type="email" placeholder="Email" className="bg-background" />
-              <Button type="submit" variant="default">Subscribe</Button>
+          <div className="pt-4">
+            <h4 className="font-headline text-xs font-black uppercase tracking-widest mb-4">Stay Updated</h4>
+            <div className="flex w-full max-w-sm items-center space-x-2">
+              <Input type="email" placeholder="Enter your email" className="bg-background rounded-full px-5 h-11 border-none ring-1 ring-border/50" />
+              <Button type="submit" size="icon" className="rounded-full h-11 w-11 shrink-0"><Send className="h-4 w-4" /></Button>
             </div>
           </div>
         </div>
         
         <div>
-          <h4 className="font-headline font-semibold">Quick Links</h4>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li><Link href="#" className="text-muted-foreground hover:text-foreground">About Us</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-foreground">Contact</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-foreground">Blog</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-foreground">Careers</Link></li>
+          <h4 className="font-headline text-xs font-black uppercase tracking-widest mb-6">Company</h4>
+          <ul className="space-y-4 text-sm font-medium">
+            <li><Link href="#" className="text-muted-foreground hover:text-primary transition-colors">About Us</Link></li>
+            <li><Link href="#" className="text-muted-foreground hover:text-primary transition-colors">Contact</Link></li>
+            <li><Link href="#" className="text-muted-foreground hover:text-primary transition-colors">Blog & News</Link></li>
+            <li><Link href="#" className="text-muted-foreground hover:text-primary transition-colors">Careers</Link></li>
           </ul>
         </div>
 
         <div>
-          <h4 className="font-headline font-semibold">Properties</h4>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li><Link href="#" className="text-muted-foreground hover:text-foreground">For Sale</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-foreground">For Rent</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-foreground">New Projects</Link></li>
-            <li><Link href="#" className="text-muted-foreground hover:text-foreground">Agents</Link></li>
+          <h4 className="font-headline text-xs font-black uppercase tracking-widest mb-6">Services</h4>
+          <ul className="space-y-4 text-sm font-medium">
+            <li><Link href="/" className="text-muted-foreground hover:text-primary transition-colors">Buy Property</Link></li>
+            <li><Link href="/rent" className="text-muted-foreground hover:text-primary transition-colors">Rent Homes</Link></li>
+            <li><Link href="/properties/new" className="text-muted-foreground hover:text-primary transition-colors">List Your Home</Link></li>
+            <li><Link href="#" className="text-muted-foreground hover:text-primary transition-colors">Partner Agents</Link></li>
           </ul>
         </div>
 
         <div>
-          <h4 className="font-headline font-semibold">Follow Us</h4>
-          <div className="mt-4 flex space-x-4">
-            <Link href="#" className="text-muted-foreground hover:text-foreground"><Twitter size={20} /></Link>
-            <Link href="#" className="text-muted-foreground hover:text-foreground"><Facebook size={20} /></Link>
-            <Link href="#" className="text-muted-foreground hover:text-foreground"><Instagram size={20} /></Link>
-            <Link href="#" className="text-muted-foreground hover:text-foreground"><Linkedin size={20} /></Link>
+          <h4 className="font-headline text-xs font-black uppercase tracking-widest mb-6">Social</h4>
+          <div className="flex space-x-4">
+            <Button variant="outline" size="icon" className="rounded-full h-10 w-10 border-border/50 hover:bg-primary hover:text-white transition-all"><Twitter size={18} /></Button>
+            <Button variant="outline" size="icon" className="rounded-full h-10 w-10 border-border/50 hover:bg-primary hover:text-white transition-all"><Facebook size={18} /></Button>
+            <Button variant="outline" size="icon" className="rounded-full h-10 w-10 border-border/50 hover:bg-primary hover:text-white transition-all"><Instagram size={18} /></Button>
           </div>
         </div>
       </div>
-      <div className="border-t">
-        <div className="container mx-auto flex flex-col items-center justify-between px-4 py-4 text-sm text-muted-foreground sm:flex-row">
-          <p>&copy; {year} Houses Hub. All rights reserved.</p>
-          <div className="mt-2 flex space-x-4 sm:mt-0">
-            <Link href="#" className="hover:text-foreground">Privacy Policy</Link>
-            <Link href="#" className="hover:text-foreground">Terms of Service</Link>
+      
+      <div className="border-t border-border/50">
+        <div className="container mx-auto flex flex-col items-center justify-between px-4 py-8 text-xs font-bold uppercase tracking-widest text-muted-foreground/60 sm:flex-row gap-4">
+          <p>&copy; {year} Houses Hub. Engineered with Pride.</p>
+          <div className="flex gap-8">
+            <Link href="#" className="hover:text-foreground transition-colors">Privacy Policy</Link>
+            <Link href="#" className="hover:text-foreground transition-colors">Terms of Use</Link>
           </div>
         </div>
       </div>

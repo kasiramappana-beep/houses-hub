@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Logo } from '@/components/logo';
+import { Logo } from '@/components/common/logo';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -57,9 +57,6 @@ export default function LoginPage() {
       try {
         recaptchaVerifier.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
           size: 'invisible',
-          callback: () => {
-            // reCAPTCHA solved
-          }
         });
       } catch (error) {
         console.error("reCAPTCHA initialization failed:", error);
@@ -73,7 +70,6 @@ export default function LoginPage() {
       }
     };
   }, [auth]);
-
 
   const emailForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -129,42 +125,17 @@ export default function LoginPage() {
   
   const onPhoneSubmit = async (data: PhoneFormValues) => {
     if (!auth || !recaptchaVerifier.current) {
-      toast({
-        variant: 'destructive',
-        title: 'Initialization Error',
-        description: 'Authentication system is still loading. Please refresh.',
-      });
+      toast({ variant: 'destructive', title: 'Error', description: 'Auth system loading...' });
       return;
     }
-    
     setIsPhoneLoading(true);
     try {
-      const verifier = recaptchaVerifier.current;
-      const result = await signInWithPhoneNumber(auth, data.phone, verifier);
+      const result = await signInWithPhoneNumber(auth, data.phone, recaptchaVerifier.current);
       setConfirmationResult(result);
       setAuthMethod('entercode');
-      toast({ title: 'Verification Code Sent', description: `A code has been sent to ${data.phone}.` });
+      toast({ title: 'Code Sent', description: `A verification code has been sent to ${data.phone}.` });
     } catch (error: any) {
-      console.error("Phone Auth Error:", error);
-      if (error.code === "auth/operation-not-allowed") {
-        toast({
-          title: "Action Required",
-          description: "Phone Auth is not enabled in Firebase Console.",
-          variant: "destructive",
-        });
-      } else if (error.code === "auth/unauthorized-domain") {
-        toast({
-          title: "Domain Not Authorized",
-          description: "This domain must be added to Authorized Domains in Firebase.",
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Failed to send OTP',
-          description: error.message || 'Please check the number and try again.',
-        });
-      }
+      toast({ variant: 'destructive', title: 'Failed to send OTP', description: error.message });
     } finally {
       setIsPhoneLoading(false);
     }
@@ -175,38 +146,34 @@ export default function LoginPage() {
     setIsPhoneLoading(true);
     try {
       await confirmationResult.confirm(data.code);
-      toast({ title: 'Signed In!', description: 'Welcome back to Houses Hub.' });
+      toast({ title: 'Signed In!', description: 'Welcome back.' });
       router.push('/');
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Verification Failed',
-        description: 'The code is invalid. Please check and try again.',
-      });
+      toast({ variant: 'destructive', title: 'Failed', description: 'Invalid code.' });
     } finally {
       setIsPhoneLoading(false);
     }
   };
   
   return (
-    <div className="flex min-h-[calc(100vh-theme(spacing.14))] items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="text-center">
-          <div className="mb-4 flex justify-center"><Logo /></div>
-          <CardTitle className="font-headline text-2xl">Welcome Back!</CardTitle>
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-md shadow-2xl rounded-[2.5rem] overflow-hidden border-border/50">
+        <CardHeader className="text-center pb-8 pt-10">
+          <div className="mb-6 flex justify-center"><Logo /></div>
+          <CardTitle className="font-headline text-3xl uppercase tracking-tighter">Welcome Back</CardTitle>
+          <CardDescription>Enter your details to access your Houses Hub account.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           {authMethod === 'email' && (
             <Form {...emailForm}>
               <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="space-y-4">
-                <CardDescription>Sign in to continue to your account.</CardDescription>
                 <FormField
                   control={emailForm.control}
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl><Input placeholder="m@example.com" {...field} /></FormControl>
+                      <FormLabel className="text-[10px] uppercase font-bold tracking-widest ml-1">Email</FormLabel>
+                      <FormControl><Input placeholder="name@example.com" className="rounded-xl h-12" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -217,17 +184,15 @@ export default function LoginPage() {
                   render={({ field }) => (
                     <FormItem>
                       <div className="flex items-center justify-between">
-                        <FormLabel>Password</FormLabel>
-                        <Link href="#" className="text-sm text-primary hover:underline">
-                          Forgot password?
-                        </Link>
+                        <FormLabel className="text-[10px] uppercase font-bold tracking-widest ml-1">Password</FormLabel>
+                        <Link href="#" className="text-[10px] uppercase font-bold text-primary hover:underline">Forgot?</Link>
                       </div>
-                      <FormControl><Input type="password" {...field} /></FormControl>
+                      <FormControl><Input type="password" placeholder="••••••••" className="rounded-xl h-12" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full" disabled={isLoading}>
+                <Button type="submit" className="w-full h-12 rounded-xl font-bold uppercase tracking-widest text-xs" disabled={isLoading}>
                   {isLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
                   Sign In
                 </Button>
@@ -238,23 +203,20 @@ export default function LoginPage() {
           {authMethod === 'phone' && (
             <Form {...phoneForm}>
               <form onSubmit={phoneForm.handleSubmit(onPhoneSubmit)} className="space-y-4">
-                 <CardDescription>Enter your phone number to receive a verification code via SMS.</CardDescription>
                 <FormField
                   control={phoneForm.control}
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone Number</FormLabel>
-                      <FormControl>
-                        <Input type="tel" placeholder="+91 98765 43210" {...field} />
-                      </FormControl>
+                      <FormLabel className="text-[10px] uppercase font-bold tracking-widest ml-1">Phone Number</FormLabel>
+                      <FormControl><Input type="tel" placeholder="+91 98765 43210" className="rounded-xl h-12" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full" disabled={isPhoneLoading}>
+                <Button type="submit" className="w-full h-12 rounded-xl font-bold uppercase tracking-widest text-xs" disabled={isPhoneLoading}>
                   {isPhoneLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
-                  Send Code
+                  Send OTP
                 </Button>
               </form>
             </Form>
@@ -263,58 +225,46 @@ export default function LoginPage() {
           {authMethod === 'entercode' && (
             <Form {...codeForm}>
               <form onSubmit={codeForm.handleSubmit(onCodeSubmit)} className="space-y-4">
-                 <CardDescription>Enter the 6-digit code sent to your phone.</CardDescription>
                 <FormField
                   control={codeForm.control}
                   name="code"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Verification Code</FormLabel>
-                      <FormControl>
-                        <Input placeholder="123456" {...field} />
-                      </FormControl>
+                      <FormLabel className="text-[10px] uppercase font-bold tracking-widest ml-1">Verification Code</FormLabel>
+                      <FormControl><Input placeholder="123456" className="rounded-xl h-12" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button type="submit" className="w-full" disabled={isPhoneLoading}>
+                <Button type="submit" className="w-full h-12 rounded-xl font-bold uppercase tracking-widest text-xs" disabled={isPhoneLoading}>
                   {isPhoneLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
                   Verify & Sign In
                 </Button>
-                <Button 
-                  variant="link" 
-                  type="button" 
-                  className="w-full" 
-                  onClick={() => setAuthMethod('phone')}
-                >
-                  Change Phone Number
-                </Button>
+                <Button variant="link" type="button" className="w-full text-xs" onClick={() => setAuthMethod('phone')}>Change Phone Number</Button>
               </form>
             </Form>
           )}
 
-          <div className="relative my-4">
-              <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-              <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">Or</span></div>
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
+            <div className="relative flex justify-center text-[10px] uppercase font-black"><span className="bg-card px-3 text-muted-foreground tracking-widest">Or Securely Join With</span></div>
           </div>
-          <div className="grid grid-cols-1 gap-2">
-              <Button variant="outline" type="button" className="w-full" onClick={handleGoogleSignIn} disabled={isGoogleLoading}>
-                  {isGoogleLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Sign In with Google
-              </Button>
-              <Button variant="outline" type="button" className="w-full" onClick={() => setAuthMethod(authMethod === 'email' ? 'phone' : 'email')}>
-                  {authMethod === 'email' ? 'Sign In with Phone' : 'Sign In with Email'}
-              </Button>
+          
+          <div className="grid grid-cols-1 gap-3">
+            <Button variant="outline" type="button" className="w-full h-12 rounded-xl" onClick={handleGoogleSignIn} disabled={isGoogleLoading}>
+              {isGoogleLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Google Account
+            </Button>
+            <Button variant="outline" type="button" className="w-full h-12 rounded-xl" onClick={() => setAuthMethod(authMethod === 'email' ? 'phone' : 'email')}>
+              {authMethod === 'email' ? 'Phone Number' : 'Email Address'}
+            </Button>
           </div>
-          <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{' '}
-            <Link href="/signup" className="font-semibold text-primary hover:underline">
-              Sign up
-            </Link>
+          
+          <div className="mt-8 text-center text-xs text-muted-foreground font-medium uppercase tracking-wider">
+            New here? <Link href="/signup" className="font-black text-primary hover:underline">Create Account</Link>
           </div>
         </CardContent>
       </Card>
-      {/* Container for invisible reCAPTCHA */}
       <div id="recaptcha-container"></div>
     </div>
   );
