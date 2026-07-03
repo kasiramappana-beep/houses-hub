@@ -10,8 +10,9 @@ type LocationStatus = 'loading' | 'success' | 'error' | 'denied' | 'idle';
 
 /**
  * CURRENT LOCATION COMPONENT
- * Functional MapPin button displayed in the top-right corner.
+ * Functional MapPin button displayed in the absolute top-right corner.
  * Detects user location and syncs it with search filters.
+ * Features a seamless marquee effect that scrolls left-to-right for consistency.
  */
 export function CurrentLocation() {
   const [status, setStatus] = useState<LocationStatus>('idle');
@@ -122,11 +123,14 @@ export function CurrentLocation() {
           )} />
         )}
         
-        <div className="flex flex-col items-start leading-none text-left">
+        <div className="flex flex-col items-start leading-none text-left overflow-hidden">
           <span className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground opacity-70">Location</span>
-          <span className="truncate max-w-[70px] sm:max-w-[110px] text-xs font-bold text-foreground">
-            {locationName}
-          </span>
+          <div className="w-[70px] sm:w-[110px] overflow-hidden whitespace-nowrap">
+            <div className="inline-block animate-marquee-ltr whitespace-nowrap text-xs font-bold text-foreground">
+              <span className="mr-6">{locationName}</span>
+              <span className="mr-6">{locationName}</span>
+            </div>
+          </div>
         </div>
         
         <RefreshCw className={cn(

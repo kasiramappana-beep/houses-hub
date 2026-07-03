@@ -81,6 +81,14 @@ export default {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
         },
+        marquee: {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-50%)' },
+        },
+        'marquee-ltr': {
+          from: { transform: 'translateX(-50%)' },
+          to: { transform: 'translateX(0)' },
+        },
         draw: {
           from: { strokeDashoffset: '1000' },
           to: { strokeDashoffset: '0' },
@@ -109,6 +117,8 @@ export default {
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'marquee': 'marquee 10s linear infinite',
+        'marquee-ltr': 'marquee-ltr 10s linear infinite',
         draw: 'draw 2.5s ease-out forwards',
         fadeIn: 'fadeIn 1s ease-out 0.8s forwards',
         slideUp: 'slideUp 1s ease-out 1.5s forwards',
