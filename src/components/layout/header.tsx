@@ -144,7 +144,7 @@ export function Header() {
             ) : null}
           </div>
 
-          {/* ABSOLUTE TOP RIGHT: CURRENT LOCATION MAP PIN */}
+          {/* ABSOLUTE TOP RIGHT: CURRENT LOCATION DETECTOR */}
           <div className="flex items-center border-l pl-4 border-border/50">
             <CurrentLocation />
           </div>

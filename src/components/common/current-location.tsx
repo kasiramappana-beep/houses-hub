@@ -12,7 +12,8 @@ type LocationStatus = 'loading' | 'success' | 'error' | 'denied' | 'idle';
  * CURRENT LOCATION COMPONENT
  * Functional MapPin button displayed in the absolute top-right corner.
  * Detects user location and syncs it with search filters.
- * Features a seamless marquee effect that scrolls left-to-right for consistency.
+ * Features a seamless marquee effect that scrolls left-to-right.
+ * Displays: Area/Village, District, and State.
  */
 export function CurrentLocation() {
   const [status, setStatus] = useState<LocationStatus>('idle');
@@ -34,12 +35,22 @@ export function CurrentLocation() {
       const data = await response.json();
       const addr = data.address || {};
       
-      const area = addr.city || addr.town || addr.municipality || addr.suburb || addr.village || addr.hamlet || addr.neighbourhood || addr.city_district || addr.state_district || 'Andhra Pradesh';
+      // Extract Area (Village/Town/City)
+      const area = addr.city || addr.town || addr.municipality || addr.suburb || addr.village || addr.hamlet || addr.neighbourhood || addr.city_district || 'Andhra Pradesh';
+      
+      // Extract District
+      const district = addr.state_district || addr.county || '';
+      
+      // Extract State
       const state = addr.state || 'Andhra Pradesh';
       const postcode = addr.postcode || '';
       
-      const displayName = area;
-      const fullSearchTerm = postcode ? `${area}, ${state} ${postcode}` : `${area}, ${state}`;
+      // Format the display name: Area, District, State
+      const displayName = district 
+        ? `${area}, ${district}, ${state}` 
+        : `${area}, ${state}`;
+        
+      const fullSearchTerm = postcode ? `${displayName} ${postcode}` : displayName;
       
       setLocationName(displayName);
       setStatus('success');
@@ -53,7 +64,7 @@ export function CurrentLocation() {
       }));
 
       if (isManual) {
-        toast({ title: "Location Updated", description: `You are in ${displayName}` });
+        toast({ title: "Location Updated", description: `You are in ${area}` });
       }
     } catch (e) {
       console.error("Location Lookup Error:", e);
@@ -92,7 +103,8 @@ export function CurrentLocation() {
     if (cachedLocation && cachedCoords) {
       try {
         const parts = cachedLocation.split(',');
-        setLocationName(parts[0].trim());
+        // For cached view, we just show the name stored
+        setLocationName(cachedLocation.split(' ').slice(0, 3).join(' ').replace(/,$/, ''));
         setStatus('success');
       } catch (err) {
         fetchLocation();
@@ -125,10 +137,10 @@ export function CurrentLocation() {
         
         <div className="flex flex-col items-start leading-none text-left overflow-hidden">
           <span className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground opacity-70">Location</span>
-          <div className="w-[70px] sm:w-[110px] overflow-hidden whitespace-nowrap">
+          <div className="w-[100px] sm:w-[150px] overflow-hidden whitespace-nowrap">
             <div className="inline-block animate-marquee-ltr whitespace-nowrap text-xs font-bold text-foreground">
-              <span className="mr-6">{locationName}</span>
-              <span className="mr-6">{locationName}</span>
+              <span className="mr-8">{locationName}</span>
+              <span className="mr-8">{locationName}</span>
             </div>
           </div>
         </div>
