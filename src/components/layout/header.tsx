@@ -15,8 +15,7 @@ import { cn } from '@/lib/utils';
 /**
  * HEADER COMPONENT
  * Main navigation bar with location awareness and user profile management.
- * Navigation logic enhanced for brightness and high contrast in dark mode.
- * Routes are now distinctly highlighted for clarity.
+ * Optimized for maximum brightness and high-contrast routes in Dark Mode.
  */
 
 const navLinks = [
@@ -44,12 +43,12 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm transition-colors duration-300">
       <div className="container flex h-16 items-center px-4">
         {/* Desktop Navigation */}
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-10">
           <Logo className="hidden md:flex" />
-          <nav className="hidden md:flex items-center gap-2 text-sm font-medium">
+          <nav className="hidden md:flex items-center gap-3 text-sm font-medium">
             {navLinks.map((link) => (
               <Button 
                 key={link.href} 
@@ -57,13 +56,15 @@ export function Header() {
                 asChild 
                 size="sm" 
                 className={cn(
-                  "px-6 py-2 transition-all rounded-full hover:bg-primary/20", 
+                  "px-8 py-2.5 transition-all rounded-full hover:bg-primary/20", 
                   isLinkActive(link.href) 
-                    ? "bg-primary text-primary-foreground font-black shadow-lg ring-2 ring-primary/40 scale-105" 
-                    : "text-foreground font-bold opacity-80 hover:opacity-100"
+                    ? "bg-primary text-primary-foreground font-black shadow-[0_0_20px_rgba(var(--primary),0.3)] ring-2 ring-primary/40 scale-105" 
+                    : "text-foreground/90 font-bold hover:text-foreground hover:opacity-100"
                 )}
               >
-                <Link href={link.href}>{link.label}</Link>
+                <Link href={link.href} className="uppercase tracking-[0.1em] text-[11px]">
+                  {link.label}
+                </Link>
               </Button>
             ))}
           </nav>
@@ -77,8 +78,8 @@ export function Header() {
                 <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[300px] rounded-r-[2rem]">
-              <div className="flex flex-col gap-8 pt-8">
+            <SheetContent side="left" className="w-[320px] rounded-r-[2.5rem] border-r border-border/50">
+              <div className="flex flex-col gap-10 pt-10">
                 <Logo />
                 <nav className="flex flex-col gap-4">
                   {navLinks.map((link) => (
@@ -86,9 +87,9 @@ export function Header() {
                       <Link 
                         href={link.href} 
                         className={cn(
-                          "text-xl font-black transition-colors py-3 px-5 rounded-2xl", 
+                          "text-2xl font-black transition-all py-4 px-6 rounded-[1.5rem] uppercase tracking-tighter", 
                           isLinkActive(link.href) 
-                            ? "bg-primary text-primary-foreground" 
+                            ? "bg-primary text-primary-foreground shadow-xl scale-[1.02]" 
                             : "text-foreground hover:bg-muted"
                         )}
                       >
@@ -107,43 +108,47 @@ export function Header() {
         </div>
 
         {/* Top Right Actions Section */}
-        <div className="flex items-center gap-3 sm:gap-6 ml-auto">
+        <div className="flex items-center gap-4 sm:gap-8 ml-auto">
           {/* User Profile & Auth */}
           <div className="flex items-center">
             {!isUserLoading && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-primary/30 hover:ring-primary transition-all">
-                    <Avatar className="h-10 w-10">
-                      <AvatarFallback className="bg-primary text-primary-foreground text-sm font-black">
-                        {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
+                  <Button variant="ghost" className="relative h-11 w-11 rounded-full p-0 overflow-hidden ring-2 ring-primary/50 hover:ring-primary transition-all shadow-md">
+                    <Avatar className="h-11 w-11">
+                      <AvatarFallback className="bg-primary text-primary-foreground text-sm font-black uppercase">
+                        {(user.displayName || user.email || 'U').charAt(0)}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56 rounded-2xl shadow-xl mt-2" align="end">
-                  <DropdownMenuLabel className="p-4">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-bold leading-none">{user.displayName || 'User'}</p>
-                      <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                <DropdownMenuContent className="w-64 rounded-[1.8rem] shadow-2xl mt-3 p-2 border-border/50" align="end">
+                  <DropdownMenuLabel className="p-5">
+                    <div className="flex flex-col space-y-1.5">
+                      <p className="text-sm font-black leading-none uppercase tracking-tight">{user.displayName || 'User Profile'}</p>
+                      <p className="text-[11px] text-muted-foreground truncate opacity-80">{user.email}</p>
                     </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild className="p-3 cursor-pointer">
-                    <Link href="/profile"><UserIcon className="mr-3 h-4 w-4" /> Dashboard</Link>
+                  <DropdownMenuSeparator className="mx-2 opacity-50" />
+                  <DropdownMenuItem asChild className="p-4 cursor-pointer rounded-xl focus:bg-primary/10 transition-colors">
+                    <Link href="/profile" className="flex items-center font-bold text-xs uppercase tracking-widest">
+                      <UserIcon className="mr-4 h-4 w-4 text-primary" /> Dashboard
+                    </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleSignOut} className="p-3 text-destructive cursor-pointer font-bold">
-                    <LogOut className="mr-3 h-4 w-4" /> Sign Out
+                  <DropdownMenuSeparator className="mx-2 opacity-50" />
+                  <DropdownMenuItem onClick={handleSignOut} className="p-4 text-destructive cursor-pointer font-black rounded-xl focus:bg-destructive/10 transition-colors">
+                    <div className="flex items-center text-xs uppercase tracking-widest">
+                      <LogOut className="mr-4 h-4 w-4" /> Sign Out
+                    </div>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : !isUserLoading ? (
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" className="hidden sm:inline-flex rounded-full font-black text-xs uppercase tracking-widest" asChild>
+              <div className="flex items-center gap-3">
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex rounded-full font-black text-[10px] uppercase tracking-[0.2em] px-6" asChild>
                   <Link href="/login">Sign In</Link>
                 </Button>
-                <Button size="sm" asChild className="rounded-full shadow-lg px-6 font-black text-xs uppercase tracking-widest bg-primary hover:bg-primary/90">
+                <Button size="sm" asChild className="rounded-full shadow-xl px-8 font-black text-[10px] uppercase tracking-[0.2em] bg-primary text-primary-foreground hover:scale-105 transition-transform">
                   <Link href="/signup">Join Hub</Link>
                 </Button>
               </div>
@@ -151,7 +156,7 @@ export function Header() {
           </div>
 
           {/* ABSOLUTE TOP RIGHT: CURRENT LOCATION DETECTOR */}
-          <div className="flex items-center border-l pl-4 border-border/50">
+          <div className="flex items-center border-l-2 pl-6 border-border/30 h-10">
             <CurrentLocation />
           </div>
         </div>
