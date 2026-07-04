@@ -4,8 +4,7 @@
  * @fileOverview PROPERTY MAP COMPONENT
  * Step 3-5 Implementation: Native Leaflet Map with Dynamic Theme Switching.
  * Real-time data streaming from Sale and Rental collections.
- * Feature: Integrated Theme Switcher that disappears after selection.
- * Bright Mode Fix: Uses theme-consistent primary colors for better visibility in Dark Mode.
+ * Feature: Reactive Marker Filtering based on URL search parameters.
  * Corrected popup styling for high contrast in all themes.
  */
 
@@ -19,6 +18,7 @@ import { Navigation, Home, Trees, Moon, Sun, Globe, Check, Layers, X } from 'luc
 import { renderToString } from 'react-dom/server';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { useSearchParams } from 'next/navigation';
 
 // Fix default asset paths for Leaflet markers in Next.js SSR environment
 if (typeof window !== 'undefined') {
@@ -105,6 +105,7 @@ const createCustomIcon = (type: 'flat' | 'penthouse' | 'fallback') => {
 
 export function PropertyMap() {
   const firestore = useFirestore();
+  const searchParams = useSearchParams();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
@@ -113,6 +114,12 @@ export function PropertyMap() {
   const [currentTheme, setCurrentTheme] = useState<MapTheme>('dark');
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  // Sync filters from URL
+  const locationFilter = searchParams.get('location')?.toLowerCase() || '';
+  const typesFilter = searchParams.get('types')?.split(',') || [];
+  const maxPriceFilter = searchParams.get('maxPrice') ? parseInt(searchParams.get('maxPrice')!) : null;
+  const modeFilter = searchParams.get('mode') || 'sale';
 
   const saleQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -128,6 +135,29 @@ export function PropertyMap() {
   const { data: rentals } = useCollection<Property>(rentalQuery);
 
   const allProperties = useMemo(() => [...(sales || []), ...(rentals || [])], [sales, rentals]);
+
+  // Reactive filtering logic for markers
+  const filteredProperties = useMemo(() => {
+    return allProperties.filter(prop => {
+      // 1. Mode check (if specified in search, only show matching listing types)
+      if (searchParams.get('mode') && prop.listingType !== searchParams.get('mode')) return false;
+
+      // 2. Location check (Step 2 Schema: addressString)
+      const matchesLocation = !locationFilter || (prop.addressString || '').toLowerCase().includes(locationFilter);
+      
+      // 3. Type check (Step 2 Schema: registrationType)
+      const matchesType = typesFilter.length === 0 || typesFilter.includes(prop.registrationType);
+      
+      // 4. Price check
+      let matchesPrice = true;
+      if (maxPriceFilter !== null) {
+        const price = prop.listingType === 'sale' ? prop.salePrice : prop.monthlyRent;
+        matchesPrice = price <= maxPriceFilter;
+      }
+      
+      return matchesLocation && matchesType && matchesPrice;
+    });
+  }, [allProperties, locationFilter, typesFilter, maxPriceFilter, searchParams]);
 
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
@@ -211,7 +241,7 @@ export function PropertyMap() {
       .addTo(markersLayerRef.current!);
     }
 
-    allProperties.forEach((prop) => {
+    filteredProperties.forEach((prop) => {
       if (!prop.location?.latitude || !prop.location?.longitude) return;
 
       let markerType: 'flat' | 'penthouse' | 'fallback' = 'fallback';
@@ -259,7 +289,7 @@ export function PropertyMap() {
         .bindPopup(popupContent, { className: 'custom-popup' })
         .addTo(markersLayerRef.current!);
     });
-  }, [allProperties, userCoords]);
+  }, [filteredProperties, userCoords]);
 
   return (
     <div className="h-full w-full relative overflow-hidden group/map">

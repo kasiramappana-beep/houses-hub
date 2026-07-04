@@ -14,7 +14,7 @@
 
 import { useMemo, useRef, useEffect, useState, Suspense } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, where } from 'firebase/firestore';
 import { PropertyCard } from '@/components/property/property-card';
 import { SearchFilters } from '@/components/property/search-filters';
 import { AutoScrollingFeatures } from '@/components/auto-scrolling-features';
@@ -51,19 +51,21 @@ function HomeContent() {
   // DATABASE: Strictly query SALE properties ordered by recency
   const saleQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'sale_properties'), orderBy('createdAt', 'desc'));
+    return query(collection(firestore, 'sale_properties'), where('status', '==', 'available'), orderBy('createdAt', 'desc'));
   }, [firestore]);
 
   const { data: sales, isLoading: isSalesLoading } = useCollection<Property>(saleQuery);
 
-  // Filter the result set based on user criteria
+  // Filter the result set based on user criteria (Step 2 Schema)
   const filteredProperties = useMemo(() => {
     if (!sales) return [];
     return sales.filter((property) => {
-      const matchesLocation = !locationFilter || property.location.toLowerCase().includes(locationFilter);
-      const matchesType = typesFilter.length === 0 || typesFilter.includes((property as any).propertyType);
+      const matchesLocation = !locationFilter || (property.addressString || '').toLowerCase().includes(locationFilter);
+      const matchesType = typesFilter.length === 0 || typesFilter.includes(property.registrationType);
       let matchesPrice = true;
-      if (maxPriceFilter !== null) matchesPrice = (property as any).salePrice <= maxPriceFilter;
+      if (maxPriceFilter !== null && (property as any).salePrice) {
+          matchesPrice = (property as any).salePrice <= maxPriceFilter;
+      }
       return matchesLocation && matchesType && matchesPrice;
     });
   }, [sales, locationFilter, typesFilter, maxPriceFilter]);

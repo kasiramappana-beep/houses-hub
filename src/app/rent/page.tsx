@@ -14,8 +14,8 @@ import { useMemo, useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
-import { Loader, PlusCircle, Home as HomeIcon, XCircle, ArrowUpRight } from 'lucide-react';
+import { collection, query, orderBy, where } from 'firebase/firestore';
+import { Loader, PlusCircle, Home as HomeIcon, XCircle } from 'lucide-react';
 import { PropertyCard } from '@/components/property/property-card';
 import { SearchFilters } from '@/components/property/search-filters';
 import { useSearchParams } from 'next/navigation';
@@ -37,7 +37,7 @@ function RentContent() {
   // DATABASE: Query rental properties specifically
   const rentalQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'rental_properties'), orderBy('createdAt', 'desc'));
+    return query(collection(firestore, 'rental_properties'), where('status', '==', 'available'), orderBy('createdAt', 'desc'));
   }, [firestore]);
 
   const { data: rentalProperties, isLoading } = useCollection<Property>(rentalQuery);
@@ -50,10 +50,12 @@ function RentContent() {
   const filteredProperties = useMemo(() => {
     if (!rentalProperties) return [];
     return rentalProperties.filter((property) => {
-      const matchesLocation = !locationFilter || property.location.toLowerCase().includes(locationFilter);
-      const matchesType = typesFilter.length === 0 || typesFilter.includes((property as any).bhkType);
+      const matchesLocation = !locationFilter || (property.addressString || '').toLowerCase().includes(locationFilter);
+      const matchesType = typesFilter.length === 0 || typesFilter.includes(property.registrationType);
       let matchesPrice = true;
-      if (maxPriceFilter !== null) matchesPrice = (property as any).monthlyRent <= maxPriceFilter;
+      if (maxPriceFilter !== null && (property as any).monthlyRent) {
+          matchesPrice = (property as any).monthlyRent <= maxPriceFilter;
+      }
       return matchesLocation && matchesType && matchesPrice;
     });
   }, [rentalProperties, locationFilter, typesFilter, maxPriceFilter]);
