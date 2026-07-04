@@ -5,6 +5,9 @@
  * @fileOverview PROPERTY MAP COMPONENT
  * Step 3-5 Implementation: Leaflet Map with Dark Theme and Categorized Markers.
  * Real-time data streaming from Sale and Rental collections.
+ * 
+ * FIX: Resolved "Map container already initialized" by ensuring stable client-side 
+ * rendering and protecting against double-mounts during Fast Refresh.
  */
 
 import React, { useEffect, useState } from 'react';
@@ -14,18 +17,18 @@ import 'leaflet/dist/leaflet.css';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import type { Property } from '@/lib/types';
-import { Navigation, IndianRupee, Home, Trees } from 'lucide-react';
+import { Navigation, Home, Trees } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
 
-// Fix for default Leaflet icons in Next.js
-const fixLeafletIcons = () => {
+// Fix for default Leaflet icons in Next.js - Move outside component to run once
+if (typeof window !== 'undefined') {
   delete (L.Icon.Default.prototype as any)._getIconUrl;
   L.Icon.Default.mergeOptions({
     iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
     iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
     shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
   });
-};
+}
 
 // STEP 3: Initial viewport center (Gopalapuram, AP)
 const GOPALAPURAM_CENTER: [number, number] = [17.1084, 81.5422];
@@ -72,21 +75,24 @@ const createCustomIcon = (type: 'flat' | 'penthouse' | 'fallback') => {
   });
 };
 
+/**
+ * Utility component to handle map resizing issues when container loads
+ */
 function MapResizer() {
   const map = useMap();
   useEffect(() => {
-    setTimeout(() => map.invalidateSize(), 500);
+    const timer = setTimeout(() => map.invalidateSize(), 500);
+    return () => clearTimeout(timer);
   }, [map]);
   return null;
 }
 
 export function PropertyMap() {
   const firestore = useFirestore();
-  const [isClient, setIsClient] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
-    fixLeafletIcons();
+    setMounted(true);
   }, []);
 
   // STEP 4: Real-time Data Streaming from both collections
@@ -105,15 +111,22 @@ export function PropertyMap() {
 
   const allProperties = [...(sales || []), ...(rentals || [])];
 
-  if (!isClient) return null;
+  // Prevent server-side rendering or re-initialization before mount
+  if (!mounted) return (
+    <div className="h-full w-full bg-muted/20 animate-pulse flex items-center justify-center">
+      <span className="text-xs font-black uppercase tracking-widest opacity-50">Initializing Map Engine...</span>
+    </div>
+  );
 
   return (
-    <div className="h-full w-full relative">
+    <div className="h-full w-full relative overflow-hidden">
       <MapContainer 
         center={GOPALAPURAM_CENTER} 
         zoom={14} 
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={false}
+        // Unique key ensures clean re-mounts on hydration
+        key="property-map-main"
       >
         {/* STEP 3: High-Contrast Dark Theme (Uber Style) */}
         <TileLayer
