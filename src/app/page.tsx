@@ -8,7 +8,8 @@
  * - HERO SECTION: "Find Your Next Home" branding.
  * - EXCLUSIVE QUERY: Only shows properties from 'sale_properties' collection.
  * - SEARCH INTEGRATION: Optimized SearchFilters with budget and location tracking.
- * - CURVED UI: All cards use the rounded-[2.5rem] aesthetic.
+ * - INTERACTIVE FEATURES: Dynamic map container below search (Step 1 Architecture).
+ * - CURVED UI: All cards and containers use the rounded-[2.5rem] aesthetic.
  */
 
 import { useMemo, useRef, useEffect, useState, Suspense } from 'react';
@@ -16,6 +17,7 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { PropertyCard } from '@/components/property/property-card';
 import { SearchFilters } from '@/components/property/search-filters';
+import { AutoScrollingFeatures } from '@/components/auto-scrolling-features';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Loader, Volume2, VolumeX } from 'lucide-react';
@@ -140,6 +142,9 @@ function HomeContent() {
         </div>
       </section>
 
+      {/* INTERACTIVE FEATURE CONTAINER (Step 1 Architecture) */}
+      <AutoScrollingFeatures />
+
       {/* LISTINGS SECTION: CURVED CARDS */}
       <section className="container mx-auto px-4 py-20 md:py-28">
         {isSalesLoading ? (
@@ -151,7 +156,7 @@ function HomeContent() {
                 <h2 className="font-headline text-4xl font-black uppercase tracking-tight">
                   {isFiltered ? `Found (${filteredProperties.length}) Properties` : 'Featured Listings'}
                 </h2>
-                <p className="text-muted-foreground text-lg">Browse our curated selection of verified homes for sale.</p>
+                <p className="text-muted-foreground text-lg font-medium">Browse our curated selection of verified homes for sale.</p>
               </div>
               {!isFiltered && (
                 <Button variant="link" asChild className="text-lg font-bold group">

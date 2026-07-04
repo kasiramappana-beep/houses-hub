@@ -102,9 +102,8 @@ export function CurrentLocation() {
 
     if (cachedLocation && cachedCoords) {
       try {
-        const parts = cachedLocation.split(',');
-        // For cached view, we just show the name stored
-        setLocationName(cachedLocation.split(' ').slice(0, 3).join(' ').replace(/,$/, ''));
+        const fullLocation = cachedLocation;
+        setLocationName(fullLocation);
         setStatus('success');
       } catch (err) {
         fetchLocation();
@@ -137,7 +136,7 @@ export function CurrentLocation() {
         
         <div className="flex flex-col items-start leading-none text-left overflow-hidden">
           <span className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground opacity-70">Location</span>
-          <div className="w-[100px] sm:w-[150px] overflow-hidden whitespace-nowrap">
+          <div className="w-[100px] sm:w-[180px] overflow-hidden whitespace-nowrap">
             <div className="inline-block animate-marquee-ltr whitespace-nowrap text-xs font-bold text-foreground">
               <span className="mr-8">{locationName}</span>
               <span className="mr-8">{locationName}</span>
