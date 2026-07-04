@@ -53,16 +53,16 @@ service cloud.firestore {
     // ------------------------------------------------------------------------
 
     match /rental_properties/{propertyId} {
-      allow get, list: if true;
+      allow read: if true;
       allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow update: if isDocOwner() && request.resource.data.ownerId == resource.data.ownerId;
+      allow update: if isDocOwner() && (request.resource.data.ownerId == resource.data.ownerId);
       allow delete: if isDocOwner();
     }
 
     match /sale_properties/{propertyId} {
-      allow get, list: if true;
+      allow read: if true;
       allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow update: if isDocOwner() && request.resource.data.ownerId == resource.data.ownerId;
+      allow update: if isDocOwner() && (request.resource.data.ownerId == resource.data.ownerId);
       allow delete: if isDocOwner();
     }
 
