@@ -6,11 +6,13 @@
  * Step 3-5 Implementation: Leaflet Map with Dark Theme and Categorized Markers.
  * Real-time data streaming from Sale and Rental collections.
  * 
- * FIX: Resolved "Map container already initialized" by ensuring stable client-side 
- * rendering and protecting against double-mounts during Fast Refresh.
+ * CRITICAL FIX: 
+ * Wrapped in React.memo to prevent re-initialization during high-frequency 
+ * parent updates (e.g., progress bar animations in AutoScrollingFeatures).
+ * Uses a stable unique key to protect against Leaflet "already initialized" errors.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, memo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -20,7 +22,7 @@ import type { Property } from '@/lib/types';
 import { Navigation, Home, Trees } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
 
-// Fix for default Leaflet icons in Next.js - Move outside component to run once
+// Fix for default Leaflet icons in Next.js
 if (typeof window !== 'undefined') {
   delete (L.Icon.Default.prototype as any)._getIconUrl;
   L.Icon.Default.mergeOptions({
@@ -87,7 +89,7 @@ function MapResizer() {
   return null;
 }
 
-export function PropertyMap() {
+function PropertyMapComponent() {
   const firestore = useFirestore();
   const [mounted, setMounted] = useState(false);
 
@@ -111,7 +113,6 @@ export function PropertyMap() {
 
   const allProperties = [...(sales || []), ...(rentals || [])];
 
-  // Prevent server-side rendering or re-initialization before mount
   if (!mounted) return (
     <div className="h-full w-full bg-muted/20 animate-pulse flex items-center justify-center">
       <span className="text-xs font-black uppercase tracking-widest opacity-50">Initializing Map Engine...</span>
@@ -125,12 +126,12 @@ export function PropertyMap() {
         zoom={14} 
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={false}
-        // Unique key ensures clean re-mounts on hydration
-        key="property-map-main"
+        // Unique stable key ensures Leaflet doesn't try to double-init on the same DOM element
+        key="main-property-map-instance"
       >
         {/* STEP 3: High-Contrast Dark Theme (Uber Style) */}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
         <MapResizer />
@@ -138,9 +139,8 @@ export function PropertyMap() {
         {allProperties.map((prop) => {
           if (!prop.location) return null;
 
-          // STEP 4: Categorized Marker Rules
           let markerType: 'flat' | 'penthouse' | 'fallback' = 'fallback';
-          const isFlatType = prop.registrationType === 'flat' || ['2BHK', '3BHK', '4BHK', '4BHK+'].includes(prop.configuration);
+          const isFlatType = prop.registrationType === 'flat' || ['2BHK', '3BHK', '4BHK'].includes(prop.configuration);
           
           if (prop.registrationType === 'penthouse') {
             markerType = 'penthouse';
@@ -157,7 +157,6 @@ export function PropertyMap() {
               position={[prop.location.latitude, prop.location.longitude]} 
               icon={createCustomIcon(markerType)}
             >
-              {/* STEP 5: Interaction Badge & Polish */}
               <Popup className="custom-popup">
                 <div className="p-3 min-w-[200px] space-y-3">
                   <div className="space-y-1">
@@ -187,7 +186,6 @@ export function PropertyMap() {
         })}
       </MapContainer>
 
-      {/* Map CSS Injection for Popups */}
       <style jsx global>{`
         .leaflet-container {
           background: #111 !important;
@@ -210,3 +208,6 @@ export function PropertyMap() {
     </div>
   );
 }
+
+// Memoize to prevent re-init when parent container (progress bar) re-renders
+export const PropertyMap = memo(PropertyMapComponent);
