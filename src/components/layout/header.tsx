@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
  * HEADER COMPONENT
  * Main navigation bar with location awareness and user profile management.
  * Navigation logic enhanced for brightness and high contrast in dark mode.
+ * Routes are now distinctly highlighted for clarity.
  */
 
 const navLinks = [
@@ -43,12 +44,12 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm">
       <div className="container flex h-16 items-center px-4">
         {/* Desktop Navigation */}
         <div className="flex items-center gap-8">
           <Logo className="hidden md:flex" />
-          <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
+          <nav className="hidden md:flex items-center gap-2 text-sm font-medium">
             {navLinks.map((link) => (
               <Button 
                 key={link.href} 
@@ -56,10 +57,10 @@ export function Header() {
                 asChild 
                 size="sm" 
                 className={cn(
-                  "px-4 py-2 transition-all rounded-full hover:bg-primary/20 hover:text-primary", 
+                  "px-6 py-2 transition-all rounded-full hover:bg-primary/20", 
                   isLinkActive(link.href) 
-                    ? "bg-primary/20 text-primary font-black shadow-sm ring-1 ring-primary/30" 
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-primary text-primary-foreground font-black shadow-lg ring-2 ring-primary/40 scale-105" 
+                    : "text-foreground font-bold opacity-80 hover:opacity-100"
                 )}
               >
                 <Link href={link.href}>{link.label}</Link>
@@ -85,10 +86,10 @@ export function Header() {
                       <Link 
                         href={link.href} 
                         className={cn(
-                          "text-xl font-bold transition-colors py-2 px-4 rounded-xl", 
+                          "text-xl font-black transition-colors py-3 px-5 rounded-2xl", 
                           isLinkActive(link.href) 
-                            ? "bg-primary/20 text-primary" 
-                            : "text-muted-foreground hover:bg-muted"
+                            ? "bg-primary text-primary-foreground" 
+                            : "text-foreground hover:bg-muted"
                         )}
                       >
                         {link.label}
@@ -112,7 +113,7 @@ export function Header() {
             {!isUserLoading && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-primary/20 hover:ring-primary transition-all">
+                  <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden ring-2 ring-primary/30 hover:ring-primary transition-all">
                     <Avatar className="h-10 w-10">
                       <AvatarFallback className="bg-primary text-primary-foreground text-sm font-black">
                         {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
@@ -132,17 +133,17 @@ export function Header() {
                     <Link href="/profile"><UserIcon className="mr-3 h-4 w-4" /> Dashboard</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleSignOut} className="p-3 text-destructive cursor-pointer">
+                  <DropdownMenuItem onClick={handleSignOut} className="p-3 text-destructive cursor-pointer font-bold">
                     <LogOut className="mr-3 h-4 w-4" /> Sign Out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : !isUserLoading ? (
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" className="hidden sm:inline-flex rounded-full font-bold" asChild>
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex rounded-full font-black text-xs uppercase tracking-widest" asChild>
                   <Link href="/login">Sign In</Link>
                 </Button>
-                <Button size="sm" asChild className="rounded-full shadow-lg px-6 font-bold">
+                <Button size="sm" asChild className="rounded-full shadow-lg px-6 font-black text-xs uppercase tracking-widest bg-primary hover:bg-primary/90">
                   <Link href="/signup">Join Hub</Link>
                 </Button>
               </div>

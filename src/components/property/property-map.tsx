@@ -6,6 +6,7 @@
  * Real-time data streaming from Sale and Rental collections.
  * Feature: Integrated Theme Switcher that disappears after selection.
  * Bright Mode Fix: Uses theme-consistent primary colors for better visibility in Dark Mode.
+ * Corrected popup styling for high contrast in all themes.
  */
 
 import React, { useEffect, useRef, useState, useMemo } from 'react';

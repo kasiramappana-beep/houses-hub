@@ -12,6 +12,7 @@ type LocationStatus = 'loading' | 'success' | 'error' | 'denied' | 'idle';
  * CURRENT LOCATION COMPONENT
  * Functional MapPin button displayed in the absolute top-right corner.
  * Detects user location and syncs it with search filters and the map.
+ * Enhanced for Step 1: Includes Village, District, and State with LTR Scrolling.
  */
 export function CurrentLocation() {
   const [status, setStatus] = useState<LocationStatus>('idle');
@@ -33,11 +34,13 @@ export function CurrentLocation() {
       const data = await response.json();
       const addr = data.address || {};
       
+      // Village/Town identification
       const area = addr.city || addr.town || addr.municipality || addr.suburb || addr.village || addr.hamlet || addr.neighbourhood || addr.city_district || 'Andhra Pradesh';
       const district = addr.state_district || addr.county || '';
       const state = addr.state || 'Andhra Pradesh';
       const postcode = addr.postcode || '';
       
+      // Full string including village, district, and state
       const displayName = district 
         ? `${area}, ${district}, ${state}` 
         : `${area}, ${state}`;
@@ -100,7 +103,6 @@ export function CurrentLocation() {
       try {
         setLocationName(cachedLocation);
         setStatus('success');
-        // Initial broadcast of cached location
         const coords = JSON.parse(cachedCoords);
         window.dispatchEvent(new CustomEvent('location_detected', { 
           detail: { 
@@ -122,8 +124,8 @@ export function CurrentLocation() {
         variant="ghost" 
         size="sm" 
         className={cn(
-          "h-10 px-4 rounded-full border border-primary/30 bg-primary/5 hover:bg-primary/10 flex items-center gap-3 transition-all group shadow-sm",
-          status === 'success' && "border-accent/50 bg-accent/5"
+          "h-10 px-4 rounded-full border border-primary/40 bg-primary/10 hover:bg-primary/20 flex items-center gap-3 transition-all group shadow-sm",
+          status === 'success' && "border-accent/50 bg-accent/10"
         )}
         onClick={() => fetchLocation(true)}
         disabled={status === 'loading'}
@@ -138,9 +140,9 @@ export function CurrentLocation() {
         )}
         
         <div className="flex flex-col items-start leading-none text-left overflow-hidden">
-          <span className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground opacity-70">Location</span>
-          <div className="w-[100px] sm:w-[180px] overflow-hidden whitespace-nowrap">
-            <div className="inline-block animate-marquee-ltr whitespace-nowrap text-xs font-bold text-foreground">
+          <span className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground opacity-90">Location</span>
+          <div className="w-[120px] sm:w-[200px] overflow-hidden whitespace-nowrap">
+            <div className="inline-block animate-marquee-ltr whitespace-nowrap text-xs font-black text-foreground">
               <span className="mr-8">{locationName}</span>
               <span className="mr-8">{locationName}</span>
             </div>
