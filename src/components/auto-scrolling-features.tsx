@@ -1,52 +1,52 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import { Home, ChevronRight, Map as MapIcon } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Home, ChevronRight, Map as MapIcon, Loader } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import dynamic from 'next/dynamic';
+
+// STEP 3: Dynamically import Map instance to avoid SSR issues with Leaflet
+const PropertyMap = dynamic(
+  () => import('./property/property-map').then((mod) => mod.PropertyMap),
+  { 
+    ssr: false,
+    loading: () => (
+      <div className="flex items-center justify-center h-full w-full bg-muted/20">
+        <Loader className="animate-spin h-8 w-8 text-primary" />
+      </div>
+    )
+  }
+);
 
 interface FeatureStep {
   id: string;
   title: string;
   description: string;
-  videoSrc: string; 
   badgeColor: string;
 }
 
 const BUY_STEP: FeatureStep = {
   id: 'buy',
-  title: 'Buy a Home',
-  description: 'Find verified properties with clear titles across Andhra Pradesh.',
-  videoSrc: 'https://assets.mixkit.co/videos/preview/mixkit-selecting-a-location-on-a-map-41724-large.mp4',
+  title: 'Smart Map View',
+  description: 'Track verified properties across Andhra Pradesh on our specialized high-contrast map.',
   badgeColor: 'text-blue-500 bg-blue-500/10 border-blue-500/20'
 };
 
 /**
  * AUTO SCROLLING FEATURES
- * Interactive tab container that dynamically renders a map visualization.
- * As sketched in Step 1 of the architecture plan.
+ * Integrated with STEP 3-5: Live Property Tracking Map.
  */
 export function AutoScrollingFeatures() {
   const [progress, setProgress] = useState(0);
   const [isActive, setIsActive] = useState(true);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   
-  const AUTO_PLAY_INTERVAL = 8000; 
+  const AUTO_PLAY_INTERVAL = 12000; 
   const UPDATE_INTERVAL = 50; 
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.play().catch(() => {});
-    }
-
     const timer = setInterval(() => {
       setProgress((prevProgress) => {
-        if (prevProgress >= 100) {
-          if (videoRef.current) {
-            videoRef.current.currentTime = 0;
-            videoRef.current.play().catch(() => {});
-          }
-          return 0;
-        }
+        if (prevProgress >= 100) return 0;
         return prevProgress + (UPDATE_INTERVAL / AUTO_PLAY_INTERVAL) * 100;
       });
     }, UPDATE_INTERVAL);
@@ -63,10 +63,10 @@ export function AutoScrollingFeatures() {
           <div className="space-y-3">
             <Badge className="bg-primary/10 text-primary border-primary/20 font-black px-3 py-1 uppercase text-[10px] tracking-widest">Interactive Features</Badge>
             <h3 className="font-headline text-3xl font-bold tracking-tight text-foreground uppercase">
-              Smart Property Search
+              Live Property Portal
             </h3>
-            <p className="text-muted-foreground text-sm font-medium">
-              Click the tabs below to explore our specialized map views and search tools.
+            <p className="text-muted-foreground text-sm font-medium leading-relaxed">
+              Explore your future home using our vehicle-tracking inspired interface. Click markers for instant pricing and navigation.
             </p>
           </div>
 
@@ -90,7 +90,7 @@ export function AutoScrollingFeatures() {
                 "p-3 rounded-2xl border shrink-0 transition-transform group-hover:scale-110", 
                 BUY_STEP.badgeColor
               )}>
-                <Home className="h-6 w-6" />
+                <MapIcon className="h-6 w-6" />
               </div>
 
               <div className="space-y-1 flex-1 min-w-0">
@@ -111,28 +111,23 @@ export function AutoScrollingFeatures() {
           </div>
         </div>
 
-        {/* DYNAMIC MAP/VIDEO CONTAINER (RIGHT) */}
+        {/* STEP 3-5: DYNAMIC MAP CONTAINER (RIGHT) */}
         <div className="lg:col-span-7 order-1 lg:order-2">
-          <div className="relative aspect-[16/10] w-full rounded-[2.5rem] border-4 border-background bg-card overflow-hidden shadow-2xl ring-1 ring-border/50">
+          <div className="relative aspect-[16/10] w-full rounded-[2.5rem] border-4 border-background bg-card overflow-hidden shadow-2xl ring-1 ring-border/50 group/map">
             
-            <div className="absolute inset-0 bg-gradient-to-tr from-black/30 to-transparent pointer-events-none z-10" />
+            <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent pointer-events-none z-10" />
             
             {/* Map Overlay Indicator */}
-            <div className="absolute top-6 left-6 z-20 flex items-center gap-2 px-4 py-2 bg-black/40 backdrop-blur-xl rounded-full border border-white/10 text-white text-[10px] font-black uppercase tracking-widest shadow-xl">
-              <MapIcon className="h-3 w-3 text-accent" />
-              Live Visualization
+            <div className="absolute top-6 left-6 z-20 flex items-center gap-2 px-4 py-2 bg-black/60 backdrop-blur-xl rounded-full border border-white/10 text-white text-[10px] font-black uppercase tracking-widest shadow-xl pointer-events-none">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
+              </span>
+              Live Property Tracking
             </div>
 
-            <div className="absolute inset-0 w-full h-full flex items-center justify-center">
-              <video
-                ref={videoRef}
-                src={BUY_STEP.videoSrc}
-                muted
-                loop
-                playsInline
-                autoPlay
-                className="w-full h-full object-cover object-center transform scale-105"
-              />
+            <div className="absolute inset-0 w-full h-full">
+              <PropertyMap />
             </div>
           </div>
         </div>
