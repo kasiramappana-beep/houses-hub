@@ -50,7 +50,7 @@ export function CurrentLocation() {
       localStorage.setItem('detected_location', fullSearchTerm);
       localStorage.setItem('detected_coords', JSON.stringify({ lat: latitude, lng: longitude }));
       
-      // Notify Map, SearchFilters and other components
+      // Global Broadcast: Notify Map, SearchFilters and other components
       window.dispatchEvent(new CustomEvent('location_detected', { 
         detail: { 
           name: fullSearchTerm, 
@@ -98,9 +98,16 @@ export function CurrentLocation() {
 
     if (cachedLocation && cachedCoords) {
       try {
-        const fullLocation = cachedLocation;
-        setLocationName(fullLocation);
+        setLocationName(cachedLocation);
         setStatus('success');
+        // Initial broadcast of cached location
+        const coords = JSON.parse(cachedCoords);
+        window.dispatchEvent(new CustomEvent('location_detected', { 
+          detail: { 
+            name: cachedLocation, 
+            coords: coords 
+          } 
+        }));
       } catch (err) {
         fetchLocation();
       }

@@ -7,7 +7,7 @@
  * Feature: Integrated Theme Switcher and User Current Location Pin.
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -54,19 +54,19 @@ const createUserIcon = () => {
     className: 'user-location-marker',
     html: `
       <div style="position: relative; display: flex; align-items: center; justify-content: center;">
-        <div style="position: absolute; width: 24px; height: 24px; background: rgba(33, 121, 255, 0.4); border-radius: 50%; animation: pulse-blue 2s infinite;"></div>
-        <div style="width: 14px; height: 14px; background: #2179ff; border: 2.5px solid white; border-radius: 50%; box-shadow: 0 0 10px rgba(0,0,0,0.5);"></div>
+        <div style="position: absolute; width: 32px; height: 32px; background: rgba(33, 121, 255, 0.4); border-radius: 50%; animation: pulse-blue 2s infinite;"></div>
+        <div style="width: 18px; height: 18px; background: #2179ff; border: 3px solid white; border-radius: 50%; box-shadow: 0 0 15px rgba(0,0,0,0.5);"></div>
       </div>
       <style>
         @keyframes pulse-blue {
-          0% { transform: scale(0.8); opacity: 0.8; }
+          0% { transform: scale(0.6); opacity: 0.8; }
           70% { transform: scale(1.8); opacity: 0; }
-          100% { transform: scale(0.8); opacity: 0; }
+          100% { transform: scale(0.6); opacity: 0; }
         }
       </style>
     `,
-    iconSize: [24, 24],
-    iconAnchor: [12, 12],
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
   });
 };
 
@@ -106,6 +106,7 @@ export function PropertyMap() {
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  
   const [currentTheme, setCurrentTheme] = useState<MapTheme>('dark');
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
 
@@ -122,9 +123,9 @@ export function PropertyMap() {
   const { data: sales } = useCollection<Property>(saleQuery);
   const { data: rentals } = useCollection<Property>(rentalQuery);
 
-  const allProperties = [...(sales || []), ...(rentals || [])];
+  const allProperties = useMemo(() => [...(sales || []), ...(rentals || [])], [sales, rentals]);
 
-  // 1. Map Initialization & User Location Setup
+  // 1. Map Initialization & Global Event Listeners
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -138,7 +139,7 @@ export function PropertyMap() {
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     const tileLayer = L.tileLayer(THEMES[currentTheme].url, {
-      attribution: '© OpenStreetMap, © CARTO, © ESRI',
+      attribution: '© OpenStreetMap, © CARTO',
     }).addTo(map);
 
     const markersLayer = L.layerGroup().addTo(map);
@@ -147,16 +148,27 @@ export function PropertyMap() {
     tileLayerRef.current = tileLayer;
     markersLayerRef.current = markersLayer;
 
-    // Load initial user location if available
+    // Load initial user location from storage if available
     const cached = localStorage.getItem('detected_coords');
     if (cached) {
-      try { setUserCoords(JSON.parse(cached)); } catch (e) {}
+      try { 
+        const coords = JSON.parse(cached);
+        setUserCoords(coords);
+        map.setView([coords.lat, coords.lng], 15);
+      } catch (e) {
+        console.error("Error loading cached location:", e);
+      }
     }
 
-    // Listener for real-time location updates
+    // Listener for real-time location updates across the app
     const handleLocationDetected = (e: Event) => {
       const { coords } = (e as CustomEvent).detail;
-      if (coords) setUserCoords(coords);
+      if (coords && coords.lat && coords.lng) {
+        setUserCoords(coords);
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.setView([coords.lat, coords.lng], 15, { animate: true });
+        }
+      }
     };
 
     window.addEventListener('location_detected', handleLocationDetected);
@@ -174,30 +186,35 @@ export function PropertyMap() {
     };
   }, []);
 
-  // 2. Handle Theme Switching
+  // 2. Handle Theme Switching Reactively
   useEffect(() => {
     if (tileLayerRef.current) {
       tileLayerRef.current.setUrl(THEMES[currentTheme].url);
     }
   }, [currentTheme]);
 
-  // 3. Synchronize Markers (Properties + Current Location)
+  // 3. Synchronize All Markers (Properties + User Current Location)
   useEffect(() => {
     if (!mapInstanceRef.current || !markersLayerRef.current) return;
 
     markersLayerRef.current.clearLayers();
 
-    // Add User Current Location Pin
+    // Add User Current Location Pin if identified
     if (userCoords) {
       L.marker([userCoords.lat, userCoords.lng], {
         icon: createUserIcon(),
         zIndexOffset: 1000
       })
-      .bindPopup('<div class="p-2 font-bold text-[10px] uppercase tracking-widest text-center text-blue-600">Your Current Location</div>', { className: 'custom-popup' })
+      .bindPopup(`
+        <div class="p-3 text-center">
+          <p class="font-black text-[10px] uppercase tracking-widest text-blue-600 m-0">You Are Here</p>
+          <p class="text-[9px] text-muted-foreground mt-0.5">Andhra Pradesh Portal</p>
+        </div>
+      `, { className: 'custom-popup' })
       .addTo(markersLayerRef.current!);
     }
 
-    // Add Property Markers
+    // Add Property Markers with categorization rules
     allProperties.forEach((prop) => {
       if (!prop.location?.latitude || !prop.location?.longitude) return;
 
@@ -250,7 +267,7 @@ export function PropertyMap() {
 
   return (
     <div className="h-full w-full relative overflow-hidden group/map">
-      {/* Theme Switcher Overlay */}
+      {/* Theme Switcher UI Overlay */}
       <div className="absolute top-4 right-4 z-[1000] flex flex-col gap-2 p-1.5 bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl opacity-0 group-hover/map:opacity-100 transition-opacity duration-300">
         {(Object.entries(THEMES) as [MapTheme, typeof THEMES.dark][]).map(([key, theme]) => (
           <button
@@ -296,6 +313,9 @@ export function PropertyMap() {
         .custom-map-marker:hover {
           transform: scale(1.1) !important;
           z-index: 1000 !important;
+        }
+        .user-location-marker {
+          z-index: 1001 !important;
         }
       `}</style>
     </div>
