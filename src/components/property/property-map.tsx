@@ -4,7 +4,7 @@
  * @fileOverview PROPERTY MAP COMPONENT
  * Step 3-5 Implementation: Native Leaflet Map with Dynamic Theme Switching.
  * Real-time data streaming from Sale and Rental collections.
- * Feature: Integrated Theme Switcher (Dark, Light, Satellite).
+ * Feature: Integrated Theme Switcher and User Current Location Pin.
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -13,7 +13,7 @@ import 'leaflet/dist/leaflet.css';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import type { Property } from '@/lib/types';
-import { Navigation, Home, Trees, Moon, Sun, Globe, Check } from 'lucide-react';
+import { Navigation, Home, Trees, Moon, Sun, Globe, Check, MapPin } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
 import { cn } from '@/lib/utils';
 
@@ -47,6 +47,27 @@ const THEMES: Record<MapTheme, { url: string; label: string; icon: React.ReactNo
     label: 'Satellite',
     icon: <Globe size={14} />,
   },
+};
+
+const createUserIcon = () => {
+  return L.divIcon({
+    className: 'user-location-marker',
+    html: `
+      <div style="position: relative; display: flex; align-items: center; justify-content: center;">
+        <div style="position: absolute; width: 24px; height: 24px; background: rgba(33, 121, 255, 0.4); border-radius: 50%; animation: pulse-blue 2s infinite;"></div>
+        <div style="width: 14px; height: 14px; background: #2179ff; border: 2.5px solid white; border-radius: 50%; box-shadow: 0 0 10px rgba(0,0,0,0.5);"></div>
+      </div>
+      <style>
+        @keyframes pulse-blue {
+          0% { transform: scale(0.8); opacity: 0.8; }
+          70% { transform: scale(1.8); opacity: 0; }
+          100% { transform: scale(0.8); opacity: 0; }
+        }
+      </style>
+    `,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+  });
 };
 
 const createCustomIcon = (type: 'flat' | 'penthouse' | 'fallback') => {
@@ -86,6 +107,7 @@ export function PropertyMap() {
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const [currentTheme, setCurrentTheme] = useState<MapTheme>('dark');
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const saleQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -102,7 +124,7 @@ export function PropertyMap() {
 
   const allProperties = [...(sales || []), ...(rentals || [])];
 
-  // 1. Map Initialization
+  // 1. Map Initialization & User Location Setup
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -110,10 +132,9 @@ export function PropertyMap() {
       center: GOPALAPURAM_CENTER,
       zoom: 14,
       scrollWheelZoom: false,
-      zoomControl: false, // Custom UI placement later
+      zoomControl: false,
     });
 
-    // Add standard zoom control to bottom right
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     const tileLayer = L.tileLayer(THEMES[currentTheme].url, {
@@ -126,9 +147,24 @@ export function PropertyMap() {
     tileLayerRef.current = tileLayer;
     markersLayerRef.current = markersLayer;
 
+    // Load initial user location if available
+    const cached = localStorage.getItem('detected_coords');
+    if (cached) {
+      try { setUserCoords(JSON.parse(cached)); } catch (e) {}
+    }
+
+    // Listener for real-time location updates
+    const handleLocationDetected = (e: Event) => {
+      const { coords } = (e as CustomEvent).detail;
+      if (coords) setUserCoords(coords);
+    };
+
+    window.addEventListener('location_detected', handleLocationDetected);
+
     setTimeout(() => map.invalidateSize(), 300);
 
     return () => {
+      window.removeEventListener('location_detected', handleLocationDetected);
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -145,12 +181,23 @@ export function PropertyMap() {
     }
   }, [currentTheme]);
 
-  // 3. Synchronize Markers
+  // 3. Synchronize Markers (Properties + Current Location)
   useEffect(() => {
     if (!mapInstanceRef.current || !markersLayerRef.current) return;
 
     markersLayerRef.current.clearLayers();
 
+    // Add User Current Location Pin
+    if (userCoords) {
+      L.marker([userCoords.lat, userCoords.lng], {
+        icon: createUserIcon(),
+        zIndexOffset: 1000
+      })
+      .bindPopup('<div class="p-2 font-bold text-[10px] uppercase tracking-widest text-center text-blue-600">Your Current Location</div>', { className: 'custom-popup' })
+      .addTo(markersLayerRef.current!);
+    }
+
+    // Add Property Markers
     allProperties.forEach((prop) => {
       if (!prop.location?.latitude || !prop.location?.longitude) return;
 
@@ -199,7 +246,7 @@ export function PropertyMap() {
         .bindPopup(popupContent, { className: 'custom-popup' })
         .addTo(markersLayerRef.current!);
     });
-  }, [allProperties]);
+  }, [allProperties, userCoords]);
 
   return (
     <div className="h-full w-full relative overflow-hidden group/map">

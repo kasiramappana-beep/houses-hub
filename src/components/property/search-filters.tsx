@@ -87,7 +87,18 @@ export function SearchFilters() {
           const res = await fetch(url, { headers: { 'User-Agent': 'HousesHub-PropertyPortal/1.0' } });
           const data = await res.json();
           const area = data.address?.city || data.address?.town || data.address?.village || data.address?.suburb || 'Current Location';
+          
           setLocation(area);
+          
+          // Notify App and Update Map
+          window.dispatchEvent(new CustomEvent('location_detected', { 
+            detail: { 
+              name: area, 
+              area: area, 
+              coords: { lat: pos.coords.latitude, lng: pos.coords.longitude } 
+            } 
+          }));
+          
           toast({ title: "Location Found", description: `Searching in ${area}` });
         } catch (e) {
           toast({ title: "Error", description: "Could not identify location name", variant: "destructive" });

@@ -11,9 +11,7 @@ type LocationStatus = 'loading' | 'success' | 'error' | 'denied' | 'idle';
 /**
  * CURRENT LOCATION COMPONENT
  * Functional MapPin button displayed in the absolute top-right corner.
- * Detects user location and syncs it with search filters.
- * Features a seamless marquee effect that scrolls left-to-right.
- * Displays: Area/Village, District, and State.
+ * Detects user location and syncs it with search filters and the map.
  */
 export function CurrentLocation() {
   const [status, setStatus] = useState<LocationStatus>('idle');
@@ -35,17 +33,11 @@ export function CurrentLocation() {
       const data = await response.json();
       const addr = data.address || {};
       
-      // Extract Area (Village/Town/City)
       const area = addr.city || addr.town || addr.municipality || addr.suburb || addr.village || addr.hamlet || addr.neighbourhood || addr.city_district || 'Andhra Pradesh';
-      
-      // Extract District
       const district = addr.state_district || addr.county || '';
-      
-      // Extract State
       const state = addr.state || 'Andhra Pradesh';
       const postcode = addr.postcode || '';
       
-      // Format the display name: Area, District, State
       const displayName = district 
         ? `${area}, ${district}, ${state}` 
         : `${area}, ${state}`;
@@ -58,9 +50,13 @@ export function CurrentLocation() {
       localStorage.setItem('detected_location', fullSearchTerm);
       localStorage.setItem('detected_coords', JSON.stringify({ lat: latitude, lng: longitude }));
       
-      // Notify SearchFilters and other components
+      // Notify Map, SearchFilters and other components
       window.dispatchEvent(new CustomEvent('location_detected', { 
-        detail: { name: fullSearchTerm, area: area } 
+        detail: { 
+          name: fullSearchTerm, 
+          area: area,
+          coords: { lat: latitude, lng: longitude }
+        } 
       }));
 
       if (isManual) {
