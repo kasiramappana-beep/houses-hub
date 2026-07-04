@@ -2,20 +2,20 @@
 
 /**
  * @fileOverview PROPERTY MAP COMPONENT
- * Step 3-5 Implementation: Native Leaflet Map with Dark Theme and Categorized Markers.
+ * Step 3-5 Implementation: Native Leaflet Map with Dynamic Theme Switching.
  * Real-time data streaming from Sale and Rental collections.
- * * SAFE CLEANUP FIX: Uses native L.map with a useEffect cleanup function (map.remove())
- * to permanently eliminate "Map container already initialized" errors on re-renders.
+ * Feature: Integrated Theme Switcher (Dark, Light, Satellite).
  */
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import type { Property } from '@/lib/types';
-import { Navigation, Home, Trees } from 'lucide-react';
+import { Navigation, Home, Trees, Moon, Sun, Globe, Check } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
+import { cn } from '@/lib/utils';
 
 // Fix default asset paths for Leaflet markers in Next.js SSR environment
 if (typeof window !== 'undefined') {
@@ -29,17 +29,36 @@ if (typeof window !== 'undefined') {
 
 const GOPALAPURAM_CENTER: [number, number] = [17.1084, 81.5422];
 
-// Helper to generate specialized SVG markup for custom conditions
+type MapTheme = 'dark' | 'light' | 'satellite';
+
+const THEMES: Record<MapTheme, { url: string; label: string; icon: React.ReactNode }> = {
+  dark: {
+    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    label: 'Dark',
+    icon: <Moon size={14} />,
+  },
+  light: {
+    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    label: 'Light',
+    icon: <Sun size={14} />,
+  },
+  satellite: {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    label: 'Satellite',
+    icon: <Globe size={14} />,
+  },
+};
+
 const createCustomIcon = (type: 'flat' | 'penthouse' | 'fallback') => {
   let iconHtml = '';
-  let color = '#2179ff'; // Primary Blue
+  let color = '#2179ff';
 
   if (type === 'flat') {
     iconHtml = renderToString(<Home className="w-6 h-6 text-white" fill="currentColor" />);
     color = '#2179ff';
   } else if (type === 'penthouse') {
     iconHtml = renderToString(<Trees className="w-6 h-6 text-white" fill="currentColor" />);
-    color = '#FFB347'; // Accent Orange
+    color = '#FFB347';
   } else {
     iconHtml = '<div class="w-3 h-3 bg-white rounded-full"></div>';
     color = '#94a3b8';
@@ -64,9 +83,10 @@ export function PropertyMap() {
   const firestore = useFirestore();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const [currentTheme, setCurrentTheme] = useState<MapTheme>('dark');
 
-  // STEP 4: Real-time Data Streaming from both collections
   const saleQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'sale_properties'), where('status', '==', 'available'));
@@ -82,52 +102,58 @@ export function PropertyMap() {
 
   const allProperties = [...(sales || []), ...(rentals || [])];
 
-  // 1. Initialize Map Instance safely once using a native container ref
+  // 1. Map Initialization
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
-    // STEP 3: Map Initialization targeting the static element container
     const map = L.map(mapContainerRef.current, {
       center: GOPALAPURAM_CENTER,
       zoom: 14,
       scrollWheelZoom: false,
+      zoomControl: false, // Custom UI placement later
     });
 
-    // STEP 3: High-Contrast Dark Theme (Uber Style Layout)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
+    // Add standard zoom control to bottom right
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    const tileLayer = L.tileLayer(THEMES[currentTheme].url, {
+      attribution: '© OpenStreetMap, © CARTO, © ESRI',
     }).addTo(map);
 
-    // Dynamic layer group containing reactive document coordinates
     const markersLayer = L.layerGroup().addTo(map);
 
     mapInstanceRef.current = map;
+    tileLayerRef.current = tileLayer;
     markersLayerRef.current = markersLayer;
 
-    // Handle initial container alignment constraints safely
     setTimeout(() => map.invalidateSize(), 300);
 
-    // CRITICAL LIFECYCLE CLEANUP: Removes instance completely to unlock container ref
     return () => {
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
+        tileLayerRef.current = null;
         markersLayerRef.current = null;
       }
     };
   }, []);
 
-  // 2. Synchronize markers non-flickeringly whenever collection streams emit updates
+  // 2. Handle Theme Switching
+  useEffect(() => {
+    if (tileLayerRef.current) {
+      tileLayerRef.current.setUrl(THEMES[currentTheme].url);
+    }
+  }, [currentTheme]);
+
+  // 3. Synchronize Markers
   useEffect(() => {
     if (!mapInstanceRef.current || !markersLayerRef.current) return;
 
-    // Clear previous positions cleanly to write updated mutations
     markersLayerRef.current.clearLayers();
 
     allProperties.forEach((prop) => {
       if (!prop.location?.latitude || !prop.location?.longitude) return;
 
-      // STEP 4: Categorized Marker Rules
       let markerType: 'flat' | 'penthouse' | 'fallback' = 'fallback';
       const isFlatType = prop.registrationType === 'flat' || ['2BHK', '3BHK', '4BHK'].includes(prop.configuration);
       
@@ -144,11 +170,10 @@ export function PropertyMap() {
         ? formatPrice(prop.salePrice) 
         : `${formatPrice(prop.monthlyRent)}/mo`;
 
-      // STEP 5: Interactive Popup Badges & Navigation Action Links
       const popupContent = renderToString(
         <div className="p-3 min-w-[200px] space-y-3">
           <div className="space-y-1">
-            <h4 className="font-bold text-sm uppercase truncate" style={{ margin: 0, color: 'black' }}>{prop.title}</h4>
+            <h4 className="font-bold text-sm uppercase truncate m-0 text-black">{prop.title}</h4>
             <div className="flex items-center gap-2 text-[10px] font-black text-blue-600 uppercase bg-blue-50 px-2 py-0.5 rounded-full w-fit">
               {prop.configuration} • {prop.registrationType}
             </div>
@@ -160,8 +185,8 @@ export function PropertyMap() {
             href={`https://www.google.com/maps/search/?api=1&query=${prop.location.latitude},${prop.location.longitude}`}
             target="_blank" 
             rel="noopener noreferrer" 
-            className="flex items-center justify-center gap-2 w-full bg-blue-600 text-white text-[10px] font-bold uppercase py-2.5 rounded-lg hover:bg-blue-700 transition-all shadow-md"
-            style={{ textDecoration: 'none', color: 'white' }}
+            className="flex items-center justify-center gap-2 w-full bg-blue-600 text-white text-[10px] font-bold uppercase py-2.5 rounded-lg hover:bg-blue-700 transition-all shadow-md no-underline"
+            style={{ color: 'white' }}
           >
             <Navigation size={12} /> Navigate
           </a>
@@ -177,13 +202,29 @@ export function PropertyMap() {
   }, [allProperties]);
 
   return (
-    <div className="h-full w-full relative overflow-hidden">
-      {/* Static native wrapper with mapContainerRef. 
-        Leaflet binds directly here and is cleared explicitly by the hook cleanup.
-      */}
+    <div className="h-full w-full relative overflow-hidden group/map">
+      {/* Theme Switcher Overlay */}
+      <div className="absolute top-4 right-4 z-[1000] flex flex-col gap-2 p-1.5 bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl opacity-0 group-hover/map:opacity-100 transition-opacity duration-300">
+        {(Object.entries(THEMES) as [MapTheme, typeof THEMES.dark][]).map(([key, theme]) => (
+          <button
+            key={key}
+            onClick={() => setCurrentTheme(key)}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all",
+              currentTheme === key 
+                ? "bg-white text-black shadow-lg" 
+                : "text-white/70 hover:bg-white/10 hover:text-white"
+            )}
+          >
+            {theme.icon}
+            <span className="hidden sm:inline">{theme.label}</span>
+            {currentTheme === key && <Check size={12} className="ml-auto" />}
+          </button>
+        ))}
+      </div>
+
       <div ref={mapContainerRef} className="h-full w-full" style={{ background: '#111' }} />
 
-      {/* Map CSS Structural Overrides */}
       <style jsx global>{`
         .leaflet-container {
           background: #111 !important;
@@ -201,6 +242,13 @@ export function PropertyMap() {
         }
         .custom-popup .leaflet-popup-tip {
           background: white;
+        }
+        .custom-map-marker {
+          transition: transform 0.2s ease-out;
+        }
+        .custom-map-marker:hover {
+          transform: scale(1.1) !important;
+          z-index: 1000 !important;
         }
       `}</style>
     </div>
