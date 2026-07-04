@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "User": {
@@ -68,15 +67,15 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "RentalProperty",
       "type": "object",
-      "description": "Represents a rental property listing.",
+      "description": "Represents a rental property listing with standardized Step 2 schema.",
       "properties": {
-        "id": {
+        "propertyId": {
           "type": "string",
-          "description": "Unique identifier for the rental property."
+          "description": "Unique Identifier for the property."
         },
         "ownerId": {
           "type": "string",
-          "description": "Reference to the User entity. (Relationship: User 1:N RentalProperty)"
+          "description": "Reference to the User entity."
         },
         "title": {
           "type": "string",
@@ -86,86 +85,74 @@
           "type": "string",
           "description": "A description of the rental property."
         },
+        "addressString": {
+          "type": "string",
+          "description": "Readable location string/address."
+        },
         "location": {
-          "type": "string",
-          "description": "The location of the rental property (e.g., address)."
+          "type": "object",
+          "description": "Geopoint (latitude, longitude) for map rendering."
         },
-        "geoPoint": {
+        "registrationType": {
           "type": "string",
-          "description": "GeoPoint representation of the property's location for geo-queries."
+          "description": "Enum of property types for custom markers.",
+          "enum": ["flat", "penthouse", "house", "villa"]
         },
-        "amenities": {
-          "type": "array",
-          "description": "An array of amenities offered by the rental property.",
-          "items": {
-            "type": "string"
-          }
+        "configuration": {
+          "type": "string",
+          "description": "BHK layout (e.g., '2BHK', '3BHK')."
         },
         "status": {
           "type": "string",
-          "description": "The status of the rental property (e.g., available, rented)."
+          "description": "Availability status.",
+          "enum": ["available", "rented", "sold"]
         },
-        "imageUrls": {
+        "amenities": {
           "type": "array",
-          "description": "An array of URLs pointing to images of the rental property.",
-          "items": {
-            "type": "string"
-          }
+          "items": { "type": "string" }
         },
-        "360ImageUrls": {
+        "imageIds": {
           "type": "array",
-          "description": "An array of URLs pointing to 360-degree images of the rental property.",
-          "items": {
-            "type": "string"
-          }
+          "items": { "type": "string" }
         },
         "monthlyRent": {
-          "type": "number",
-          "description": "The monthly rent for the property."
+          "type": "number"
         },
         "deposit": {
-          "type": "number",
-          "description": "The deposit amount for the rental property."
-        },
-        "bhkType": {
-          "type": "string",
-          "description": "The BHK (Bedroom, Hall, Kitchen) type of the property."
+          "type": "number"
         },
         "leaseDuration": {
+          "type": "number"
+        },
+        "createdAt": {
           "type": "string",
-          "description": "The duration of the lease for the rental property."
+          "format": "date-time"
         }
       },
       "required": [
-        "id",
+        "propertyId",
         "ownerId",
         "title",
-        "description",
         "location",
-        "geoPoint",
-        "amenities",
+        "registrationType",
+        "configuration",
         "status",
-        "imageUrls",
-        "360ImageUrls",
-        "monthlyRent",
-        "deposit",
-        "bhkType",
-        "leaseDuration"
+        "createdAt"
       ]
     },
     "SaleProperty": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "SaleProperty",
       "type": "object",
-      "description": "Represents a property for sale.",
+      "description": "Represents a property for sale with standardized Step 2 schema.",
       "properties": {
-        "id": {
+        "propertyId": {
           "type": "string",
-          "description": "Unique identifier for the sale property."
+          "description": "Unique Identifier for the property."
         },
         "ownerId": {
           "type": "string",
-          "description": "Reference to the User entity. (Relationship: User 1:N SaleProperty)"
+          "description": "Reference to the User entity."
         },
         "title": {
           "type": "string",
@@ -175,221 +162,56 @@
           "type": "string",
           "description": "A description of the sale property."
         },
-        "location": {
+        "addressString": {
           "type": "string",
-          "description": "The location of the sale property (e.g., address)."
+          "description": "Readable location string/address."
         },
-        "geoPoint": {
+        "location": {
+          "type": "object",
+          "description": "Geopoint (latitude, longitude) for map rendering."
+        },
+        "registrationType": {
           "type": "string",
-          "description": "GeoPoint representation of the property's location for geo-queries."
+          "description": "Enum of property types for custom markers.",
+          "enum": ["flat", "penthouse", "house", "villa"]
+        },
+        "configuration": {
+          "type": "string",
+          "description": "BHK layout (e.g., '2BHK', '3BHK')."
+        },
+        "status": {
+          "type": "string",
+          "description": "Availability status.",
+          "enum": ["available", "rented", "sold"]
         },
         "amenities": {
           "type": "array",
-          "description": "An array of amenities offered by the sale property.",
-          "items": {
-            "type": "string"
-          }
+          "items": { "type": "string" }
         },
-        "status": {
-          "type": "string",
-          "description": "The status of the sale property (e.g., available, sold)."
-        },
-        "imageUrls": {
+        "imageIds": {
           "type": "array",
-          "description": "An array of URLs pointing to images of the sale property.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "360ImageUrls": {
-          "type": "array",
-          "description": "An array of URLs pointing to 360-degree images of the sale property.",
-          "items": {
-            "type": "string"
-          }
+          "items": { "type": "string" }
         },
         "salePrice": {
-          "type": "number",
-          "description": "The sale price of the property."
-        },
-        "propertyType": {
-          "type": "string",
-          "description": "The type of property (e.g., flat, villa)."
+          "type": "number"
         },
         "builtUpArea": {
-          "type": "number",
-          "description": "The built-up area of the property."
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
         }
       },
       "required": [
-        "id",
+        "propertyId",
         "ownerId",
         "title",
-        "description",
         "location",
-        "geoPoint",
-        "amenities",
+        "registrationType",
+        "configuration",
         "status",
-        "imageUrls",
-        "360ImageUrls",
-        "salePrice",
-        "propertyType",
-        "builtUpArea"
-      ]
-    },
-    "Chat": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Chat",
-      "type": "object",
-      "description": "Represents a chat conversation between users.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the chat conversation."
-        },
-        "user1Id": {
-          "type": "string",
-          "description": "Reference to the first User involved in the chat. (Relationship: User 1:N Chat)"
-        },
-        "user2Id": {
-          "type": "string",
-          "description": "Reference to the second User involved in the chat. (Relationship: User 1:N Chat)"
-        },
-        "listingId": {
-          "type": "string",
-          "description": "Reference to the associated RentalProperty or SaleProperty listing (if applicable)."
-        },
-        "type": {
-          "type": "string",
-          "description": "Type of chat (e.g., Rental Chat, Sale Chat)."
-        },
-        "messages": {
-          "type": "array",
-          "description": "Array of message objects within the chat.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the chat was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the chat was updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "user1Id",
-        "user2Id",
-        "listingId",
-        "type",
-        "messages",
-        "createdAt",
-        "updatedAt"
-      ]
-    },
-    "Review": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Review",
-      "type": "object",
-      "description": "Represents a review of a user by another user.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the review."
-        },
-        "reviewedUserId": {
-          "type": "string",
-          "description": "Reference to the User being reviewed. (Relationship: User 1:N Review)"
-        },
-        "reviewerUserId": {
-          "type": "string",
-          "description": "Reference to the User who is writing the review. (Relationship: User 1:N Review)"
-        },
-        "rating": {
-          "type": "number",
-          "description": "The rating given in the review (1-5)."
-        },
-        "comment": {
-          "type": "string",
-          "description": "The text comment provided in the review."
-        },
-        "transactionId": {
-          "type": "string",
-          "description": "Reference to the transaction associated with the review, ensuring a confirmed transaction occurred before the review."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the review was created.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "reviewedUserId",
-        "reviewerUserId",
-        "rating",
-        "comment",
-        "transactionId",
         "createdAt"
-      ]
-    },
-    "MaintenanceRequest": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "MaintenanceRequest",
-      "type": "object",
-      "description": "Represents a maintenance request for a rental property.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the maintenance request."
-        },
-        "rentalListingId": {
-          "type": "string",
-          "description": "Reference to the RentalProperty listing associated with the request. (Relationship: RentalProperty 1:N MaintenanceRequest)"
-        },
-        "tenantId": {
-          "type": "string",
-          "description": "Reference to the User (tenant) who submitted the request. (Relationship: User 1:N MaintenanceRequest)"
-        },
-        "landlordId": {
-          "type": "string",
-          "description": "Reference to the User (landlord) who owns the property. (Relationship: User 1:N MaintenanceRequest)"
-        },
-        "description": {
-          "type": "string",
-          "description": "A description of the maintenance issue."
-        },
-        "photoUrls": {
-          "type": "array",
-          "description": "An array of URLs pointing to photos of the maintenance issue.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "status": {
-          "type": "string",
-          "description": "The status of the maintenance request (e.g., pending, in_progress, completed)."
-        },
-        "submittedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the maintenance request was submitted.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "rentalListingId",
-        "tenantId",
-        "landlordId",
-        "description",
-        "photoUrls",
-        "status",
-        "submittedAt"
       ]
     }
   },
@@ -410,96 +232,29 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user profiles. Only the authenticated user can read/write their own document.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user, matching the Firebase Auth UID."
-            }
-          ]
+          "description": "Stores user profiles."
         }
       },
       {
-        "path": "/rental_properties/{rentalPropertyId}",
+        "path": "/rental_properties/{propertyId}",
         "definition": {
           "entityName": "RentalProperty",
           "schema": {
             "$ref": "#/backend/entities/RentalProperty"
           },
-          "description": "Stores rental property listings. Includes `ownerId` for authorization.",
-          "params": [
-            {
-              "name": "rentalPropertyId",
-              "description": "The unique ID of the rental property listing."
-            }
-          ]
+          "description": "Standardized rental listings."
         }
       },
       {
-        "path": "/sale_properties/{salePropertyId}",
+        "path": "/sale_properties/{propertyId}",
         "definition": {
           "entityName": "SaleProperty",
           "schema": {
             "$ref": "#/backend/entities/SaleProperty"
           },
-          "description": "Stores sale property listings. Includes `ownerId` for authorization.",
-          "params": [
-            {
-              "name": "salePropertyId",
-              "description": "The unique ID of the sale property listing."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/chats/{chatId}",
-        "definition": {
-          "entityName": "Chat",
-          "schema": {
-            "$ref": "#/backend/entities/Chat"
-          },
-          "description": "Stores chat conversations between users.",
-          "params": [
-            {
-              "name": "chatId",
-              "description": "The unique ID of the chat conversation."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/reviews/{reviewId}",
-        "definition": {
-          "entityName": "Review",
-          "schema": {
-            "$ref": "#/backend/entities/Review"
-          },
-          "description": "Stores reviews of users by other users.",
-          "params": [
-            {
-              "name": "reviewId",
-              "description": "The unique ID of the review."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/maintenance_requests/{maintenanceRequestId}",
-        "definition": {
-          "entityName": "MaintenanceRequest",
-          "schema": {
-            "$ref": "#/backend/entities/MaintenanceRequest"
-          },
-          "description": "Stores maintenance requests for rental properties.",
-          "params": [
-            {
-              "name": "maintenanceRequestId",
-              "description": "The unique ID of the maintenance request."
-            }
-          ]
+          "description": "Standardized sale listings."
         }
       }
-    ],
-    "reasoning": "The Firestore data structure is designed to provide a secure and scalable foundation for the Houses Hub application. It focuses on authorization independence, clarity, and predictable schemas to simplify security rules and ensure data integrity.  User data is stored in the `/users` collection, secured by path-based rules, ensuring that only the authenticated user can access their own data. Property listings (both rental and sale) are segregated into `/rental_properties` and `/sale_properties` collections, enabling specific indexing and filtering for each type.  The `ownerId` field within these collections establishes the user-property relationship. Chats are managed in the `/chats` collection, facilitating real-time communication between users.  Reviews are stored in the `/reviews` collection, and `maintenance_requests` for rental properties in `/maintenance_requests`.  The structure leverages path-based ownership for user-owned data and segregated collections to enforce consistent security postures. This allows for simpler and more robust security rules.  Authorization Independence is achieved by avoiding `get()` calls in security rules. Each document contains all the necessary information for access control. For example, the `rental_properties` and `sale_properties` collections contain the `ownerId` which is used to verify if a user has the right to update or delete a property.  QAPs (Rules are not Filters) are supported via Structural Segregation. For example, separating public listing data from private drafts means list operations can be secured without complex filtering logic in rules.  The chosen structure avoids hierarchical authorization dependencies, relying on denormalized data and path-based ownership, leading to atomic operations and easy debugging."
+    ]
   }
 }

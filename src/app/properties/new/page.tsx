@@ -12,7 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useUser, useFirestore } from '@/firebase';
-import { doc, collection } from 'firebase/firestore';
+import { doc, collection, GeoPoint } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -91,15 +91,14 @@ export default function ListPropertyPage() {
       return;
     }
 
-    let geoPoint;
+    let coords;
     try {
-      // Show geocoding progress if needed, but for now we just attempt it
-      geoPoint = await geocodeAddress({ address: data.location });
+      coords = await geocodeAddress({ address: data.location });
     } catch (error) {
       toast({
         variant: 'destructive',
         title: 'Invalid Location',
-        description: 'The address could not be verified by Google Maps. Please check the location and try again.',
+        description: 'The address could not be verified. Please check the location and try again.',
       });
       form.setError('location', {
         type: 'manual',
@@ -112,23 +111,40 @@ export default function ListPropertyPage() {
       const collectionName = data.listingType === 'rental' ? 'rental_properties' : 'sale_properties';
       const newDocRef = doc(collection(firestore, collectionName));
       
+      /**
+       * STEP 2 COMPLIANCE
+       * Constructing document according to the required schema architecture.
+       */
       const docData: any = {
-        ...data,
-        id: newDocRef.id,
+        propertyId: newDocRef.id,         // Unique Identifier (String)
+        id: newDocRef.id,                 // Internal Reference
         ownerId: user.uid,
+        title: data.title,                // Title (String)
+        location: new GeoPoint(coords.latitude, coords.longitude), // Geopoint (latitude, longitude)
+        addressString: data.location,      // Readable address
+        registrationType: data.listingType === 'rental' ? (data as any).bhkType.includes('Penthouse') ? 'penthouse' : 'flat' : (data as any).propertyType, // Enum: 'flat', 'penthouse'
+        configuration: data.listingType === 'rental' ? (data as any).bhkType : `${(data as any).builtUpArea} SQFT`, // e.g., '2BHK', '3BHK'
+        status: 'available',              // Status ('available')
+        description: data.description,
+        amenities: data.amenities,
         createdAt: new Date().toISOString(),
-        geoPoint: geoPoint, 
-        status: 'available',
-        imageIds: data.imageUrls
+        imageIds: data.imageUrls,
+        listingType: data.listingType,
+        ...(data.listingType === 'rental' ? {
+          monthlyRent: (data as any).monthlyRent,
+          deposit: (data as any).deposit,
+          leaseDuration: (data as any).leaseDuration
+        } : {
+          salePrice: (data as any).salePrice,
+          builtUpArea: (data as any).builtUpArea
+        })
       };
-      
-      delete docData.imageUrls;
 
       setDocumentNonBlocking(newDocRef, docData, { merge: true });
 
       toast({
         title: 'Property Listed!',
-        description: 'Your property is now live on Houses Hub.',
+        description: 'Your property is now live and Step 2 compliant.',
       });
       
       router.push(`/properties/${newDocRef.id}`);
@@ -196,7 +212,7 @@ export default function ListPropertyPage() {
       <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="font-headline text-3xl">List a New Property</CardTitle>
-          <CardDescription>Select images from your device and enter property details.</CardDescription>
+          <CardDescription>Enter details to create a Step 2 compliant property record.</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
@@ -235,9 +251,9 @@ export default function ListPropertyPage() {
                       name="bhkType"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>BHK Type</FormLabel>
+                          <FormLabel>BHK Configuration</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Select BHK type" /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Select configuration" /></SelectTrigger></FormControl>
                             <SelectContent>
                               {bhkTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)}
                             </SelectContent>
@@ -277,9 +293,9 @@ export default function ListPropertyPage() {
                       name="propertyType"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Property Type</FormLabel>
+                          <FormLabel>Registration Type</FormLabel>
                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Select property type" /></SelectTrigger></FormControl>
+                            <FormControl><SelectTrigger><SelectValue placeholder="Select registration type" /></SelectTrigger></FormControl>
                             <SelectContent>
                               {propertyTypes.map(type => <SelectItem key={type} value={type} className="capitalize">{type}</SelectItem>)}
                             </SelectContent>
@@ -320,7 +336,7 @@ export default function ListPropertyPage() {
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Description</FormLabel>
-                        <FormControl><Textarea placeholder="Describe your property. Mention nearby landmarks like the bus station or local markets." {...field} className="min-h-[120px]" /></FormControl>
+                        <FormControl><Textarea placeholder="Describe your property." {...field} className="min-h-[120px]" /></FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -330,7 +346,7 @@ export default function ListPropertyPage() {
                     name="location"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Location</FormLabel>
+                        <FormLabel>Geographic Location (Address)</FormLabel>
                         <FormControl><Input placeholder="e.g., Gopalapuram, Andhra Pradesh 534316" {...field} /></FormControl>
                         <FormMessage />
                         </FormItem>
