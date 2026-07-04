@@ -12,6 +12,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
+    // Log the critical error for debugging
     console.error('Global Critical Error:', error);
   }, [error]);
 
