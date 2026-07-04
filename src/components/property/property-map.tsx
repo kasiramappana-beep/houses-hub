@@ -5,6 +5,7 @@
  * Step 3-5 Implementation: Native Leaflet Map with Dynamic Theme Switching.
  * Real-time data streaming from Sale and Rental collections.
  * Feature: Integrated Theme Switcher that disappears after selection.
+ * Bright Mode Fix: Uses theme-consistent primary colors for better visibility in Dark Mode.
  */
 
 import React, { useEffect, useRef, useState, useMemo } from 'react';
@@ -202,7 +203,7 @@ export function PropertyMap() {
       })
       .bindPopup(`
         <div class="p-3 text-center">
-          <p class="font-black text-[10px] uppercase tracking-widest text-blue-600 m-0">You Are Here</p>
+          <p class="font-black text-[10px] uppercase tracking-widest text-primary m-0">You Are Here</p>
           <p class="text-[9px] text-muted-foreground mt-0.5">Andhra Pradesh Portal</p>
         </div>
       `, { className: 'custom-popup' })
@@ -232,7 +233,7 @@ export function PropertyMap() {
         <div className="p-3 min-w-[200px] space-y-3">
           <div className="space-y-1">
             <h4 className="font-bold text-sm uppercase truncate m-0 text-black">{prop.title}</h4>
-            <div className="flex items-center gap-2 text-[10px] font-black text-blue-600 uppercase bg-blue-50 px-2 py-0.5 rounded-full w-fit">
+            <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase bg-blue-50 px-2 py-0.5 rounded-full w-fit">
               {prop.configuration} • {prop.registrationType}
             </div>
           </div>
@@ -243,8 +244,8 @@ export function PropertyMap() {
             href={`https://www.google.com/maps/search/?api=1&query=${prop.location.latitude},${prop.location.longitude}`}
             target="_blank" 
             rel="noopener noreferrer" 
-            className="flex items-center justify-center gap-2 w-full bg-blue-600 text-white text-[10px] font-bold uppercase py-2.5 rounded-lg hover:bg-blue-700 transition-all shadow-md no-underline"
-            style={{ color: 'white' }}
+            className="flex items-center justify-center gap-2 w-full bg-primary text-primary-foreground text-[10px] font-bold uppercase py-2.5 rounded-lg hover:opacity-90 transition-all shadow-md no-underline"
+            style={{ color: 'white', backgroundColor: 'hsl(var(--primary))' }}
           >
             <Navigation size={12} /> Navigate
           </a>
@@ -261,9 +262,7 @@ export function PropertyMap() {
 
   return (
     <div className="h-full w-full relative overflow-hidden group/map">
-      {/* Dynamic Theme Switcher with Auto-Close logic */}
       <div className="absolute top-6 right-6 z-[1000] flex flex-col items-end gap-3">
-        {/* Main Trigger Button */}
         <Button
           variant="secondary"
           size="icon"
@@ -276,7 +275,6 @@ export function PropertyMap() {
           {isMenuOpen ? <X size={20} /> : <Layers size={20} />}
         </Button>
 
-        {/* Expandable Selection Menu */}
         {isMenuOpen && (
           <div className="flex flex-col gap-2 p-1.5 bg-black/60 backdrop-blur-xl border border-white/10 rounded-[1.5rem] shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             {(Object.entries(THEMES) as [MapTheme, typeof THEMES.dark][]).map(([key, theme]) => (
@@ -284,7 +282,7 @@ export function PropertyMap() {
                 key={key}
                 onClick={() => {
                   setCurrentTheme(key);
-                  setIsMenuOpen(false); // DISAPPEAR selecting mode after selection
+                  setIsMenuOpen(false);
                 }}
                 className={cn(
                   "flex items-center gap-4 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest transition-all min-w-[160px]",
