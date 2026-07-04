@@ -4,7 +4,7 @@
  * @fileOverview PROPERTY MAP COMPONENT
  * Step 3-5 Implementation: Native Leaflet Map with Dynamic Theme Switching.
  * Real-time data streaming from Sale and Rental collections.
- * Feature: Integrated Theme Switcher and User Current Location Pin.
+ * Feature: Integrated Theme Switcher that disappears after selection.
  */
 
 import React, { useEffect, useRef, useState, useMemo } from 'react';
@@ -13,9 +13,10 @@ import 'leaflet/dist/leaflet.css';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import type { Property } from '@/lib/types';
-import { Navigation, Home, Trees, Moon, Sun, Globe, Check, MapPin } from 'lucide-react';
+import { Navigation, Home, Trees, Moon, Sun, Globe, Check, Layers, X } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 // Fix default asset paths for Leaflet markers in Next.js SSR environment
 if (typeof window !== 'undefined') {
@@ -34,18 +35,18 @@ type MapTheme = 'dark' | 'light' | 'satellite';
 const THEMES: Record<MapTheme, { url: string; label: string; icon: React.ReactNode }> = {
   dark: {
     url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    label: 'Dark',
-    icon: <Moon size={14} />,
+    label: 'Dark Mode',
+    icon: <Moon size={16} />,
   },
   light: {
     url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    label: 'Light',
-    icon: <Sun size={14} />,
+    label: 'Light Mode',
+    icon: <Sun size={16} />,
   },
   satellite: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     label: 'Satellite',
-    icon: <Globe size={14} />,
+    icon: <Globe size={16} />,
   },
 };
 
@@ -109,6 +110,7 @@ export function PropertyMap() {
   
   const [currentTheme, setCurrentTheme] = useState<MapTheme>('dark');
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const saleQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -125,7 +127,6 @@ export function PropertyMap() {
 
   const allProperties = useMemo(() => [...(sales || []), ...(rentals || [])], [sales, rentals]);
 
-  // 1. Map Initialization & Global Event Listeners
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -148,7 +149,6 @@ export function PropertyMap() {
     tileLayerRef.current = tileLayer;
     markersLayerRef.current = markersLayer;
 
-    // Load initial user location from storage if available
     const cached = localStorage.getItem('detected_coords');
     if (cached) {
       try { 
@@ -160,7 +160,6 @@ export function PropertyMap() {
       }
     }
 
-    // Listener for real-time location updates across the app
     const handleLocationDetected = (e: Event) => {
       const { coords } = (e as CustomEvent).detail;
       if (coords && coords.lat && coords.lng) {
@@ -172,7 +171,6 @@ export function PropertyMap() {
     };
 
     window.addEventListener('location_detected', handleLocationDetected);
-
     setTimeout(() => map.invalidateSize(), 300);
 
     return () => {
@@ -186,20 +184,17 @@ export function PropertyMap() {
     };
   }, []);
 
-  // 2. Handle Theme Switching Reactively
   useEffect(() => {
     if (tileLayerRef.current) {
       tileLayerRef.current.setUrl(THEMES[currentTheme].url);
     }
   }, [currentTheme]);
 
-  // 3. Synchronize All Markers (Properties + User Current Location)
   useEffect(() => {
     if (!mapInstanceRef.current || !markersLayerRef.current) return;
 
     markersLayerRef.current.clearLayers();
 
-    // Add User Current Location Pin if identified
     if (userCoords) {
       L.marker([userCoords.lat, userCoords.lng], {
         icon: createUserIcon(),
@@ -214,7 +209,6 @@ export function PropertyMap() {
       .addTo(markersLayerRef.current!);
     }
 
-    // Add Property Markers with categorization rules
     allProperties.forEach((prop) => {
       if (!prop.location?.latitude || !prop.location?.longitude) return;
 
@@ -267,24 +261,50 @@ export function PropertyMap() {
 
   return (
     <div className="h-full w-full relative overflow-hidden group/map">
-      {/* Theme Switcher UI Overlay */}
-      <div className="absolute top-4 right-4 z-[1000] flex flex-col gap-2 p-1.5 bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl opacity-0 group-hover/map:opacity-100 transition-opacity duration-300">
-        {(Object.entries(THEMES) as [MapTheme, typeof THEMES.dark][]).map(([key, theme]) => (
-          <button
-            key={key}
-            onClick={() => setCurrentTheme(key)}
-            className={cn(
-              "flex items-center gap-3 px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all",
-              currentTheme === key 
-                ? "bg-white text-black shadow-lg" 
-                : "text-white/70 hover:bg-white/10 hover:text-white"
-            )}
-          >
-            {theme.icon}
-            <span className="hidden sm:inline">{theme.label}</span>
-            {currentTheme === key && <Check size={12} className="ml-auto" />}
-          </button>
-        ))}
+      {/* Dynamic Theme Switcher with Auto-Close logic */}
+      <div className="absolute top-6 right-6 z-[1000] flex flex-col items-end gap-3">
+        {/* Main Trigger Button */}
+        <Button
+          variant="secondary"
+          size="icon"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          className={cn(
+            "h-12 w-12 rounded-2xl bg-black/60 backdrop-blur-xl border border-white/10 text-white shadow-2xl transition-all hover:bg-black/80 hover:scale-105",
+            isMenuOpen && "bg-primary border-primary/20 text-white"
+          )}
+        >
+          {isMenuOpen ? <X size={20} /> : <Layers size={20} />}
+        </Button>
+
+        {/* Expandable Selection Menu */}
+        {isMenuOpen && (
+          <div className="flex flex-col gap-2 p-1.5 bg-black/60 backdrop-blur-xl border border-white/10 rounded-[1.5rem] shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            {(Object.entries(THEMES) as [MapTheme, typeof THEMES.dark][]).map(([key, theme]) => (
+              <button
+                key={key}
+                onClick={() => {
+                  setCurrentTheme(key);
+                  setIsMenuOpen(false); // DISAPPEAR selecting mode after selection
+                }}
+                className={cn(
+                  "flex items-center gap-4 px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest transition-all min-w-[160px]",
+                  currentTheme === key 
+                    ? "bg-white text-black shadow-lg" 
+                    : "text-white/70 hover:bg-white/10 hover:text-white"
+                )}
+              >
+                <span className={cn(
+                  "p-2 rounded-xl",
+                  currentTheme === key ? "bg-black/5" : "bg-white/5"
+                )}>
+                  {theme.icon}
+                </span>
+                <span className="flex-1 text-left">{theme.label}</span>
+                {currentTheme === key && <Check size={14} className="ml-auto" />}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div ref={mapContainerRef} className="h-full w-full" style={{ background: '#111' }} />
