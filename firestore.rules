@@ -30,31 +30,10 @@ service cloud.firestore {
     }
 
     /**
-     * Verifies that a document exists.
-     */
-    function isExistingDoc() {
-      return resource != null;
-    }
-
-    /**
      * Checks if the requesting user is the owner of the existing document.
      */
     function isDocOwner() {
-      return isSignedIn() && isExistingDoc() && request.auth.uid == resource.data.ownerId;
-    }
-
-    /**
-     * Checks if the requesting user is one of the two participants in a chat.
-     */
-    function isChatParticipant(chatData) {
-      return isSignedIn() && (request.auth.uid == chatData.user1Id || request.auth.uid == chatData.user2Id);
-    }
-    
-    /**
-     * Checks if the requesting user is the tenant or landlord for a maintenance request.
-     */
-    function isMaintenanceRequestParticipant(requestData) {
-      return isSignedIn() && (request.auth.uid == requestData.tenantId || request.auth.uid == requestData.landlordId);
+      return isSignedIn() && resource != null && request.auth.uid == resource.data.ownerId;
     }
 
     // ------------------------------------------------------------------------
@@ -65,15 +44,22 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if false;
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isOwner(userId) && isExistingDoc() && request.resource.data.id == resource.data.id;
-      allow delete: if isOwner(userId) && isExistingDoc();
+      allow update: if isOwner(userId) && resource != null && request.resource.data.id == resource.data.id;
+      allow delete: if isOwner(userId);
     }
 
     // ------------------------------------------------------------------------
-    // Rental Properties (/rental_properties)
+    // Property Collections (Rental & Sale)
     // ------------------------------------------------------------------------
 
-    match /rental_properties/{rentalPropertyId} {
+    match /rental_properties/{propertyId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isDocOwner() && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isDocOwner();
+    }
+
+    match /sale_properties/{propertyId} {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
       allow update: if isDocOwner() && request.resource.data.ownerId == resource.data.ownerId;
@@ -81,49 +67,27 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------------
-    // Sale Properties (/sale_properties)
-    // ------------------------------------------------------------------------
-
-    match /sale_properties/{salePropertyId} {
-      allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow update: if isDocOwner() && request.resource.data.ownerId == resource.data.ownerId;
-      allow delete: if isDocOwner();
-    }
-
-    // ------------------------------------------------------------------------
-    // Chats (/chats)
+    // Communication & Requests
     // ------------------------------------------------------------------------
 
     match /chats/{chatId} {
-      allow get: if isChatParticipant(resource.data) && isExistingDoc();
+      allow get: if isSignedIn() && resource != null && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id);
       allow list: if false;
-      allow create: if isChatParticipant(request.resource.data);
-      allow update: if isChatParticipant(resource.data) && isExistingDoc();
-      allow delete: if isChatParticipant(resource.data) && isExistingDoc();
+      allow create: if isSignedIn() && (request.auth.uid == request.resource.data.user1Id || request.auth.uid == request.resource.data.user2Id);
+      allow update, delete: if isSignedIn() && resource != null && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id);
     }
-
-    // ------------------------------------------------------------------------
-    // Reviews (/reviews)
-    // ------------------------------------------------------------------------
 
     match /reviews/{reviewId} {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.reviewerUserId == request.auth.uid;
-      allow update: if isSignedIn() && isExistingDoc() && resource.data.reviewerUserId == request.auth.uid && request.resource.data.reviewerUserId == resource.data.reviewerUserId;
-      allow delete: if isSignedIn() && isExistingDoc() && resource.data.reviewerUserId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource != null && resource.data.reviewerUserId == request.auth.uid;
     }
 
-    // ------------------------------------------------------------------------
-    // Maintenance Requests (/maintenance_requests)
-    // ------------------------------------------------------------------------
-
-    match /maintenance_requests/{maintenanceRequestId} {
-      allow get: if isMaintenanceRequestParticipant(resource.data) && isExistingDoc();
+    match /maintenance_requests/{requestId} {
+      allow get: if isSignedIn() && resource != null && (request.auth.uid == resource.data.tenantId || request.auth.uid == resource.data.landlordId);
       allow list: if false;
       allow create: if isSignedIn() && request.resource.data.tenantId == request.auth.uid;
-      allow update: if isMaintenanceRequestParticipant(resource.data) && isExistingDoc();
-      allow delete: if isMaintenanceRequestParticipant(resource.data) && isExistingDoc();
+      allow update, delete: if isSignedIn() && resource != null && (request.auth.uid == resource.data.tenantId || request.auth.uid == resource.data.landlordId);
     }
   }
 }
