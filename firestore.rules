@@ -3,22 +3,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Fixes the crash: Allows all users to view listed sale properties
+    // Allows all users to view property listings (Buy/Rent/Map)
     match /sale_properties/{propertyId} {
-      // For a real estate app, anyone should be able to browse listings
       allow read: if true; 
-      
-      // Only authenticated users can list or edit properties
       allow write: if request.auth != null;
     }
 
-    // Allows all users to view listed rental properties
     match /rental_properties/{propertyId} {
       allow read: if true;
       allow write: if request.auth != null;
     }
 
-    // Ensures your live tracking map collection works seamlessly as well
+    // Ensures live tracking map collection works seamlessly
     match /properties/{propertyId} {
       allow read: if true;
       allow write: if request.auth != null;
