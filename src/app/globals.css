@@ -30,24 +30,24 @@ body {
     --radius: 0.5rem;
   }
   .dark {
-    --background: 25 15% 4%; /* Maximum depth black for high contrast */
-    --foreground: 0 0% 100%; /* Pure white typography for maximum luminosity */
+    --background: 25 15% 4%; /* Deep black for maximum contrast */
+    --foreground: 0 0% 100%; /* Pure absolute white for maximum luminosity */
     --card: 25 15% 6%;
     --card-foreground: 0 0% 100%;
     --popover: 25 15% 7%;
     --popover-foreground: 0 0% 100%;
-    --primary: 217 100% 85%; /* Electric blue at peak luminosity for routes */
-    --primary-foreground: 217 100% 5%; /* Deepest contrast for text on primary */
+    --primary: 217 100% 85%; /* Peak luminosity electric blue */
+    --primary-foreground: 217 100% 5%; /* Maximum readability on primary */
     --secondary: 25 15% 10%;
     --secondary-foreground: 0 0% 100%;
     --muted: 25 15% 12%;
-    --muted-foreground: 0 0% 98%; /* Ultra-bright silver for readability */
+    --muted-foreground: 0 0% 95%; /* High-contrast silver */
     --accent: 34 100% 63%;
     --accent-foreground: 24 9.8% 10%;
     --destructive: 0 75% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 25 15% 15%;
-    --input: 25 15% 15%;
+    --border: 25 15% 18%;
+    --input: 25 15% 18%;
     --ring: 217 100% 85%;
   }
 }
