@@ -40,14 +40,14 @@ body {
     --primary-foreground: 217 100% 5%; /* Deepest contrast for text on primary */
     --secondary: 25 15% 10%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 25 15% 10%;
+    --muted: 25 15% 12%;
     --muted-foreground: 0 0% 98%; /* Ultra-bright silver for readability */
     --accent: 34 100% 63%;
     --accent-foreground: 24 9.8% 10%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 25 15% 15%;
-    --input: 25 15% 15%;
+    --border: 25 15% 18%;
+    --input: 25 15% 18%;
     --ring: 217 91% 85%;
   }
 }

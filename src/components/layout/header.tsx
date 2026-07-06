@@ -58,11 +58,11 @@ export function Header() {
                 className={cn(
                   "px-8 py-2.5 transition-all rounded-full hover:bg-primary/20", 
                   isLinkActive(link.href) 
-                    ? "bg-primary text-primary-foreground font-black shadow-[0_0_30px_-5px_hsl(var(--primary))] ring-2 ring-primary/50 scale-105" 
+                    ? "bg-primary text-primary-foreground font-black shadow-[0_0_40px_-5px_hsl(var(--primary))] ring-4 ring-primary/30 scale-105" 
                     : "text-foreground/90 font-bold hover:text-foreground hover:opacity-100"
                 )}
               >
-                <Link href={link.href} className="uppercase tracking-[0.1em] text-[11px]">
+                <Link href={link.href} className="uppercase tracking-[0.2em] text-[10px]">
                   {link.label}
                 </Link>
               </Button>

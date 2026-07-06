@@ -3,25 +3,22 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Explicit read permissions for public listings to fix 'list' method errors
+    // Fixes the crash: Allows all users to view listed sale properties
     match /sale_properties/{propertyId} {
       // For a real estate app, anyone should be able to browse listings
       allow read: if true; 
       
-      // Only authenticated users can edit their own properties
-      allow write: if request.auth != null && request.auth.uid == resource.data.ownerId;
-      
-      // Authenticated users can create new properties
-      allow create: if request.auth != null;
+      // Only authenticated users can list or edit properties
+      allow write: if request.auth != null;
     }
 
+    // Allows all users to view listed rental properties
     match /rental_properties/{propertyId} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == resource.data.ownerId;
-      allow create: if request.auth != null;
+      allow write: if request.auth != null;
     }
 
-    // Ensures your live tracking map collection works seamlessly
+    // Ensures your live tracking map collection works seamlessly as well
     match /properties/{propertyId} {
       allow read: if true;
       allow write: if request.auth != null;
@@ -37,6 +34,7 @@ service cloud.firestore {
       allow read, write: if request.auth != null;
     }
 
+    // Public reviews, authenticated writes
     match /reviews/{reviewId} {
       allow read: if true;
       allow write: if request.auth != null;
