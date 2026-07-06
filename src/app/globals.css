@@ -30,24 +30,24 @@ body {
     --radius: 0.5rem;
   }
   .dark {
-    --background: 25 15% 5%; /* Deeper background for maximum text contrast */
-    --foreground: 0 0% 100%; /* Pure high-contrast white */
-    --card: 25 15% 8%;
+    --background: 25 15% 4%; /* Maximum depth black for high contrast */
+    --foreground: 0 0% 100%; /* Pure white typography */
+    --card: 25 15% 7%;
     --card-foreground: 0 0% 100%;
-    --popover: 25 15% 8%;
+    --popover: 25 15% 7%;
     --popover-foreground: 0 0% 100%;
-    --primary: 217 100% 85%; /* Ultra-luminous electric blue for nav routes */
-    --primary-foreground: 217 100% 10%; /* Dark text for light primary background */
-    --secondary: 25 15% 12%;
+    --primary: 217 100% 85%; /* Electric blue at peak luminosity */
+    --primary-foreground: 217 100% 5%; /* Deepest contrast for text on primary */
+    --secondary: 25 15% 10%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 25 15% 12%;
-    --muted-foreground: 0 0% 95%; /* Extremely bright silver for readability */
+    --muted: 25 15% 10%;
+    --muted-foreground: 0 0% 98%; /* Ultra-bright silver for readability */
     --accent: 34 100% 63%;
     --accent-foreground: 24 9.8% 10%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 25 15% 18%;
-    --input: 25 15% 18%;
+    --border: 25 15% 15%;
+    --input: 25 15% 15%;
     --ring: 217 91% 85%;
   }
 }
