@@ -3,7 +3,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Fixes the crash: Allows users to view listed sale properties
+    // Fixes the crash: Allows users to view listed properties (list and get)
     match /sale_properties/{propertyId} {
       // For a real estate app, anyone should be able to browse listings
       allow read: if true; 
@@ -12,22 +12,24 @@ service cloud.firestore {
       allow write: if request.auth != null;
     }
 
-    // Ensures your live tracking map collection works seamlessly as well
-    match /properties/{propertyId} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-    
-    // Supporting rules for the rest of the portal architecture
+    // Rental collection rules for consistent search availability
     match /rental_properties/{propertyId} {
       allow read: if true;
       allow write: if request.auth != null;
     }
 
+    // Ensures your live tracking map collection works seamlessly
+    match /properties/{propertyId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    // Privacy rules for user data
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
+    // Chat rules for communication
     match /chats/{chatId} {
       allow read, write: if request.auth != null;
     }
