@@ -32,7 +32,7 @@ body {
   .dark {
     --background: 25 15% 4%; /* Maximum depth black for high contrast */
     --foreground: 0 0% 100%; /* Pure white typography for maximum luminosity */
-    --card: 25 15% 7%;
+    --card: 25 15% 6%;
     --card-foreground: 0 0% 100%;
     --popover: 25 15% 7%;
     --popover-foreground: 0 0% 100%;
@@ -44,11 +44,11 @@ body {
     --muted-foreground: 0 0% 98%; /* Ultra-bright silver for readability */
     --accent: 34 100% 63%;
     --accent-foreground: 24 9.8% 10%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 25 15% 18%;
-    --input: 25 15% 18%;
-    --ring: 217 91% 85%;
+    --destructive: 0 75% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 25 15% 15%;
+    --input: 25 15% 15%;
+    --ring: 217 100% 85%;
   }
 }
 

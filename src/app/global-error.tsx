@@ -20,7 +20,7 @@ export default function GlobalError({
     <html lang="en" className="dark">
       <body className="bg-background text-foreground antialiased">
         <div className="flex min-h-screen flex-col items-center justify-center p-4 text-center">
-          <div className="mb-8 rounded-full bg-destructive/20 p-8 ring-4 ring-destructive/10 animate-pulse">
+          <div className="mb-8 rounded-full bg-destructive/20 p-8 ring-4 ring-destructive/20 animate-pulse">
             <AlertTriangle className="h-16 w-12 text-destructive" />
           </div>
           <h1 className="font-headline text-4xl font-black uppercase tracking-tighter text-foreground mb-4">
@@ -33,7 +33,7 @@ export default function GlobalError({
           <Button 
             onClick={() => reset()} 
             size="lg"
-            className="rounded-full h-16 px-12 font-black uppercase tracking-[0.2em] text-xs shadow-2xl transition-all hover:scale-105"
+            className="rounded-full h-16 px-12 font-black uppercase tracking-[0.2em] text-xs shadow-2xl transition-all hover:scale-105 bg-primary text-primary-foreground"
           >
             <RefreshCcw className="mr-3 h-5 w-5" />
             Reconnect Portal
