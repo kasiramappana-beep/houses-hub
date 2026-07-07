@@ -6,7 +6,7 @@ service cloud.firestore {
     /**
      * PROPERTY PORTAL RULES
      * Explicitly allow 'read' (get and list) for public browsing.
-     * Recursive wildcards {document=**} ensure collection listings are authorized.
+     * Recursive wildcards {document=**} ensure collection listings are authorized for all users.
      */
     
     match /sale_properties/{document=**} {
@@ -36,7 +36,7 @@ service cloud.firestore {
     }
 
     /**
-     * Communication & Community: Auth required for participation.
+     * Communication & Community: Auth required for private interaction.
      */
     match /chats/{chatId} {
       allow read, write: if request.auth != null;
