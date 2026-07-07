@@ -7,6 +7,7 @@ service cloud.firestore {
     // Recursive wildcards {document=**} ensure both 'get' and 'list' methods are fully authorized.
     match /sale_properties/{document=**} {
       // Allows browse access to all properties for optimal search performance
+      // Set to 'true' to allow public guests to view properties
       allow read: if true; 
       
       // Only authenticated users can list or edit properties
@@ -27,7 +28,7 @@ service cloud.firestore {
     
     // Privacy rules for user data and dashboards
     match /users/{userId} {
-      allow read: if request.auth != null;
+      allow read: if true;
       allow write: if request.auth != null && request.auth.uid == userId;
     }
 
