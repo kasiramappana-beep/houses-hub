@@ -44,7 +44,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm transition-colors duration-300">
-      <div className="container flex h-16 items-center px-4">
+      <div className="container flex h-16 items-center px-4 mx-auto">
         {/* Desktop Navigation */}
         <div className="flex items-center gap-10">
           <Logo className="hidden md:flex" />
@@ -58,7 +58,7 @@ export function Header() {
                 className={cn(
                   "px-8 py-2.5 transition-all rounded-full", 
                   isLinkActive(link.href) 
-                    ? "bg-primary text-primary-foreground font-black shadow-[0_0_35px_-5px_hsl(var(--primary))] ring-4 ring-primary/60 scale-105" 
+                    ? "bg-primary text-primary-foreground font-black shadow-[0_0_30px_-5px_hsl(var(--primary))] ring-2 ring-primary/80 scale-105" 
                     : "text-foreground/90 font-bold hover:bg-primary/20 hover:text-foreground hover:opacity-100"
                 )}
               >
