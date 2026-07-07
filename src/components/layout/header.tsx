@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 /**
  * HEADER COMPONENT
  * Main navigation bar with location awareness and user profile management.
- * Optimized for maximum brightness and high-contrast routes in Dark Mode.
+ * Optimized for peak luminosity and high-contrast routes in Dark Mode.
  */
 
 const navLinks = [
