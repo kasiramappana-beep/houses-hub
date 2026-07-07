@@ -30,7 +30,7 @@ body {
     --radius: 0.5rem;
   }
   .dark {
-    /* MAXIMUM LUMINOSITY DARK THEME */
+    /* PEAK LUMINOSITY DARK THEME - ABSOLUTE CONTRAST */
     --background: 25 15% 4%; /* Deepest black for absolute high-contrast */
     --foreground: 0 0% 100%; /* Pure high-luminosity white typography */
     --card: 25 15% 6%;
@@ -38,7 +38,7 @@ body {
     --popover: 25 15% 7%;
     --popover-foreground: 0 0% 100%;
     
-    /* Peak luminosity electric blue primary */
+    /* Vibrant high-luminosity electric blue */
     --primary: 217 100% 85%; 
     --primary-foreground: 217 100% 5%;
     
