@@ -58,7 +58,7 @@ export function Header() {
                 className={cn(
                   "px-8 py-2.5 transition-all rounded-full", 
                   isLinkActive(link.href) 
-                    ? "bg-primary text-primary-foreground font-black shadow-[0_0_30px_-5px_hsl(var(--primary))] ring-4 ring-primary/50 scale-105" 
+                    ? "bg-primary text-primary-foreground font-black shadow-[0_0_35px_-5px_hsl(var(--primary))] ring-4 ring-primary/60 scale-105" 
                     : "text-foreground/90 font-bold hover:bg-primary/20 hover:text-foreground hover:opacity-100"
                 )}
               >
@@ -89,7 +89,7 @@ export function Header() {
                         className={cn(
                           "text-2xl font-black transition-all py-4 px-6 rounded-[1.5rem] uppercase tracking-tighter", 
                           isLinkActive(link.href) 
-                            ? "bg-primary text-primary-foreground shadow-xl scale-[1.02]" 
+                            ? "bg-primary text-primary-foreground shadow-2xl scale-[1.02]" 
                             : "text-foreground hover:bg-muted"
                         )}
                       >
