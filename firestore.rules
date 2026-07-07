@@ -3,41 +3,37 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // PROPERTY PORTAL: Standardized rules for the Houses Hub listings
-    // Recursive wildcards {document=**} ensure both 'get' and 'list' methods are fully authorized.
+    // PROPERTY PORTAL: Definitive rules for Houses Hub listings
+    // We explicitly allow 'get' and 'list' (read) for public browsing.
+    // 'write' operations (create, update, delete) require authentication.
+    
     match /sale_properties/{document=**} {
-      // Allows browse access to all properties for optimal search performance
-      // Set to 'true' to allow public guests to view properties
-      allow read: if true; 
-      
-      // Only authenticated users can list or edit properties
+      allow get, list: if true; 
       allow write: if request.auth != null;
     }
 
     match /rental_properties/{document=**} {
-      // Publicly browsable rental listings
-      allow read: if true;
+      allow get, list: if true;
       allow write: if request.auth != null;
     }
 
-    // Ensures the interactive map tracking features work without interruption
+    // Interactive map tracking features and general property refs
     match /properties/{document=**} {
-      allow read: if true;
+      allow get, list: if true;
       allow write: if request.auth != null;
     }
     
-    // Privacy rules for user data and dashboards
+    // User Profiles: Publicly readable for trust signals, writable only by owner
     match /users/{userId} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Chat systems and internal communication
+    // Communication & Community: Auth required for participation
     match /chats/{chatId} {
       allow read, write: if request.auth != null;
     }
 
-    // Public community feedback and reviews
     match /reviews/{reviewId} {
       allow read: if true;
       allow write: if request.auth != null;

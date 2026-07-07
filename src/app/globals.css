@@ -8,7 +8,7 @@ body {
 
 @layer base {
   :root {
-    --background: 25 25% 95%; /* Light Brown */
+    --background: 25 25% 95%;
     --foreground: 25 15% 20%;
     --card: 0 0% 100%;
     --card-foreground: 215 28% 17%;
@@ -20,7 +20,7 @@ body {
     --secondary-foreground: 215 28% 17%;
     --muted: 210 40% 90%;
     --muted-foreground: 215 25% 55%;
-    --accent: 34 100% 63%; /* #FFB347 */
+    --accent: 34 100% 63%;
     --accent-foreground: 24 9.8% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
@@ -30,18 +30,22 @@ body {
     --radius: 0.5rem;
   }
   .dark {
+    /* MAXIMUM LUMINOSITY DARK THEME */
     --background: 25 15% 4%; /* Deepest black for absolute high-contrast */
     --foreground: 0 0% 100%; /* Pure high-luminosity white typography */
     --card: 25 15% 6%;
     --card-foreground: 0 0% 100%;
     --popover: 25 15% 7%;
     --popover-foreground: 0 0% 100%;
-    --primary: 217 100% 85%; /* Maximum luminosity electric blue */
+    
+    /* Peak luminosity electric blue primary */
+    --primary: 217 100% 85%; 
     --primary-foreground: 217 100% 5%;
+    
     --secondary: 25 15% 10%;
     --secondary-foreground: 0 0% 100%;
     --muted: 25 15% 12%;
-    --muted-foreground: 0 0% 98%; /* High-contrast silver */
+    --muted-foreground: 0 0% 98%;
     --accent: 34 100% 63%;
     --accent-foreground: 24 9.8% 10%;
     --destructive: 0 85% 50%;

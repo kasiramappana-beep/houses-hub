@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 /**
  * HEADER COMPONENT
  * Main navigation bar with location awareness and user profile management.
- * Optimized for peak luminosity and high-contrast routes in Dark Mode.
+ * Optimized for peak luminosity and vibrant active "routes" in Dark Mode.
  */
 
 const navLinks = [
@@ -56,10 +56,10 @@ export function Header() {
                 asChild 
                 size="sm" 
                 className={cn(
-                  "px-8 py-2.5 transition-all rounded-full hover:bg-primary/20", 
+                  "px-8 py-2.5 transition-all rounded-full", 
                   isLinkActive(link.href) 
                     ? "bg-primary text-primary-foreground font-black shadow-[0_0_30px_-5px_hsl(var(--primary))] ring-4 ring-primary/50 scale-105" 
-                    : "text-foreground/90 font-bold hover:text-foreground hover:opacity-100"
+                    : "text-foreground/90 font-bold hover:bg-primary/20 hover:text-foreground hover:opacity-100"
                 )}
               >
                 <Link href={link.href} className="uppercase tracking-[0.2em] text-[10px]">
