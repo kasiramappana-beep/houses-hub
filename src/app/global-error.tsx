@@ -4,6 +4,10 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, RefreshCcw } from 'lucide-react';
 
+/**
+ * GLOBAL ERROR BOUNDARY
+ * Catches top-level critical errors and provides a consistent high-contrast recovery UI.
+ */
 export default function GlobalError({
   error,
   reset,
@@ -12,16 +16,16 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log the critical error for debugging
+    // Log the critical error for debugging purposes
     console.error('Global Critical Error:', error);
   }, [error]);
 
   return (
     <html lang="en" className="dark">
-      <body className="bg-background text-foreground antialiased">
+      <body className="bg-background text-foreground antialiased font-body">
         <div className="flex min-h-screen flex-col items-center justify-center p-4 text-center">
           <div className="mb-8 rounded-full bg-destructive/20 p-8 ring-4 ring-destructive/20 animate-pulse">
-            <AlertTriangle className="h-16 w-12 text-destructive" />
+            <AlertTriangle className="h-16 w-16 text-destructive" />
           </div>
           <h1 className="font-headline text-4xl font-black uppercase tracking-tighter text-foreground mb-4">
             System Interrupted

@@ -30,8 +30,8 @@ body {
     --radius: 0.5rem;
   }
   .dark {
-    --background: 25 15% 4%; /* Deep black for maximum contrast */
-    --foreground: 0 0% 100%; /* Pure absolute white for maximum luminosity */
+    --background: 25 15% 4%; /* Absolute deep black for maximum contrast */
+    --foreground: 0 0% 100%; /* Pure high-luminosity white */
     --card: 25 15% 6%;
     --card-foreground: 0 0% 100%;
     --popover: 25 15% 7%;
