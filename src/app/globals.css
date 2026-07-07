@@ -30,24 +30,24 @@ body {
     --radius: 0.5rem;
   }
   .dark {
-    --background: 25 15% 4%; /* Absolute deep black for maximum contrast */
-    --foreground: 0 0% 100%; /* Pure high-luminosity white */
-    --card: 25 15% 6%;
+    --background: 25 15% 3%; /* Deepest black for peak high-contrast */
+    --foreground: 0 0% 100%; /* Pure high-luminosity white typography */
+    --card: 25 15% 5%;
     --card-foreground: 0 0% 100%;
-    --popover: 25 15% 7%;
+    --popover: 25 15% 6%;
     --popover-foreground: 0 0% 100%;
-    --primary: 217 100% 85%; /* Peak luminosity electric blue */
-    --primary-foreground: 217 100% 5%; /* Maximum readability on primary */
-    --secondary: 25 15% 10%;
+    --primary: 217 100% 85%; /* Maximum luminosity electric blue */
+    --primary-foreground: 217 100% 5%;
+    --secondary: 25 15% 8%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 25 15% 12%;
-    --muted-foreground: 0 0% 95%; /* High-contrast silver */
+    --muted: 25 15% 10%;
+    --muted-foreground: 0 0% 98%; /* High-contrast silver */
     --accent: 34 100% 63%;
     --accent-foreground: 24 9.8% 10%;
-    --destructive: 0 75% 45%;
+    --destructive: 0 85% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 25 15% 18%;
-    --input: 25 15% 18%;
+    --border: 25 15% 15%;
+    --input: 25 15% 15%;
     --ring: 217 100% 85%;
   }
 }
@@ -57,7 +57,7 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
 }
 
