@@ -3,23 +3,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Fixes the crash: Allows users to view listed sale properties
-    match /sale_properties/{propertyId} {
-      // For a real estate app, anyone should be able to browse listings
+    // Explicitly target the collections causing the error with recursive wildcards
+    // This ensures both 'get' and 'list' methods are authorized
+    match /sale_properties/{document=**} {
       allow read: if true; 
-      
-      // Only authenticated users can list or edit properties
       allow write: if request.auth != null;
     }
 
-    // Standardized rules for rental listings
-    match /rental_properties/{propertyId} {
+    match /rental_properties/{document=**} {
       allow read: if true;
       allow write: if request.auth != null;
     }
 
     // Ensures live tracking map collection works seamlessly
-    match /properties/{propertyId} {
+    match /properties/{document=**} {
       allow read: if true;
       allow write: if request.auth != null;
     }
