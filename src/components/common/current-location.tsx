@@ -34,7 +34,7 @@ export function CurrentLocation() {
       const data = await response.json();
       const addr = data.address || {};
       
-      // Village/Town identification
+      // Village/Town identification - specific for Andhra Pradesh context
       const area = addr.city || addr.town || addr.municipality || addr.suburb || addr.village || addr.hamlet || addr.neighbourhood || addr.city_district || 'Andhra Pradesh';
       const district = addr.state_district || addr.county || '';
       const state = addr.state || 'Andhra Pradesh';
