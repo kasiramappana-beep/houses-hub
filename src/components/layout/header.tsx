@@ -58,7 +58,7 @@ export function Header() {
                 className={cn(
                   "px-8 py-2.5 transition-all rounded-full", 
                   isLinkActive(link.href) 
-                    ? "bg-primary text-primary-foreground font-black shadow-[0_0_40px_-5px_rgba(37,99,235,0.6)] ring-2 ring-primary/90 scale-105" 
+                    ? "bg-primary text-primary-foreground font-black shadow-[0_0_40px_-5px_rgba(37,99,235,0.7)] ring-2 ring-primary scale-105" 
                     : "text-foreground/90 font-bold hover:bg-primary/20 hover:text-foreground hover:opacity-100"
                 )}
               >

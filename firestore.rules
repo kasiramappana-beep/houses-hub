@@ -10,13 +10,13 @@ service cloud.firestore {
      * and individual document fetches (get) are authorized for all users.
      */
     
-    // Sale Properties: Publicly readable for browsing, writable by authenticated owners.
+    // Sale Properties: Publicly readable for browsing, writable by authenticated users.
     match /sale_properties/{document=**} {
       allow read: if true;
       allow write: if request.auth != null;
     }
 
-    // Rental Properties: Publicly readable for browsing, writable by authenticated owners.
+    // Rental Properties: Publicly readable for browsing, writable by authenticated users.
     match /rental_properties/{document=**} {
       allow read: if true;
       allow write: if request.auth != null;
