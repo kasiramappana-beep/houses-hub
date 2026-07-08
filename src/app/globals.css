@@ -31,16 +31,16 @@ body {
   }
   .dark {
     /* PEAK LUMINOSITY DARK THEME - ABSOLUTE CONTRAST */
-    --background: 25 15% 4%; /* Deepest black for absolute high-contrast */
-    --foreground: 0 0% 100%; /* Pure high-luminosity white typography */
+    --background: 25 15% 4%; /* Absolute deep black for maximum OLED-grade contrast */
+    --foreground: 0 0% 100%; /* Pure high-luminosity white for razor-sharp typography */
     --card: 25 15% 6%;
     --card-foreground: 0 0% 100%;
     --popover: 25 15% 7%;
     --popover-foreground: 0 0% 100%;
     
-    /* Vibrant high-luminosity electric blue */
+    /* VIBRANT ELECTRIC BLUE - MAXIMUM LUMINOSITY */
     --primary: 217 100% 85%; 
-    --primary-foreground: 217 100% 5%;
+    --primary-foreground: 217 100% 5%; /* High contrast dark text on bright blue background */
     
     --secondary: 25 15% 10%;
     --secondary-foreground: 0 0% 100%;
