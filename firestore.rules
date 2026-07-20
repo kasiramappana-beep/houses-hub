@@ -5,18 +5,17 @@ service cloud.firestore {
     
     /**
      * HOUSES HUB PROPERTY PORTAL RULES
-     * Definitively allow 'read' (get and list) for property browsing.
-     * Recursive wildcards {document=**} are used to ensure that collection queries (list)
-     * and individual document fetches (get) are authorized for all users.
+     * Definitive public access for browsing listings.
+     * Recursive wildcards ensure both 'get' and 'list' operations are permitted.
      */
     
-    // Sale Properties: Publicly readable for browsing, writable by authenticated users.
+    // Sale Properties: Publicly readable for all users, writable only by authenticated users.
     match /sale_properties/{document=**} {
       allow read: if true;
       allow write: if request.auth != null;
     }
 
-    // Rental Properties: Publicly readable for browsing, writable by authenticated users.
+    // Rental Properties: Publicly readable for all users, writable only by authenticated users.
     match /rental_properties/{document=**} {
       allow read: if true;
       allow write: if request.auth != null;
@@ -29,21 +28,21 @@ service cloud.firestore {
     }
     
     /**
-     * USER PROFILES & COMMUNITY
+     * USER PROFILES & PROTECTED DATA
      */
     
-    // Profiles: Publicly readable for trust signals, writable only by account owner.
+    // Profiles: Publicly readable for trust, writable only by the account owner.
     match /users/{userId} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Communication: Auth required for interaction.
+    // Communication: Requires authentication.
     match /chats/{chatId} {
       allow read, write: if request.auth != null;
     }
 
-    // Reviews: Publicly readable, auth required to post.
+    // Reviews: Publicly readable, authenticated users can write.
     match /reviews/{reviewId} {
       allow read: if true;
       allow write: if request.auth != null;
