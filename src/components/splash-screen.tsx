@@ -29,7 +29,7 @@ export function SplashScreen() {
         </div>
         
         <h1 className="font-montserrat text-[2.2rem] uppercase tracking-[4px] text-[#1e3a8a] m-0 opacity-0 animate-fadeIn">
-          House Hub
+          Houses Hub
         </h1>
         <p className="font-playfair text-[1.4rem] italic mt-[10px] bg-gradient-to-r from-[#1e3a8a] via-[#60a5fa] to-[#1e3a8a] bg-[length:200%_auto] bg-clip-text text-transparent opacity-0 animate-slideUp animate-shimmer">
           Find your next home

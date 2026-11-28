@@ -48,7 +48,9 @@ export default function PublicProfilePage() {
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <h1 className="font-headline text-4xl font-bold">{displayName}</h1>
-            <ShieldCheck className="text-primary h-6 w-6" title="Verified Member" />
+            <span title="Verified Member">
+              <ShieldCheck className="text-primary h-6 w-6" />
+            </span>
           </div>
           <p className="text-muted-foreground text-lg flex items-center gap-2 justify-center md:justify-start">
              <User size={18} /> Professional Owner / Landlord

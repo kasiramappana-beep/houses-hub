@@ -70,8 +70,8 @@ export function Footer() {
         <div className="container mx-auto flex flex-col items-center justify-between px-4 py-8 text-xs font-bold uppercase tracking-widest text-muted-foreground/60 sm:flex-row gap-4">
           <p>&copy; {year} Houses Hub. Engineered with Pride.</p>
           <div className="flex gap-8">
-            <Link href="#" className="hover:text-foreground transition-colors">Privacy Policy</Link>
-            <Link href="#" className="hover:text-foreground transition-colors">Terms of Use</Link>
+            <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-foreground transition-colors">Terms of Use</Link>
           </div>
         </div>
       </div>

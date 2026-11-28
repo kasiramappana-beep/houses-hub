@@ -2,8 +2,18 @@
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore'
+import { getAuth, connectAuthEmulator } from 'firebase/auth';
+import {
+  initializeFirestore,
+  getFirestore,
+  connectFirestoreEmulator,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  CACHE_SIZE_UNLIMITED,
+} from 'firebase/firestore';
+
+// Track whether Firestore has been initialized with custom settings
+let firestoreInitialized = false;
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
@@ -33,10 +43,54 @@ export function initializeFirebase() {
 }
 
 export function getSdks(firebaseApp: FirebaseApp) {
+  const auth = getAuth(firebaseApp);
+
+  // Initialize Firestore with offline persistence and long-polling fallback.
+  // This caches data locally so the app works seamlessly offline and
+  // prevents repeated "could not reach backend" errors.
+  let firestore;
+  if (!firestoreInitialized) {
+    try {
+      firestore = initializeFirestore(firebaseApp, {
+        experimentalAutoDetectLongPolling: true,
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+          cacheSizeBytes: CACHE_SIZE_UNLIMITED,
+        }),
+      });
+      firestoreInitialized = true;
+    } catch (e) {
+      // Already initialized (e.g., HMR) — fall back to getFirestore
+      firestore = getFirestore(firebaseApp);
+    }
+  } else {
+    firestore = getFirestore(firebaseApp);
+  }
+
+  if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === 'true') {
+    try {
+      // Safely prevent reconnecting to Firestore emulator during HMR
+      if (!(firestore as any)._emulator) {
+        connectFirestoreEmulator(firestore, '127.0.0.1', 8080);
+      }
+    } catch (e) {
+      console.warn('Firestore Emulator connection warning:', e);
+    }
+
+    try {
+      // Safely prevent reconnecting to Auth emulator during HMR
+      if (!(auth as any).emulatorConfig) {
+        connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+      }
+    } catch (e) {
+      console.warn('Auth Emulator connection warning:', e);
+    }
+  }
+
   return {
     firebaseApp,
-    auth: getAuth(firebaseApp),
-    firestore: getFirestore(firebaseApp)
+    auth,
+    firestore
   };
 }
 
@@ -48,3 +102,4 @@ export * from './non-blocking-updates';
 export * from './non-blocking-login';
 export * from './errors';
 export * from './error-emitter';
+

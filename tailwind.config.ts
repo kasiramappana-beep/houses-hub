@@ -8,7 +8,11 @@ export default {
   ],
   theme: {
     extend: {
+      screens: {
+        xs: '475px',
+      },
       fontFamily: {
+        sans: ['Inter', 'sans-serif'],
         body: ['"PT Sans"', 'sans-serif'],
         headline: ['"Space Grotesk"', 'sans-serif'],
         montserrat: ['Montserrat', 'sans-serif'],
@@ -117,8 +121,9 @@ export default {
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'marquee': 'marquee 10s linear infinite',
-        'marquee-ltr': 'marquee-ltr 10s linear infinite',
+        'marquee': 'marquee 4.5s linear infinite',
+        'marquee-rtl': 'marquee 4.5s linear infinite',
+        'marquee-ltr': 'marquee-ltr 4.5s linear infinite',
         draw: 'draw 2.5s ease-out forwards',
         fadeIn: 'fadeIn 1s ease-out 0.8s forwards',
         slideUp: 'slideUp 1s ease-out 1.5s forwards',

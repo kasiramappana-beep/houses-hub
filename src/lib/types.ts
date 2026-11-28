@@ -1,4 +1,4 @@
-import { GeoPoint as FirebaseGeoPoint } from 'firebase/firestore';
+
 
 export type Amenity = 'pool' | 'gym' | 'parking' | 'wifi' | 'pet-friendly' | 'balcony' | 'garden';
 export type PropertyStatus = 'available' | 'rented' | 'sold';
@@ -17,17 +17,27 @@ export type GeoPoint = {
  */
 type BaseProperty = {
   id: string;            // Internal Firestore ID
-  propertyId: string;    // Unique Identifier (String)
+  propertyId?: string;    // Unique Identifier (String)
   ownerId: string;       // UID of the owner
   title: string;         // Property Title
-  location: FirebaseGeoPoint; // Geopoint (latitude, longitude)
-  addressString: string; // Readable location/address
-  registrationType: RegistrationType; // Enum: 'flat', 'penthouse', etc.
-  configuration: string; // Layout description (e.g., '2BHK')
-  status: 'available';   // Status string
+  description?: string;  // Description
+  location?: string | GeoPoint; // String or GeoPoint
+  geoPoint?: GeoPoint; // Geopoint (latitude, longitude)
+  addressString?: string; // Readable location/address
+  registrationType?: RegistrationType; // Enum: 'flat', 'penthouse', etc.
+  propertyType?: RegistrationType;
+  configuration?: string; // Layout description (e.g., '2BHK')
+  bhkType?: BHKType;
+  status: PropertyStatus;   // Status string
   amenities: Amenity[];
   imageIds: string[];
   createdAt: string;
+  contactNumber?: string;
+  contactEmail?: string;
+  aadhaarNumber?: string;
+  liveView?: boolean;     // When true, property appears on the Live Property Map
+  videoUrl?: string;      // Video tour URL or data URL
+  videoUrls?: string[];   // Multiple video URLs if applicable
 };
 
 export type RentalProperty = BaseProperty & {
@@ -51,7 +61,9 @@ export type User = {
   email: string;
   phoneNumber?: string;
   address?: string;
+  aadharNumber?: string;
   avatarId?: string;
+  wishlist?: string[];
 };
 
 export type RentCategory = {

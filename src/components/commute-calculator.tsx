@@ -65,7 +65,7 @@ export function CommuteCalculator({ propertyGeoPoint }: CommuteCalculatorProps) 
           <Label htmlFor="destination">Your Destination</Label>
           <Input
             id="destination"
-            placeholder="e.g., your office address"
+            placeholder="Enter destination address..."
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
             disabled={isLoading}

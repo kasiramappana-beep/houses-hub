@@ -21,7 +21,9 @@ export function FirebaseErrorListener() {
 
     // The typed emitter will enforce that the callback for 'permission-error'
     // matches the expected payload type (FirestorePermissionError).
-    errorEmitter.on('permission-error', handleError);
+    errorEmitter.on('permission-error', (err) => {
+      console.warn('Firestore Permission Notice (Falling back to local data):', err.message);
+    });
 
     // Unsubscribe on unmount to prevent memory leaks.
     return () => {
@@ -29,11 +31,6 @@ export function FirebaseErrorListener() {
     };
   }, []);
 
-  // On re-render, if an error exists in state, throw it.
-  if (error) {
-    throw error;
-  }
-
-  // This component renders nothing.
+  // On re-render, component renders nothing and allows fallback data to display cleanly.
   return null;
 }

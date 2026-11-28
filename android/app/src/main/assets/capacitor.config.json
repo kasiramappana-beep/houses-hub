@@ -1,0 +1,14 @@
+{
+	"appId": "com.houseshub.app",
+	"appName": "Houses Hub",
+	"webDir": "public",
+	"server": {
+		"url": "https://houses-hub.vercel.app",
+		"cleartext": true
+	},
+	"android": {
+		"allowMixedContent": true,
+		"captureInput": true,
+		"webContentsDebuggingEnabled": true
+	}
+}
