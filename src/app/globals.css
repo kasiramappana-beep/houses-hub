@@ -231,3 +231,57 @@ nextjs-portal,
   right: 3.75rem !important;
 }
 
+/* ── Sleek, Wide & Compact RENT/BUY Search Bar (Zero-Touch SearchFilters) ── */
+div:has(> div > .flex.flex-col.gap-2\.5) {
+  max-width: 72rem !important;
+  width: 100% !important;
+}
+
+div:has(> .flex.flex-col.gap-2\.5) {
+  padding: 0.5rem 0.75rem !important;
+  border-radius: 1rem !important;
+}
+
+div:has(> .flex.flex-col.gap-2\.5) > .flex.flex-col.gap-2\.5 {
+  gap: 0.375rem !important;
+}
+
+/* Compact Rent / Buy tab pills */
+div:has(> .flex.flex-col.gap-2\.5) > .flex.flex-col.gap-2\.5 > div:first-child button {
+  padding-top: 0.25rem !important;
+  padding-bottom: 0.25rem !important;
+  font-size: 0.6875rem !important;
+}
+
+/* Compact input height (prevents mobile zoom at 16px) & clean left padding */
+div:has(> .flex.flex-col.gap-2\.5) input[type="text"] {
+  height: 2.375rem !important;
+  min-height: 2.375rem !important;
+  padding-left: 0.875rem !important;
+  font-size: 1rem !important;
+}
+
+@media (min-width: 640px) {
+  div:has(> .flex.flex-col.gap-2\.5) input[type="text"] {
+    font-size: 0.875rem !important;
+  }
+}
+
+/* Hide duplicate left MapPin icon & SlidersHorizontal icon inside Filters */
+div:has(> .flex.flex-col.gap-2\.5) button[title="Detect my current location"],
+div:has(> .flex.flex-col.gap-2\.5) svg.lucide-sliders-horizontal {
+  display: none !important;
+}
+
+/* Compact Filters button & hide right-end SEARCH button */
+div:has(> .flex.flex-col.gap-2\.5) .flex.w-full.gap-2.md\:w-auto > button:first-child {
+  height: 2.375rem !important;
+  min-height: 2.375rem !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+div:has(> .flex.flex-col.gap-2\.5) .flex.w-full.gap-2.md\:w-auto > button:last-child {
+  display: none !important;
+}
+

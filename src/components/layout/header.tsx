@@ -265,24 +265,6 @@ export function Header() {
           {/* Interactive Deals & Price Drops Notification Center */}
           <NotificationCenter />
 
-          {/* Direct Wishlist Heart Button (Visible to everyone) */}
-          <Button
-            variant="ghost"
-            size="icon"
-            asChild
-            className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-full hover:bg-rose-500/10 hover:text-rose-500 transition-all group shrink-0"
-            title="View Saved Wishlist"
-          >
-            <Link href="/profile?tab=wishlist" aria-label="View Wishlist">
-              <Heart className={cn("h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:scale-110", wishlistCount > 0 ? "fill-rose-500 text-rose-500" : "text-muted-foreground")} />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-500 text-[9px] font-black text-white shadow-md animate-in zoom-in-50">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-          </Button>
-
           {/* User Profile & Auth */}
           <div className="flex items-center">
             {!isUserLoading && user ? (
@@ -375,11 +357,11 @@ export function Header() {
                     </Link>
                   </DropdownMenuItem>
 
-                  {/* Wishlist */}
+                  {/* Wishlist (Mobile Profile Menu Only) */}
                   <DropdownMenuItem
                     id="dropdown-wishlist"
                     asChild
-                    className="p-4 cursor-pointer rounded-xl focus:bg-primary/10 transition-colors"
+                    className="md:hidden p-4 cursor-pointer rounded-xl focus:bg-primary/10 transition-colors"
                   >
                     <Link href="/profile?tab=wishlist" className="flex items-center justify-between font-bold text-xs uppercase tracking-widest text-foreground hover:text-rose-500">
                       <div className="flex items-center">
